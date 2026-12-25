@@ -16,7 +16,7 @@ const config: Config = {
           teal: "#0D9488",
           tealLight: "#14B8A6",
           tealSoft: "#F0FDFA",
-          slate: "#F8FAFC",
+          slate: "#6E7378",
           border: "#E2E8F0",
         },
       },

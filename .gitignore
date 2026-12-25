@@ -13,6 +13,10 @@ backend/*.db-wal
 backend/*.db-shm
 backend/*.joblib
 backend/wait_time_model_meta.json
+backend/backups/
+backend/.env
+.env
+.env.local
 
 # Node / Next.js
 frontend/node_modules/

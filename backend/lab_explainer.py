@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
+
+from ai_summarizer import generate_ai_lab_summary
 
 # Supported languages: "en", "gu", "hi"
 
@@ -237,8 +239,12 @@ def generate_explanation(
     test_category: str,
     biomarkers: List[Dict[str, Any]],
     language: str = "en",
+    use_ai: bool = True,
+    cached_ai: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
-    """Generate empathetic multilingual plain-language report summary & 3 smart doctor questions."""
+    """Generate empathetic multilingual plain-language report summary & 3 smart doctor questions.
+    Uses Gemini API (or cached AI result) when available, falling back seamlessly to built-in rules.
+    """
     lang = language if language in ("en", "gu", "hi") else "en"
     enriched = enrich_biomarkers(biomarkers)
     attention = [b for b in enriched if b["status"] == "Attention Needed"]
@@ -332,6 +338,128 @@ def generate_explanation(
             ],
         }[lang]
 
+    ai_result = cached_ai
+    if ai_result is None and use_ai:
+        ai_result = generate_ai_lab_summary(
+            patient_name=patient_name,
+            test_category=test_category,
+            biomarkers=enriched,
+            language=lang,
+        )
+
+    ai_powered = ai_result is not None
+    ai_model_name = ai_result.get("ai_model") if ai_result else None
+
+    # Rich default fallback sections so reports are ALWAYS detailed even offline
+    default_takeaways = {
+        "en": [
+            f"Overall report status: {('Attention Needed' if attention else ('Borderline' if borderline else 'Normal'))} across {len(enriched)} checked markers.",
+            f"{len(enriched) - len(attention) - len(borderline)} marker(s) are comfortably inside the healthy range.",
+            f"{len(attention) + len(borderline)} marker(s) warrant a calm discussion with your doctor." if (attention or borderline) else "No out-of-range markers were flagged in this test.",
+        ],
+        "gu": [
+            f"કુલ {len(enriched)} માપદંડોમાંથી {len(enriched) - len(attention) - len(borderline)} તંદુરસ્ત શ્રેણીમાં છે.",
+            f"{len(attention) + len(borderline)} માપદંડો માટે ડૉક્ટર સાથે ચર્ચા કરવી યોગ્ય રહેશે." if (attention or borderline) else "બધા માપદંડો સામાન્ય છે.",
+        ],
+        "hi": [
+            f"कुल {len(enriched)} जांच मानकों में से {len(enriched) - len(attention) - len(borderline)} स्वस्थ सीमा में हैं।",
+            f"{len(attention) + len(borderline)} मानकों पर डॉक्टर से परामर्श लेना उचित है।" if (attention or borderline) else "सभी मानक सामान्य हैं।",
+        ],
+    }[lang]
+
+    default_next_steps = {
+        "en": [
+            "Book or attend a consultation at Zydus OPD Block A to review this report alongside your symptoms and history.",
+            "Bring any current medicines, previous lab reports, and home blood pressure/sugar logs.",
+            "Ask your specialist whether a repeat test is recommended in 6–12 weeks to track progress.",
+        ],
+        "gu": [
+            "આ રિપોર્ટની સમીક્ષા માટે ઝાયડસ OPD બ્લોક A માં તમારા ડૉક્ટરની મુલાકાત લો.",
+            "હાલની દવાઓ અને જૂના રિપોર્ટ સાથે રાખો.",
+            "૬-૧૨ અઠવાડિયામાં ફરી ટેસ્ટ કરાવવો જરૂરી છે કે નહીં તે ડૉક્ટરને પૂછો.",
+        ],
+        "hi": [
+            "इस रिपोर्ट की समीक्षा के लिए ज़ायडस OPD ब्लॉक A में अपने डॉक्टर से परामर्श करें।",
+            "अपनी वर्तमान दवाइयां और पुरानी रिपोर्ट साथ रखें।",
+            "पूछें कि क्या 6–12 सप्ताह में दोबारा जांच करानी चाहिए।",
+        ],
+    }[lang]
+
+    default_lifestyle = {
+        "en": [
+            "Include seasonal vegetables, dal, whole grains, and nuts while limiting refined sugar and fried snacks.",
+            "Aim for 25–30 minutes of brisk walking on most days of the week.",
+            "Drink enough plain water throughout the day and maintain 7–8 hours of regular sleep.",
+        ],
+        "gu": [
+            "આહારમાં શાકભાજી, દાળ, સંપૂર્ણ અનાજ અને સૂકા મેવાનો સમાવેશ કરો; તળેલું અને મીઠું ઓછું કરો.",
+            "દરરોજ ૨૫-૩૦ મિનિટ ચાલવાની આદત રાખો.",
+            "પૂરતું પાણી પીઓ અને ૭-૮ કલાકની સારી ઊંઘ લો.",
+        ],
+        "hi": [
+            "भोजन में सब्जियां, दाल, साबुत अनाज और मेवे शामिल करें तथा तला व मीठा कम करें।",
+            "प्रतिदिन 25–30 मिनट तेज चलें।",
+            "पर्याप्त पानी पिएं और 7–8 घंटे की नियमित नींद लें।",
+        ],
+    }[lang]
+
+    default_warnings = {
+        "en": [
+            "Persistent fever, unusual fatigue, dizziness, or fainting.",
+            "Chest discomfort, shortness of breath, or sudden swelling.",
+            "Any sudden new symptom that feels severe or keeps worsening.",
+        ],
+        "gu": [
+            "લાંબા સમયથી તાવ, વધુ પડતો થાક અથવા ચક્કર આવવા.",
+            "છાતીમાં દુખાવો, શ્વાસ લેવામાં તકલીફ અથવા અચાનક સોજો.",
+            "કોઈ પણ નવા ગંભીર લક્ષણો જણાય તો તરત ડૉક્ટરનો સંપર્ક કરો.",
+        ],
+        "hi": [
+            "लगातार बुखार, अत्यधिक थकान, चक्कर या बेहोशी।",
+            "सीने में तकलीफ, सांस फूलना या अचानक सूजन।",
+            "कोई भी गंभीर नया लक्षण जो बढ़ता जाए।",
+        ],
+    }[lang]
+
+    default_specialist = {
+        "en": "Internal Medicine / General Physician (OPD Block A, Zydus Hospitals)",
+        "gu": "ઇન્ટરનલ મેડિસિન / જનરલ ફિઝિશિયન (OPD બ્લોક A, ઝાયડસ હોસ્પિટલ)",
+        "hi": "इंटरनल मेडिसिन / जनरल फिजिशियन (OPD ब्लॉक A, ज़ायडस हॉस्पिटल)",
+    }[lang]
+
+    key_takeaways = default_takeaways
+    next_steps = default_next_steps
+    lifestyle_tips = default_lifestyle
+    when_to_seek_care = default_warnings
+    recommended_specialist = default_specialist
+
+    if ai_result:
+        summary = ai_result["compassionate_summary"]
+        questions = ai_result["smart_questions"]
+        key_takeaways = ai_result.get("key_takeaways") or default_takeaways
+        next_steps = ai_result.get("next_steps") or default_next_steps
+        lifestyle_tips = ai_result.get("lifestyle_tips") or default_lifestyle
+        when_to_seek_care = ai_result.get("when_to_seek_care") or default_warnings
+        recommended_specialist = ai_result.get("recommended_specialist") or default_specialist
+
+        bm_details = ai_result.get("biomarker_details") or {}
+        bm_notes = ai_result.get("biomarker_notes") or {}
+        for item in explained_items:
+            detail = bm_details.get(item["name"]) or bm_details.get(item["localized_name"])
+            if detail:
+                if detail.get("explanation"):
+                    item["explanation"] = detail["explanation"]
+                if detail.get("what_it_measures"):
+                    item["what_it_measures"] = detail["what_it_measures"]
+                if detail.get("possible_causes"):
+                    item["possible_causes"] = detail["possible_causes"]
+                if detail.get("how_to_improve"):
+                    item["how_to_improve"] = detail["how_to_improve"]
+            else:
+                override = bm_notes.get(item["name"]) or bm_notes.get(item["localized_name"])
+                if override:
+                    item["explanation"] = override
+
     return {
         "language": lang,
         "patient_name": patient_name,
@@ -340,8 +468,15 @@ def generate_explanation(
             "Attention Needed" if attention else ("Borderline" if borderline else "Normal")
         ),
         "compassionate_summary": summary,
+        "key_takeaways": key_takeaways,
+        "next_steps": next_steps,
+        "lifestyle_tips": lifestyle_tips,
+        "when_to_seek_care": when_to_seek_care,
+        "recommended_specialist": recommended_specialist,
         "smart_questions": questions,
         "biomarkers": explained_items,
+        "ai_powered": ai_powered,
+        "ai_model": ai_model_name,
         "disclaimer": {
             "en": "AI-assisted plain-language companion for educational clarity only. Always follow your Zydus physician's clinical advice.",
             "gu": "આ સરળ સમજૂતી ફક્ત માહિતી અને માર્ગદર્શન માટે છે. અંતિમ નિર્ણય માટે હંમેશા તમારા ઝાયડસ ડૉક્ટરની સલાહ લો.",

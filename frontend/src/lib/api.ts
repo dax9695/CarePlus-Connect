@@ -7,6 +7,7 @@ import type {
   LabExplanation,
   LabReport,
   OpdToken,
+  PatientAlert,
   QueueStatus,
   RouteRecommendation,
 } from "./types";
@@ -154,8 +155,42 @@ export const api = {
     apiFetch<{ deleted: boolean }>(`/api/lab-reports/${id}`, {
       method: "DELETE",
     }),
+  uploadLabPdf: (file: File, patientName?: string, testCategory?: string) => {
+    const fd = new FormData();
+    fd.append("file", file);
+    if (patientName?.trim()) fd.append("patient_name", patientName.trim());
+    if (testCategory?.trim()) fd.append("test_category", testCategory.trim());
+    return apiFetch<LabReport>("/api/lab-reports/upload-pdf", {
+      method: "POST",
+      body: fd,
+    });
+  },
   explainLabReport: (reportId: number, lang: "en" | "gu" | "hi") =>
     apiFetch<LabExplanation>(`/api/lab-reports/${reportId}/explain?lang=${lang}`),
+  lookupLabReport: (reportCode: string, lang: "en" | "gu" | "hi") =>
+    apiFetch<LabExplanation>(
+      `/api/lab-reports/lookup/${encodeURIComponent(reportCode.trim().toUpperCase())}?lang=${lang}`
+    ),
+
+  // Patient 15-min SMS/WhatsApp Alerts
+  getPatientAlert: (tokenNumber: string) =>
+    apiFetch<PatientAlert | null>(
+      `/api/alerts/${encodeURIComponent(tokenNumber.trim())}`
+    ),
+  subscribePatientAlert: (payload: {
+    token_number: string;
+    mobile_number: string;
+    notify_before_mins?: number;
+  }) =>
+    apiFetch<PatientAlert>("/api/alerts/subscribe", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  deletePatientAlert: (tokenNumber: string) =>
+    apiFetch<{ deleted: boolean }>(
+      `/api/alerts/${encodeURIComponent(tokenNumber.trim())}`,
+      { method: "DELETE" }
+    ),
 
   // Analytics & Admin Utilities
   getAnalytics: () => apiFetch<AnalyticsOverview>("/api/analytics/overview"),

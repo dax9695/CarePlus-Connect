@@ -167,3 +167,20 @@ class LabReportOut(BaseModel):
     created_at: datetime
     flagged_count: int = 0
     overall_status: str = "Normal"
+
+
+# --- Patient Mobile Alert Schemas ---
+class PatientAlertSubscribe(BaseModel):
+    token_number: str = Field(..., min_length=2, max_length=30)
+    mobile_number: str = Field(..., min_length=10, max_length=20)
+    notify_before_mins: int = Field(default=15, ge=5, le=60)
+
+
+class PatientAlertOut(BaseModel):
+    token_number: str
+    mobile_number: str
+    notify_before_mins: int
+    scheduled_alert_time: str
+    status: str
+    preview_message: str
+    updated_at: datetime

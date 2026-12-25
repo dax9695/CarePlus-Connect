@@ -5,19 +5,30 @@ from __future__ import annotations
 import csv
 import io
 import json
+import re
 from datetime import datetime, timedelta
 from typing import Any, Dict, List, Optional
 
 import pandas as pd
-from fastapi import Depends, FastAPI, File, HTTPException, Query, UploadFile
+from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from sqlalchemy import desc
 from sqlalchemy.orm import Session, joinedload
 
-from database import Base, SessionLocal, engine, get_db
+from ai_summarizer import extract_and_summarize_pdf, generate_ai_lab_summary
+from database import Base, DB_DIALECT, SessionLocal, engine, get_db
 from lab_explainer import enrich_biomarkers, generate_explanation
-from models import DiagnosticStation, Doctor, LabReport, OpdToken
+from migrations import apply_safe_migrations, ensure_portal_seed_data
+from models import (
+    DiagnosticStation,
+    Doctor,
+    LabReport,
+    LabReportSummaryCache,
+    OpdToken,
+    PatientAlert,
+)
+from portal_routes import portal_router
 from router_logic import (
     compute_greedy_route,
     compute_station_utilization,
@@ -31,6 +42,8 @@ from schemas import (
     DoctorUpdate,
     LabReportCreate,
     LabReportOut,
+    PatientAlertOut,
+    PatientAlertSubscribe,
     QueueStatusOut,
     RouteRecommendation,
     RouteRequest,
@@ -51,7 +64,7 @@ from wait_time_model import (
 )
 
 app = FastAPI(
-    title="ZydusCare Flow API",
+    title="CarePlus Connect API",
     description=(
         "Smart OPD Queue, ML Wait-Time Predictor, Dynamic Diagnostic Router, "
         "Multilingual Lab Explainer & Hospital Operations API for Zydus Hospitals, Ahmedabad."
@@ -61,24 +74,29 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=[
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
+app.include_router(portal_router)
+
 
 @app.on_event("startup")
 def on_startup():
-    """Ensure schema exists, seed initial 2,000 records if empty, and warm ML model."""
-    Base.metadata.create_all(bind=engine)
+    """Apply safe additive migrations, seed initial records if empty, and warm ML model."""
+    apply_safe_migrations()
     db = SessionLocal()
     try:
         if db.query(OpdToken).count() == 0:
             seed_database(reset=False, target_tokens=2000)
         else:
-            # Ensure ML model file is loaded / auto-trained
             get_model_info(db)
+        ensure_portal_seed_data(db)
     finally:
         db.close()
 
@@ -216,6 +234,7 @@ def _generate_next_report_code(db: Session) -> str:
 def health_check(db: Session = Depends(get_db)):
     return {
         "status": "ok",
+        "db_dialect": DB_DIALECT,
         "hospital": "Zydus Hospitals, Ahmedabad (S.G. Highway Main Campus & Cancer Hospital)",
         "counts": {
             "doctors": db.query(Doctor).count(),
@@ -228,6 +247,130 @@ def health_check(db: Session = Depends(get_db)):
         },
         "ml_model": get_model_info(db),
     }
+
+
+def _normalize_indian_mobile(raw: str) -> str:
+    digits = re.sub(r"\D", "", raw or "")
+    if digits.startswith("91") and len(digits) == 12:
+        digits = digits[2:]
+    if len(digits) != 10:
+        raise HTTPException(
+            status_code=400,
+            detail="Please enter a valid 10-digit mobile number.",
+        )
+    return f"+91 {digits[:5]} {digits[5:]}"
+
+
+def _compute_alert_time(predicted_wait_mins: float, notify_before_mins: int) -> tuple[str, str]:
+    wait_int = max(0, int(round(predicted_wait_mins)))
+    if wait_int <= notify_before_mins:
+        return "Send Now", "Ready to Send"
+    alert_dt = datetime.now() + timedelta(minutes=wait_int - notify_before_mins)
+    return alert_dt.strftime("%I:%M %p"), "Scheduled"
+
+
+def _build_alert_out(alert: PatientAlert, tok: Optional[OpdToken] = None) -> PatientAlertOut:
+    doc_name = tok.doctor.name if (tok and tok.doctor) else "your Zydus doctor"
+    room = tok.doctor.room_number if (tok and tok.doctor) else "OPD Block A"
+    pname = tok.patient_name if tok else "Patient"
+    preview = (
+        f"CarePlus Connect Reminder: Hi {pname}, token {alert.token_number} with {doc_name} "
+        f"({room}) is coming up in ~{alert.notify_before_mins} mins. Please proceed toward the lounge."
+    )
+    return PatientAlertOut(
+        token_number=alert.token_number,
+        mobile_number=alert.mobile_number,
+        notify_before_mins=alert.notify_before_mins,
+        scheduled_alert_time=alert.scheduled_alert_time,
+        status=alert.status,
+        preview_message=preview,
+        updated_at=alert.updated_at,
+    )
+
+
+@app.post("/api/alerts/subscribe", response_model=PatientAlertOut)
+def subscribe_patient_alert(payload: PatientAlertSubscribe, db: Session = Depends(get_db)):
+    tok_num = payload.token_number.strip().upper()
+    tok = (
+        db.query(OpdToken)
+        .options(joinedload(OpdToken.doctor))
+        .filter(OpdToken.token_number.ilike(tok_num))
+        .first()
+    )
+    if not tok:
+        raise HTTPException(status_code=404, detail=f"Token '{tok_num}' not found.")
+
+    clean_phone = _normalize_indian_mobile(payload.mobile_number)
+    alert_time, alert_status = _compute_alert_time(
+        tok.predicted_wait_mins, payload.notify_before_mins
+    )
+    existing = (
+        db.query(PatientAlert)
+        .filter(PatientAlert.token_number == tok.token_number)
+        .first()
+    )
+    if existing:
+        existing.mobile_number = clean_phone
+        existing.notify_before_mins = payload.notify_before_mins
+        existing.scheduled_alert_time = alert_time
+        existing.status = alert_status
+        existing.updated_at = datetime.now()
+        alert = existing
+    else:
+        alert = PatientAlert(
+            token_number=tok.token_number,
+            mobile_number=clean_phone,
+            notify_before_mins=payload.notify_before_mins,
+            scheduled_alert_time=alert_time,
+            status=alert_status,
+            updated_at=datetime.now(),
+        )
+        db.add(alert)
+    db.commit()
+    db.refresh(alert)
+    return _build_alert_out(alert, tok)
+
+
+@app.get("/api/alerts/{token_number}", response_model=Optional[PatientAlertOut])
+def get_patient_alert(token_number: str, db: Session = Depends(get_db)):
+    tok = (
+        db.query(OpdToken)
+        .options(joinedload(OpdToken.doctor))
+        .filter(OpdToken.token_number.ilike(token_number.strip()))
+        .first()
+    )
+    if not tok:
+        return None
+    alert = (
+        db.query(PatientAlert)
+        .filter(PatientAlert.token_number == tok.token_number)
+        .first()
+    )
+    if not alert:
+        return None
+    # Keep scheduled time fresh against live predicted wait
+    alert_time, alert_status = _compute_alert_time(
+        tok.predicted_wait_mins, alert.notify_before_mins
+    )
+    if alert.scheduled_alert_time != alert_time or alert.status != alert_status:
+        alert.scheduled_alert_time = alert_time
+        alert.status = alert_status
+        db.commit()
+        db.refresh(alert)
+    return _build_alert_out(alert, tok)
+
+
+@app.delete("/api/alerts/{token_number}")
+def delete_patient_alert(token_number: str, db: Session = Depends(get_db)):
+    alert = (
+        db.query(PatientAlert)
+        .filter(PatientAlert.token_number.ilike(token_number.strip()))
+        .first()
+    )
+    if alert:
+        db.delete(alert)
+        db.commit()
+    return {"deleted": True}
 
 
 @app.get("/api/departments")
@@ -301,7 +444,7 @@ def simulate_doctor_delay(
 
     updated_tokens = _recalculate_doctor_queue(db, doc)
     alert_msg = (
-        f"ZydusCare Alert: {doc.name} ({doc.department}, {doc.room_number}) is experiencing "
+        f"CarePlus Connect Alert: {doc.name} ({doc.department}, {doc.room_number}) is experiencing "
         f"a +{payload.delay_mins} min clinical delay due to {payload.reason}. "
         f"Updated wait times have been pushed to {len(updated_tokens)} active patient(s). "
         f"Please relax in OPD Block A Lounge — you will be alerted 15 mins prior to your turn."
@@ -599,6 +742,68 @@ def list_lab_reports(db: Session = Depends(get_db)):
     return [_lab_to_out(r) for r in reports]
 
 
+def _get_or_create_explanation(db: Session, rep: LabReport, lang: str) -> Dict[str, Any]:
+    """Use cached Gemini summary in SQLite when available, otherwise call Gemini and cache."""
+    raw_bm = json.loads(rep.biomarkers_json)
+    cached = (
+        db.query(LabReportSummaryCache)
+        .filter(
+            LabReportSummaryCache.report_code == rep.report_code,
+            LabReportSummaryCache.language == lang,
+        )
+        .first()
+    )
+    cached_payload = None
+    if cached:
+        try:
+            cached_payload = json.loads(cached.summary_json)
+            cached_payload["ai_model"] = cached.ai_model
+        except json.JSONDecodeError:
+            cached_payload = None
+
+    if cached_payload is not None:
+        exp = generate_explanation(
+            patient_name=rep.patient_name,
+            test_category=rep.test_category,
+            biomarkers=raw_bm,
+            language=lang,
+            use_ai=False,
+            cached_ai=cached_payload,
+        )
+    else:
+        enriched = enrich_biomarkers(raw_bm)
+        ai_res = generate_ai_lab_summary(
+            patient_name=rep.patient_name,
+            test_category=rep.test_category,
+            biomarkers=enriched,
+            language=lang,
+        )
+        if ai_res:
+            db.add(
+                LabReportSummaryCache(
+                    report_code=rep.report_code,
+                    language=lang,
+                    summary_json=json.dumps(ai_res, ensure_ascii=False),
+                    ai_model=ai_res.get("ai_model", "gemini-3.5-flash-lite"),
+                    created_at=datetime.now(),
+                )
+            )
+            db.commit()
+        exp = generate_explanation(
+            patient_name=rep.patient_name,
+            test_category=rep.test_category,
+            biomarkers=raw_bm,
+            language=lang,
+            use_ai=False,
+            cached_ai=ai_res,
+        )
+
+    exp["id"] = rep.id
+    exp["report_code"] = rep.report_code
+    exp["created_at"] = rep.created_at.isoformat()
+    return exp
+
+
 @app.post("/api/lab-reports", response_model=LabReportOut, status_code=201)
 def create_lab_report(payload: LabReportCreate, db: Session = Depends(get_db)):
     code = payload.report_code.strip().upper() if payload.report_code else _generate_next_report_code(db)
@@ -616,6 +821,82 @@ def create_lab_report(payload: LabReportCreate, db: Session = Depends(get_db)):
     db.add(rep)
     db.commit()
     db.refresh(rep)
+
+    # Immediately generate & cache the Gemini AI summary when hospital adds a report
+    _get_or_create_explanation(db, rep, "en")
+    return _lab_to_out(rep)
+
+
+@app.post("/api/lab-reports/upload-pdf", response_model=LabReportOut, status_code=201)
+async def upload_lab_report_pdf(
+    file: UploadFile = File(...),
+    patient_name: str = Form(default=""),
+    test_category: str = Form(default=""),
+    db: Session = Depends(get_db),
+):
+    """Upload a lab report PDF: Gemini extracts biomarkers, writes a simple patient summary,
+    saves the report in SQLite, and returns the generated Report Code.
+    """
+    if not file.filename or not file.filename.lower().endswith(".pdf"):
+        raise HTTPException(status_code=400, detail="Please upload a valid .pdf lab report file.")
+
+    pdf_bytes = await file.read()
+    if len(pdf_bytes) == 0:
+        raise HTTPException(status_code=400, detail="The uploaded PDF file is empty.")
+    if len(pdf_bytes) > 10 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="PDF file must be under 10 MB.")
+
+    ai_parsed = extract_and_summarize_pdf(
+        pdf_bytes=pdf_bytes,
+        patient_name_hint=patient_name,
+        test_category_hint=test_category,
+    )
+    if not ai_parsed:
+        raise HTTPException(
+            status_code=502,
+            detail="Could not process PDF with AI right now. Verify the PDF is readable and GEMINI_API_KEY is active.",
+        )
+
+    code = _generate_next_report_code(db)
+    final_name = (patient_name.strip() or ai_parsed["patient_name"])[:120]
+    final_category = (test_category.strip() or ai_parsed["test_category"])[:80]
+    biomarkers = ai_parsed["biomarkers"]
+
+    rep = LabReport(
+        report_code=code,
+        patient_name=final_name,
+        test_category=final_category,
+        biomarkers_json=json.dumps(biomarkers),
+        created_at=datetime.now(),
+    )
+    db.add(rep)
+    db.commit()
+    db.refresh(rep)
+
+    # Cache the Gemini plain-language summary immediately for instant Patient View loading
+    summary_payload = {
+        "compassionate_summary": ai_parsed["compassionate_summary"],
+        "key_takeaways": ai_parsed.get("key_takeaways", []),
+        "biomarker_details": ai_parsed.get("biomarker_details", {}),
+        "biomarker_notes": ai_parsed.get("biomarker_notes", {}),
+        "next_steps": ai_parsed.get("next_steps", []),
+        "lifestyle_tips": ai_parsed.get("lifestyle_tips", []),
+        "when_to_seek_care": ai_parsed.get("when_to_seek_care", []),
+        "recommended_specialist": ai_parsed.get("recommended_specialist", ""),
+        "smart_questions": ai_parsed["smart_questions"],
+        "ai_model": ai_parsed.get("ai_model", "gemini-3.5-flash-lite"),
+    }
+    db.add(
+        LabReportSummaryCache(
+            report_code=rep.report_code,
+            language="en",
+            summary_json=json.dumps(summary_payload, ensure_ascii=False),
+            ai_model=summary_payload["ai_model"],
+            created_at=datetime.now(),
+        )
+    )
+    db.commit()
+
     return _lab_to_out(rep)
 
 
@@ -624,6 +905,9 @@ def delete_lab_report(report_id: int, db: Session = Depends(get_db)):
     rep = db.query(LabReport).filter(LabReport.id == report_id).first()
     if not rep:
         raise HTTPException(status_code=404, detail="Lab report not found")
+    db.query(LabReportSummaryCache).filter(
+        LabReportSummaryCache.report_code == rep.report_code
+    ).delete()
     db.delete(rep)
     db.commit()
     return {"deleted": True, "id": report_id}
@@ -638,17 +922,28 @@ def explain_lab_report(
     rep = db.query(LabReport).filter(LabReport.id == report_id).first()
     if not rep:
         raise HTTPException(status_code=404, detail="Lab report not found")
-    raw_bm = json.loads(rep.biomarkers_json)
-    explanation = generate_explanation(
-        patient_name=rep.patient_name,
-        test_category=rep.test_category,
-        biomarkers=raw_bm,
-        language=lang,
+    return _get_or_create_explanation(db, rep, lang)
+
+
+@app.get("/api/lab-reports/lookup/{report_code}")
+def lookup_and_explain_lab_report(
+    report_code: str,
+    lang: str = Query(default="en", pattern="^(en|gu|hi)$"),
+    db: Session = Depends(get_db),
+):
+    """Patient-facing private lookup: fetch & explain a single lab report by its exact Report Code."""
+    clean_code = report_code.strip().upper()
+    rep = (
+        db.query(LabReport)
+        .filter(LabReport.report_code.ilike(clean_code))
+        .first()
     )
-    explanation["id"] = rep.id
-    explanation["report_code"] = rep.report_code
-    explanation["created_at"] = rep.created_at.isoformat()
-    return explanation
+    if not rep:
+        raise HTTPException(
+            status_code=404,
+            detail=f"No lab report found for '{clean_code}'. Please double-check the report code on your Zydus receipt.",
+        )
+    return _get_or_create_explanation(db, rep, lang)
 
 
 # --- Pandas-Powered Analytics Dashboard ---

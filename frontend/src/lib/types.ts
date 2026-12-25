@@ -108,6 +108,9 @@ export interface Biomarker {
   direction?: "low" | "high" | "normal" | string;
   localized_name?: string;
   explanation?: string;
+  what_it_measures?: string;
+  possible_causes?: string;
+  how_to_improve?: string;
 }
 
 export interface LabReport {
@@ -129,8 +132,15 @@ export interface LabExplanation {
   test_category: string;
   overall_status: string;
   compassionate_summary: string;
+  key_takeaways?: string[];
+  next_steps?: string[];
+  lifestyle_tips?: string[];
+  when_to_seek_care?: string[];
+  recommended_specialist?: string;
   smart_questions: string[];
   biomarkers: Biomarker[];
+  ai_powered?: boolean;
+  ai_model?: string | null;
   disclaimer: string;
   created_at: string;
 }
@@ -180,4 +190,14 @@ export interface HealthResponse {
     lab_reports: number;
   };
   ml_model: MLModelInfo;
+}
+
+export interface PatientAlert {
+  token_number: string;
+  mobile_number: string;
+  notify_before_mins: number;
+  scheduled_alert_time: string;
+  status: string;
+  preview_message: string;
+  updated_at: string;
 }
