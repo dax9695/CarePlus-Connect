@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.venv/
+venv/
+.env
+*.egg-info/
+
+# SQLite WAL & temporary files (database auto-seeds on first run via seed_database.py)
+backend/*.db
+backend/*.db-wal
+backend/*.db-shm
+backend/*.joblib
+backend/wait_time_model_meta.json
+
+# Node / Next.js
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/next-env.d.ts
+*.tsbuildinfo
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
