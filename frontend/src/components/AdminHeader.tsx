@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { ShieldCheck } from "lucide-react";
 import { useAppPreferences } from "./AppPreferences";
+import { CarePlusLogo } from "./CarePlusLogo";
 import { LanguageSelector } from "./LanguageSelector";
 import { RoleSwitcher } from "./RoleSwitcher";
 import { ThemeToggle } from "./ThemeToggle";
@@ -20,9 +20,7 @@ export function AdminHeader({ apiOnline, totalRecords }: AdminHeaderProps) {
       <div className="h-[3px] w-full bg-accent" />
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <Link href="/admin" className="flex shrink-0 items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent text-accent-fg">
-            <ShieldCheck className="h-4 w-4" strokeWidth={2.25} />
-          </div>
+          <CarePlusLogo size="md" variant="brand" />
           <div className="leading-tight">
             <p className="text-sm font-bold tracking-tight text-ink sm:text-[15px]">
               CarePlus <span className="text-accent">Connect</span>

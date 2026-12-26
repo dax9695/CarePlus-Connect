@@ -26,6 +26,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { useAppPreferences } from "@/components/AppPreferences";
+import { CarePlusLogo } from "@/components/CarePlusLogo";
 import { LanguageSelector } from "@/components/LanguageSelector";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { portalApi, type AuthUser } from "@/lib/portal-api";
@@ -234,9 +235,7 @@ export default function DoctorDashboardPage() {
       >
         <div className="mb-6 flex items-center justify-between px-2">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#68D3B8] text-[#0B2B2D]">
-              <HeartPulse className="h-4 w-4" strokeWidth={2.35} />
-            </div>
+            <CarePlusLogo size="md" variant="mint" />
             <div>
               <p className="text-sm font-bold text-white">CarePlus Connect</p>
               <p className="text-[10px] font-semibold uppercase tracking-wider text-sidebar-muted">

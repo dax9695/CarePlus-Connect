@@ -18,6 +18,7 @@ import {
   User,
 } from "lucide-react";
 import { useAppPreferences } from "@/components/AppPreferences";
+import { CarePlusLogo } from "@/components/CarePlusLogo";
 import { LanguageSelector } from "@/components/LanguageSelector";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { portalApi } from "@/lib/portal-api";
@@ -235,9 +236,7 @@ function LoginContent() {
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-black/20" />
 
           <div className="absolute left-6 top-6 flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent text-accent-fg">
-              <Activity className="h-4 w-4" strokeWidth={2.25} />
-            </div>
+            <CarePlusLogo size="md" variant="mint" />
             <span className="text-sm font-bold text-white">
               CarePlus Connect
             </span>
@@ -262,9 +261,7 @@ function LoginContent() {
           {/* Compact Mobile Brand Banner */}
           <div className="mb-5 flex items-center justify-between gap-3 rounded-xl border border-line bg-sidebar-bg px-4 py-3 text-white lg:hidden">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#68D3B8] text-[#0B2B2D]">
-                <Activity className="h-4 w-4" strokeWidth={2.35} />
-              </div>
+              <CarePlusLogo size="sm" variant="mint" />
               <div className="leading-tight">
                 <p className="text-sm font-bold text-white">CarePlus Connect</p>
                 <p className="text-[10px] text-sidebar-muted">CarePlus Hospital · Ahmedabad</p>

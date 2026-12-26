@@ -25,6 +25,7 @@ import {
   X,
 } from "lucide-react";
 import { useAppPreferences } from "@/components/AppPreferences";
+import { CarePlusLogo } from "@/components/CarePlusLogo";
 import { LanguageSelector } from "@/components/LanguageSelector";
 import { RoleSwitcher } from "@/components/RoleSwitcher";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -321,9 +322,7 @@ export default function HomePage() {
         <div className="h-[3px] w-full bg-accent" />
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <Link href="/" className="flex shrink-0 items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent text-accent-fg shadow-sm">
-              <Activity className="h-4 w-4" strokeWidth={2.35} />
-            </div>
+            <CarePlusLogo size="md" variant="brand" className="shadow-sm" />
             <div className="leading-tight">
               <p className="text-sm font-bold tracking-tight text-ink sm:text-[15px]">
                 CarePlus <span className="text-accent">Connect</span>
@@ -682,9 +681,7 @@ export default function HomePage() {
       <footer className="border-t border-line bg-surface">
         <div className="mx-auto flex max-w-6xl flex-col gap-5 px-4 py-8 sm:px-6 md:flex-row md:items-center md:justify-between">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent text-accent-fg">
-              <Building2 className="h-4 w-4" />
-            </div>
+            <CarePlusLogo size="md" variant="brand" />
             <div>
               <p className="text-sm font-bold text-ink">CarePlus Connect</p>
               <p className="text-xs text-ink-muted">
