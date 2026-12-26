@@ -110,6 +110,21 @@ def on_startup():
         db.close()
 
 
+@app.get("/")
+def root_status():
+    """Friendly root endpoint so base backend URL returns 200 OK instead of 404."""
+    return {
+        "service": "CarePlus Connect API",
+        "status": "ok",
+        "health": "/api/health",
+        "docs": "/docs",
+        "message": (
+            "Backend API is live! Connect your Next.js frontend using "
+            "NEXT_PUBLIC_API_URL=https://zyduscare-flow.onrender.com"
+        ),
+    }
+
+
 # --- Helper Serialization ---
 def _doctor_to_out(db: Session, doc: Doctor) -> DoctorOut:
     waiting = (
