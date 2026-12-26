@@ -386,28 +386,28 @@ export default function HomePage() {
         {/* Editorial Deep Petrol Hero Section */}
         <section className="mx-auto max-w-6xl px-3.5 pb-8 pt-4 sm:px-6 sm:pb-10 sm:pt-10">
           <div className="hero-panel hero-grid animate-fade-up relative overflow-hidden rounded-2xl p-5 sm:p-10 lg:p-12">
-            <div className="grid items-center gap-7 lg:grid-cols-12 lg:gap-10">
+            <div className="relative z-10 grid items-center gap-7 lg:grid-cols-12 lg:gap-10">
               <div className="space-y-5 sm:space-y-6 lg:col-span-6">
-                <span className="inline-flex items-center gap-2 rounded-full border border-[#5FD1B8]/40 bg-[#5FD1B8]/15 px-3 py-1 text-[11px] font-semibold text-[#A7F0DF] sm:text-xs">
+                <span className="inline-flex items-center gap-2 rounded-full border border-[#68D3B8]/55 bg-[#68D3B8]/20 px-3 py-1 text-[11px] font-semibold text-[#C8FAF0] sm:text-xs">
                   <span className="h-2 w-2 rounded-full bg-[#68D3B8]" />
                   24×7 Emergency &amp; Live OPD Queue
                 </span>
 
                 <h1 className="text-[28px] font-bold leading-[1.16] text-white sm:text-[42px]">
                   Compassionate care,{" "}
-                  <span className="text-[#78DEC5]">
+                  <span className="text-[#7FE5C9]">
                     structured around your time.
                   </span>
                 </h1>
 
-                <p className="max-w-lg text-sm leading-relaxed text-[#C6D8DE] sm:text-[15px]">
+                <p className="max-w-lg text-sm leading-relaxed text-[#DCE9ED] sm:text-[15px]">
                   Book OPD specialists online, monitor your live token position from home, and read plain-language lab summaries in English, ગુજરાતી, or हिंदी.
                 </p>
 
                 <div className="flex flex-col items-stretch gap-2.5 pt-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
                   <Link
                     href="/book"
-                    className="btn-press inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#68D3B8] px-5 py-3 text-sm font-bold text-[#0B2B2D] shadow-sm transition-colors duration-150 hover:bg-[#7DE0C7] sm:w-auto"
+                    className="btn-press inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#68D3B8] px-5 py-3 text-sm font-bold text-[#0A292B] shadow-sm transition-colors duration-150 hover:bg-[#82E2CA] sm:w-auto"
                   >
                     <CalendarCheck className="h-4 w-4" />
                     Book Appointment
@@ -415,36 +415,36 @@ export default function HomePage() {
                   </Link>
                   <Link
                     href="/login?role=patient"
-                    className="btn-press inline-flex w-full items-center justify-center gap-2 rounded-lg border border-white/25 bg-white/10 px-5 py-3 text-sm font-semibold text-white backdrop-blur-sm transition-colors duration-150 hover:bg-white/20 sm:w-auto"
+                    className="btn-press inline-flex w-full items-center justify-center gap-2 rounded-lg border border-white/35 bg-white/15 px-5 py-3 text-sm font-semibold text-white transition-colors duration-150 hover:bg-white/25 sm:w-auto"
                   >
                     Sign In to Portal
                   </Link>
                 </div>
 
-                <div className="grid grid-cols-3 gap-3 border-t border-white/15 pt-5 sm:gap-4 sm:pt-6">
+                <div className="grid grid-cols-3 gap-3 border-t border-white/20 pt-5 sm:gap-4 sm:pt-6">
                   <div>
                     <p className="font-clinical-mono text-xl font-semibold text-white sm:text-2xl">
                       15+
                     </p>
-                    <p className="mt-0.5 text-[11px] text-[#B6CCD4] sm:text-xs">Specialists</p>
+                    <p className="mt-0.5 text-[11px] text-[#C8DDE4] sm:text-xs">Specialists</p>
                   </div>
                   <div>
                     <p className="font-clinical-mono text-xl font-semibold text-white sm:text-2xl">
                       24×7
                     </p>
-                    <p className="mt-0.5 text-[11px] text-[#B6CCD4] sm:text-xs">Emergency &amp; Lab</p>
+                    <p className="mt-0.5 text-[11px] text-[#C8DDE4] sm:text-xs">Emergency &amp; Lab</p>
                   </div>
                   <div>
-                    <p className="font-clinical-mono text-xl font-semibold text-[#78DEC5] sm:text-2xl">
+                    <p className="font-clinical-mono text-xl font-semibold text-[#7FE5C9] sm:text-2xl">
                       3 Lang
                     </p>
-                    <p className="mt-0.5 text-[11px] text-[#B6CCD4] sm:text-xs">EN · ગુ · हि AI</p>
+                    <p className="mt-0.5 text-[11px] text-[#C8DDE4] sm:text-xs">EN · ગુ · हि AI</p>
                   </div>
                 </div>
               </div>
 
               <div className="relative lg:col-span-6">
-                <div className="overflow-hidden rounded-xl border border-white/20 bg-white/10 p-1.5 shadow-xl">
+                <div className="overflow-hidden rounded-xl border border-white/25 bg-white/10 p-1.5 shadow-xl">
                   <img
                     src="/images/hospital-hero.jpg"
                     alt="Modern sunlit atrium of CarePlus Connect Hospital"
@@ -453,7 +453,7 @@ export default function HomePage() {
                   />
                 </div>
 
-                <div className="clinical-card mt-3 flex items-center justify-between gap-3 p-3.5 sm:absolute sm:-bottom-4 sm:left-5 sm:mt-0 sm:w-80 sm:gap-4 sm:p-4">
+                <div className="clinical-card mt-3 flex items-center justify-between gap-3 border-line-strong p-3.5 sm:absolute sm:-bottom-4 sm:left-5 sm:mt-0 sm:w-80 sm:gap-4 sm:p-4">
                   <div className="flex items-center gap-3">
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-status-ok text-status-ok-fg border border-status-ok-line">
                       <ShieldCheck className="h-5 w-5" />

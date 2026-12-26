@@ -225,24 +225,32 @@ nav.bg-surface {
   border: 1px solid var(--status-info-border);
 }
 
-/* Editorial Hero Panel */
+/* Editorial Hero Panel — guaranteed dark petrol fill + non-destructive grid overlay */
 .hero-panel {
-  background: linear-gradient(135deg, #0c313b 0%, #114957 58%, #155c63 100%);
-  border: 1px solid var(--hero-border);
-  box-shadow: 0 14px 34px -14px rgba(10, 42, 52, 0.42);
+  position: relative;
+  background-color: #0e3d4a;
+  background-image: linear-gradient(135deg, #0b2f3a 0%, #0f4655 55%, #155c63 100%);
+  border: 1.5px solid #225c6e;
+  box-shadow: 0 16px 36px -14px rgba(10, 42, 52, 0.45);
 }
 
 html.dark .hero-panel {
-  background: linear-gradient(135deg, #122127 0%, #163038 60%, #1a3a3d 100%);
-  border: 1px solid #2b4a56;
-  box-shadow: 0 14px 34px -14px rgba(0, 0, 0, 0.6);
+  background-color: #112229;
+  background-image: linear-gradient(135deg, #0f1f26 0%, #15313a 58%, #1a3f42 100%);
+  border: 1.25px solid #2c4c58;
+  box-shadow: 0 16px 36px -14px rgba(0, 0, 0, 0.65);
 }
 
-/* Subtle architectural grid texture inside hero */
-.hero-grid {
+/* Subtle architectural grid rendered in ::before so it NEVER overrides .hero-panel background */
+.hero-grid::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+    linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
   background-size: 36px 36px;
 }
 
