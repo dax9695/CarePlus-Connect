@@ -22,16 +22,23 @@ import {
 } from "recharts";
 import { api } from "@/lib/api";
 import type { AnalyticsOverview, Doctor } from "@/lib/types";
+import { useAppPreferences } from "./AppPreferences";
 
 interface AnalyticsDashboardProps {
   refreshSignal: number;
   onDataMutated: () => void;
 }
 
+const LIGHT_BARS = ["#1F4E5B", "#2A6049", "#4A7C89", "#8C6A3A", "#8F4A44"];
+const DARK_BARS = ["#4DA89B", "#68B999", "#6B9CA8", "#D69E5B", "#CF7A72"];
+
 export function AnalyticsDashboard({
   refreshSignal,
   onDataMutated,
 }: AnalyticsDashboardProps) {
+  const { theme } = useAppPreferences();
+  const isDark = theme === "dark";
+
   const [data, setData] = useState<AnalyticsOverview | null>(null);
   const [doctors, setDoctors] = useState<Doctor[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -63,7 +70,7 @@ export function AnalyticsDashboard({
     try {
       const res = await api.simulateDoctorDelay(doc.id, 15, "clinical emergency");
       setAdminNotice(
-        `Pushed +15m delay for ${doc.name} — ${res.tokens_updated} patient(s) updated live on the Patient page.`
+        `Applied +15m delay for ${doc.name} — ${res.tokens_updated} patient(s) updated live.`
       );
       await loadAnalytics();
       onDataMutated();
@@ -77,7 +84,7 @@ export function AnalyticsDashboard({
     setBusyDoctorId(doc.id);
     try {
       await api.clearDoctorDelay(doc.id);
-      setAdminNotice(`${doc.name} is back on schedule. Patient wait times updated.`);
+      setAdminNotice(`${doc.name} is back on schedule.`);
       await loadAnalytics();
       onDataMutated();
       setTimeout(() => setAdminNotice(null), 5000);
@@ -99,108 +106,110 @@ export function AnalyticsDashboard({
     }
   };
 
-  const cellColor = (mins: number) => {
-    if (mins >= 75) return "bg-rose-600/90 text-white";
-    if (mins >= 58) return "bg-amber-500/90 text-slate-950";
-    if (mins >= 42) return "bg-amber-400/30 text-amber-200";
-    if (mins >= 25) return "bg-teal-500/30 text-teal-100";
-    if (mins > 0) return "bg-teal-500/15 text-teal-200";
-    return "bg-slate-800/70 text-slate-500";
+  const cellClass = (mins: number) => {
+    if (mins >= 75) return "pill-err";
+    if (mins >= 42) return "pill-warn";
+    if (mins > 0) return "pill-ok";
+    return "bg-subtle text-ink-subtle border border-line";
   };
 
   if (loading && !data) {
     return (
-      <div className="flex items-center justify-center rounded-3xl border border-[#2E3847] bg-[#1A2029] py-20 text-slate-400">
-        <RefreshCw className="mr-2 h-5 w-5 animate-spin text-[#14B8A6]" />
-        Loading overview...
+      <div className="clinical-card flex items-center justify-center py-16 text-sm text-ink-muted">
+        <RefreshCw className="mr-2 h-4 w-4 animate-spin text-accent" />
+        Loading analytics...
       </div>
     );
   }
 
   if (!data) return null;
 
+  const barColors = isDark ? DARK_BARS : LIGHT_BARS;
+  const gridStroke = isDark ? "#272B30" : "#E5E4DF";
+  const axisColor = isDark ? "#929AA5" : "#5C646D";
+  const tooltipStyle = {
+    backgroundColor: isDark ? "#181B1E" : "#FFFFFF",
+    borderRadius: "8px",
+    border: `1px solid ${isDark ? "#343940" : "#D4D2CB"}`,
+    color: isDark ? "#EAECEF" : "#1C1F22",
+    fontSize: "12px",
+    fontFamily: "var(--font-mono), JetBrains Mono, monospace",
+  };
+
   return (
-    <div className="space-y-5">
-      {/* 4 Vibrant KPI Numbers with Staggered Pop-in */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div
-          style={{ animationDelay: "0ms" }}
-          className="glass-panel card-interactive animate-scale-in relative overflow-hidden rounded-2xl p-5"
-        >
-          <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-cyan-400 to-sky-500" />
-          <p className="text-xs font-medium text-slate-400">Total Visits</p>
-          <p className="mt-1.5 text-3xl font-extrabold text-cyan-300">
+    <div className="space-y-6">
+      {/* KPI Row */}
+      <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+        <div className="clinical-card p-6">
+          <p className="text-xs font-medium text-ink-muted">Total Visits</p>
+          <p className="font-clinical-mono mt-2 text-3xl font-semibold text-ink">
             {data.kpis.total_records.toLocaleString()}
           </p>
         </div>
-        <div
-          style={{ animationDelay: "70ms" }}
-          className="glass-panel card-interactive animate-scale-in relative overflow-hidden rounded-2xl p-5"
-        >
-          <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-400 to-teal-400" />
-          <p className="text-xs font-medium text-slate-400">Waiting Now</p>
-          <p className="mt-1.5 text-3xl font-extrabold text-emerald-300">
+        <div className="clinical-card p-6">
+          <p className="text-xs font-medium text-ink-muted">Waiting Now</p>
+          <p className="font-clinical-mono mt-2 text-3xl font-semibold text-accent">
             {data.kpis.active_queue}
           </p>
         </div>
-        <div
-          style={{ animationDelay: "140ms" }}
-          className="glass-panel card-interactive animate-scale-in relative overflow-hidden rounded-2xl p-5"
-        >
-          <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-amber-400 to-orange-500" />
-          <p className="text-xs font-medium text-slate-400">Avg Wait</p>
-          <p className="mt-1.5 text-3xl font-extrabold text-amber-300">
+        <div className="clinical-card p-6">
+          <p className="text-xs font-medium text-ink-muted">Avg Wait</p>
+          <p className="font-clinical-mono mt-2 text-3xl font-semibold text-status-warn-fg">
             {data.kpis.avg_wait_mins}
-            <span className="ml-1 text-sm font-medium text-slate-400">m</span>
+            <span className="ml-1 text-sm font-normal text-ink-muted">m</span>
           </p>
         </div>
-        <div
-          style={{ animationDelay: "210ms" }}
-          className="glass-panel card-interactive animate-scale-in relative overflow-hidden rounded-2xl p-5"
-        >
-          <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-violet-400 to-fuchsia-500" />
-          <p className="text-xs font-medium text-slate-400">Doctors</p>
-          <p className="mt-1.5 text-3xl font-extrabold text-violet-300">
+        <div className="clinical-card p-6">
+          <p className="text-xs font-medium text-ink-muted">Doctors</p>
+          <p className="font-clinical-mono mt-2 text-3xl font-semibold text-ink">
             {data.kpis.total_doctors}
           </p>
         </div>
       </div>
 
-      {/* Avg Wait Bar Chart */}
-      <div className="rounded-3xl border border-[#2E3847] bg-[#1A2029] p-5 sm:p-6">
-        <h3 className="mb-4 text-sm font-bold text-white">
-          Average Wait by Department
-        </h3>
+      {/* Recharts Bar Chart (Theme-Aware) */}
+      <div className="clinical-card p-6">
+        <div className="mb-4 flex items-center justify-between gap-2">
+          <h3 className="text-sm font-bold text-ink">
+            Average Wait by Department
+          </h3>
+          <span className="font-clinical-mono text-[11px] text-ink-muted">
+            minutes
+          </span>
+        </div>
         <div className="h-64 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
               data={data.wait_by_department}
               margin={{ top: 8, right: 12, left: -12, bottom: 16 }}
             >
-              <CartesianGrid strokeDasharray="3 3" stroke="#2E3847" />
+              <CartesianGrid
+                strokeDasharray="3 3"
+                vertical={false}
+                stroke={gridStroke}
+              />
               <XAxis
                 dataKey="department"
-                tick={{ fill: "#CBD5E1", fontSize: 11 }}
+                tick={{ fill: axisColor, fontSize: 11 }}
+                axisLine={{ stroke: gridStroke }}
+                tickLine={false}
               />
-              <YAxis tick={{ fill: "#94A3B8", fontSize: 11 }} unit="m" />
+              <YAxis
+                tick={{ fill: axisColor, fontSize: 11 }}
+                axisLine={{ stroke: gridStroke }}
+                tickLine={false}
+                unit="m"
+              />
               <Tooltip
+                cursor={{ fill: isDark ? "rgba(255,255,255,0.03)" : "rgba(31,78,91,0.04)" }}
                 formatter={(v: number) => [`${v} mins`, "Avg Wait"]}
-                contentStyle={{
-                  backgroundColor: "#1A2029",
-                  borderRadius: "12px",
-                  borderColor: "#364152",
-                  color: "#F1F5F9",
-                }}
+                contentStyle={tooltipStyle}
               />
-              <Bar dataKey="avg_wait_mins" radius={[8, 8, 0, 0]}>
+              <Bar dataKey="avg_wait_mins" radius={[6, 6, 0, 0]} maxBarSize={56}>
                 {data.wait_by_department.map((entry, idx) => (
                   <Cell
                     key={entry.department}
-                    fill={
-                      ["#14B8A6", "#38BDF8", "#A855F7", "#F59E0B", "#F43F5E"][
-                        idx % 5
-                      ]
-                    }
+                    fill={barColors[idx % barColors.length]}
                   />
                 ))}
               </Bar>
@@ -209,45 +218,47 @@ export function AnalyticsDashboard({
         </div>
       </div>
 
-      {/* Admin-Only Live Doctor Schedule Controls */}
-      <div className="rounded-3xl border border-amber-500/30 bg-[#1A2029] p-5 sm:p-6">
+      {/* Doctor Schedule Delay Controls */}
+      <div className="clinical-card p-6">
         <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-bold text-white">
-            Hospital Staff Controls — Doctor Delays
+          <h3 className="text-sm font-bold text-ink">
+            Staff Controls — Doctor Delays
           </h3>
-          <span className="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-300">
-            Admin / Server Only
+          <span className="pill-warn rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide">
+            Admin Only
           </span>
         </div>
-        <p className="mb-4 text-xs text-slate-400">
-          Updates triggered here save to SQLite and automatically show up as read-only alerts on the Patient page.
+        <p className="mb-4 text-xs text-ink-muted">
+          Updates persist to the database and notify patients live.
         </p>
 
         {adminNotice && (
-          <div className="mb-4 flex items-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3.5 py-2.5 text-xs font-semibold text-emerald-200">
+          <div className="pill-ok mb-4 flex items-center gap-2 rounded-lg px-3.5 py-2.5 text-xs font-medium">
             <CheckCircle2 className="h-4 w-4 shrink-0" />
             {adminNotice}
           </div>
         )}
 
-        <div className="grid gap-2.5 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2">
           {doctors.slice(0, 6).map((doc) => (
             <div
               key={doc.id}
-              className="flex items-center justify-between gap-3 rounded-2xl border border-[#2E3847] bg-[#141920] px-4 py-3"
+              className="flex items-center justify-between gap-3 rounded-lg border border-line bg-subtle px-4 py-3"
             >
               <div className="min-w-0">
-                <p className="truncate text-sm font-bold text-white">{doc.name}</p>
-                <p className="truncate text-xs text-slate-400">
+                <p className="truncate text-sm font-semibold text-ink">
+                  {doc.name}
+                </p>
+                <p className="truncate text-xs text-ink-muted">
                   {doc.department} ·{" "}
                   <span
                     className={
                       doc.delay_mins > 0
-                        ? "font-semibold text-amber-300"
-                        : "text-emerald-300"
+                        ? "font-clinical-mono font-semibold text-status-warn-fg"
+                        : "text-status-ok-fg"
                     }
                   >
-                    {doc.delay_mins > 0 ? `Delayed +${doc.delay_mins}m` : "On time"}
+                    {doc.delay_mins > 0 ? `+${doc.delay_mins}m delay` : "On time"}
                   </span>
                 </p>
               </div>
@@ -255,7 +266,7 @@ export function AnalyticsDashboard({
                 <button
                   disabled={busyDoctorId === doc.id}
                   onClick={() => triggerDoctorDelay(doc)}
-                  className="inline-flex items-center gap-1 rounded-xl bg-amber-600 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-amber-500 disabled:opacity-60"
+                  className="btn-press pill-warn inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 font-clinical-mono text-xs font-semibold disabled:opacity-60"
                 >
                   <AlertTriangle className="h-3.5 w-3.5" />
                   +15m
@@ -265,7 +276,7 @@ export function AnalyticsDashboard({
                     disabled={busyDoctorId === doc.id}
                     onClick={() => resetDoctorDelay(doc)}
                     title="Reset to On Time"
-                    className="rounded-xl bg-[#222A36] p-1.5 text-slate-300 hover:text-white"
+                    className="btn-press rounded-lg border border-line bg-surface p-1.5 text-ink-muted hover:text-ink"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
                   </button>
@@ -276,41 +287,41 @@ export function AnalyticsDashboard({
         </div>
       </div>
 
-      {/* Live Station Queue Controls */}
-      <div className="rounded-3xl border border-[#2E3847] bg-[#1A2029] p-5 sm:p-6">
-        <h3 className="mb-1 text-sm font-bold text-white">
+      {/* Diagnostic Station Queue Controls */}
+      <div className="clinical-card p-6">
+        <h3 className="mb-1 text-sm font-bold text-ink">
           Diagnostic Station Queues
         </h3>
-        <p className="mb-4 text-xs text-slate-400">
-          Tap − or + to test live route changes on the Patient Checkup screen.
+        <p className="mb-4 text-xs text-ink-muted">
+          Adjust live queues to test dynamic patient checkup routing.
         </p>
         <div className="grid gap-3 sm:grid-cols-2">
           {data.station_utilization.map((st) => (
             <div
               key={st.id}
-              className="flex items-center justify-between rounded-2xl border border-[#2E3847] bg-[#141920] px-4 py-3.5"
+              className="flex items-center justify-between rounded-lg border border-line bg-subtle px-4 py-3.5"
             >
               <div>
-                <p className="text-sm font-bold text-white">{st.station_name}</p>
-                <p className="text-xs text-slate-400">
+                <p className="text-sm font-semibold text-ink">{st.station_name}</p>
+                <p className="font-clinical-mono text-xs text-ink-muted">
                   ~{Math.round(st.estimated_wait_mins)}m wait
                 </p>
               </div>
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-2">
                 <button
                   disabled={updatingStationId === st.id || st.current_queue_count <= 0}
                   onClick={() => adjustQueue(st.id, st.current_queue_count, -1)}
-                  className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#222A36] text-base font-bold text-white hover:bg-[#2E3847] disabled:opacity-40"
+                  className="btn-press flex h-8 w-8 items-center justify-center rounded-lg border border-line-strong bg-surface text-sm font-semibold text-ink hover:bg-surface-hover disabled:opacity-40"
                 >
                   −
                 </button>
-                <span className="w-8 text-center text-sm font-extrabold text-[#14B8A6]">
+                <span className="font-clinical-mono w-8 text-center text-sm font-semibold text-accent">
                   {st.current_queue_count}
                 </span>
                 <button
                   disabled={updatingStationId === st.id}
                   onClick={() => adjustQueue(st.id, st.current_queue_count, 1)}
-                  className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#222A36] text-base font-bold text-white hover:bg-[#2E3847] disabled:opacity-40"
+                  className="btn-press flex h-8 w-8 items-center justify-center rounded-lg border border-line-strong bg-surface text-sm font-semibold text-ink hover:bg-surface-hover disabled:opacity-40"
                 >
                   +
                 </button>
@@ -321,19 +332,19 @@ export function AnalyticsDashboard({
       </div>
 
       {/* Expandable Peak Hour Heatmap */}
-      <div className="rounded-3xl border border-[#2E3847] bg-[#1A2029] p-5">
+      <div className="clinical-card p-6">
         <button
           onClick={() => setShowHeatmap((v) => !v)}
           className="flex w-full items-center justify-between text-left"
         >
-          <span className="flex items-center gap-2 text-sm font-bold text-white">
-            <Flame className="h-4 w-4 text-amber-400" />
+          <span className="flex items-center gap-2 text-sm font-bold text-ink">
+            <Flame className="h-4 w-4 text-status-warn-fg" />
             Peak Hour Heatmap (9 AM – 6 PM)
           </span>
           {showHeatmap ? (
-            <ChevronUp className="h-4 w-4 text-slate-400" />
+            <ChevronUp className="h-4 w-4 text-ink-muted" />
           ) : (
-            <ChevronDown className="h-4 w-4 text-slate-400" />
+            <ChevronDown className="h-4 w-4 text-ink-muted" />
           )}
         </button>
 
@@ -342,13 +353,13 @@ export function AnalyticsDashboard({
             <table className="w-full min-w-[640px] border-separate border-spacing-1.5">
               <thead>
                 <tr>
-                  <th className="px-2 py-1 text-left text-xs font-semibold text-slate-400">
+                  <th className="px-2 py-1 text-left text-xs font-semibold text-ink-muted">
                     Department
                   </th>
                   {data.peak_hour_heatmap[0]?.slots.map((slot) => (
                     <th
                       key={slot.hour}
-                      className="px-1 py-1 text-center text-[11px] font-semibold text-slate-400"
+                      className="font-clinical-mono px-1 py-1 text-center text-[11px] font-medium text-ink-muted"
                     >
                       {slot.hour_label}
                     </th>
@@ -358,13 +369,13 @@ export function AnalyticsDashboard({
               <tbody>
                 {data.peak_hour_heatmap.map((row) => (
                   <tr key={row.department}>
-                    <td className="px-2 py-2 text-xs font-bold text-white">
+                    <td className="px-2 py-2 text-xs font-semibold text-ink">
                       {row.department}
                     </td>
                     {row.slots.map((cell) => (
                       <td
                         key={`${row.department}-${cell.hour}`}
-                        className={`rounded-lg px-2 py-2 text-center text-xs font-bold ${cellColor(
+                        className={`font-clinical-mono rounded-md px-2 py-2 text-center text-xs font-semibold ${cellClass(
                           cell.avg_wait_mins
                         )}`}
                       >

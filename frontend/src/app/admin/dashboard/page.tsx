@@ -20,6 +20,8 @@ import {
 } from "lucide-react";
 import { AnalyticsDashboard } from "@/components/AnalyticsDashboard";
 import { DataManagerForms } from "@/components/DataManagerForms";
+import { LanguageSelector } from "@/components/LanguageSelector";
+import { RoleSwitcher } from "@/components/RoleSwitcher";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { portalApi, type AuthUser } from "@/lib/portal-api";
 
@@ -63,7 +65,6 @@ export default function AdminDashboardPage() {
   const [auditLogs, setAuditLogs] = useState<any[]>([]);
   const [toast, setToast] = useState<{ ok: boolean; msg: string } | null>(null);
 
-  // Quick creation forms
   const [newDeptName, setNewDeptName] = useState("");
   const [newDeptDesc, setNewDeptDesc] = useState("");
   const [newDocName, setNewDocName] = useState("");
@@ -188,41 +189,44 @@ export default function AdminDashboardPage() {
 
   if (checking) {
     return (
-      <div className="flex min-h-screen items-center justify-center text-slate-300">
-        <RefreshCw className="mr-2 h-5 w-5 animate-spin text-violet-400" />
+      <div className="flex min-h-screen items-center justify-center bg-canvas text-ink-muted">
+        <RefreshCw className="mr-2 h-4 w-4 animate-spin text-accent" />
         Verifying Admin session...
       </div>
     );
   }
 
   return (
-    <div className="flex min-h-screen overflow-x-hidden">
-      {/* Mobile Sidebar Backdrop */}
+    <div className="flex min-h-screen bg-canvas text-ink">
       {sidebarOpen && (
         <div
           onClick={() => setSidebarOpen(false)}
-          className="fixed inset-0 z-30 bg-black/60 backdrop-blur-sm lg:hidden"
+          className="fixed inset-0 z-30 bg-black/40 backdrop-blur-[2px] lg:hidden"
         />
       )}
-      {/* Dedicated Admin Sidebar */}
+
+      {/* Calm Enterprise Admin Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-violet-500/20 bg-[#120E21] p-4 transition-transform lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-line bg-surface p-4 transition-transform lg:static lg:translate-x-0 ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
         <div className="mb-6 flex items-center justify-between px-2">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-500 text-white">
-              <ShieldCheck className="h-5 w-5" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent text-accent-fg">
+              <ShieldCheck className="h-4 w-4" strokeWidth={2.25} />
             </div>
             <div>
-              <p className="text-sm font-extrabold text-white">CarePlus Connect</p>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-violet-300">
-                Admin Portal
+              <p className="text-sm font-bold text-ink">CarePlus Connect</p>
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+                Admin &amp; DB
               </p>
             </div>
           </div>
-          <button onClick={() => setSidebarOpen(false)} className="lg:hidden text-slate-400">
+          <button
+            onClick={() => setSidebarOpen(false)}
+            className="rounded-lg p-1 text-ink-muted hover:bg-subtle lg:hidden"
+          >
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -238,13 +242,13 @@ export default function AdminDashboardPage() {
                   setSection(item.id);
                   setSidebarOpen(false);
                 }}
-                className={`flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition ${
+                className={`btn-press flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors duration-150 ${
                   active
-                    ? "bg-gradient-to-r from-violet-500 to-fuchsia-500 text-white shadow-sm"
-                    : "text-slate-300 hover:bg-white/5 hover:text-white"
+                    ? "bg-accent-soft font-semibold text-accent-soft-fg"
+                    : "text-ink-muted hover:bg-subtle hover:text-ink"
                 }`}
               >
-                <Icon className="h-4 w-4 shrink-0" />
+                <Icon className="h-4 w-4 shrink-0" strokeWidth={1.85} />
                 <span className="truncate">{item.label}</span>
               </button>
             );
@@ -253,87 +257,80 @@ export default function AdminDashboardPage() {
 
         <button
           onClick={handleLogout}
-          className="mt-4 flex items-center gap-3 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-sm font-semibold text-rose-200 hover:bg-rose-500/20"
+          className="btn-press mt-4 flex items-center gap-3 rounded-lg border border-line bg-subtle px-3 py-2.5 text-sm font-medium text-ink-muted transition-colors duration-150 hover:border-status-err-line hover:bg-status-err hover:text-status-err-fg"
         >
           <LogOut className="h-4 w-4" />
-          Logout
+          Sign Out
         </button>
       </aside>
 
       {/* Main Content */}
-      <div className="flex flex-1 flex-col min-w-0">
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-violet-500/20 bg-[#141024]/95 px-4 py-3.5 sm:px-6">
-          <div className="flex items-center gap-3">
-            <button onClick={() => setSidebarOpen(true)} className="lg:hidden text-slate-300">
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header
+          className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-line px-4 py-3 backdrop-blur-md sm:px-6"
+          style={{ backgroundColor: "var(--header-bg)" }}
+        >
+          <div className="flex min-w-0 items-center gap-3">
+            <button
+              onClick={() => setSidebarOpen(true)}
+              aria-label="Open menu"
+              className="rounded-lg p-1.5 text-ink-muted hover:bg-subtle lg:hidden"
+            >
               <Menu className="h-5 w-5" />
             </button>
-            <div>
-              <h2 className="text-base font-extrabold text-white sm:text-lg">
+            <div className="min-w-0">
+              <h2 className="truncate text-sm font-bold text-ink sm:text-base">
                 {NAV.find((n) => n.id === section)?.label}
               </h2>
-              <p className="text-xs text-violet-300">
+              <p className="truncate text-[11px] text-ink-muted">
                 {user?.name} · {overview?.db_engine || "Checking DB..."}
               </p>
             </div>
           </div>
-          <ThemeToggle />
+
+          <div className="flex items-center gap-2">
+            <div className="hidden xl:flex">
+              <RoleSwitcher
+                active="admin"
+                patientHref="/patient/dashboard"
+                adminHref="/admin/dashboard"
+              />
+            </div>
+            <div className="hidden sm:flex">
+              <LanguageSelector compact />
+            </div>
+            <ThemeToggle />
+          </div>
         </header>
 
         <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 p-4 sm:p-6">
           {toast && (
             <div
-              className={`rounded-xl border px-4 py-3 text-sm font-semibold ${
-                toast.ok
-                  ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-200"
-                  : "border-rose-500/40 bg-rose-500/15 text-rose-200"
+              className={`animate-fade-in rounded-lg px-4 py-3 text-sm font-medium ${
+                toast.ok ? "pill-ok" : "pill-err"
               }`}
             >
               {toast.msg}
             </div>
           )}
 
-          {/* OVERVIEW */}
           {section === "dashboard" && overview && (
             <div className="animate-fade-up space-y-6">
-              {/* Operations Command Center Banner */}
-              <div className="card-3d relative overflow-hidden rounded-3xl">
-                <img
-                  src="/images/portal-admin.jpg"
-                  alt="Zydus Hospital Operations Command Center"
-                  className="h-44 w-full object-cover sm:h-52"
-                />
-                <div className="absolute inset-0 bg-gradient-to-r from-[#120E21]/95 via-[#120E21]/70 to-transparent" />
-                <div className="absolute inset-y-0 left-0 flex flex-col justify-center p-6 sm:p-8">
-                  <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-violet-500/25 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-violet-200 backdrop-blur-sm">
-                    Hospital Operations Command
-                  </span>
-                  <h3 className="mt-2 text-2xl font-extrabold text-white sm:text-3xl">
-                    Campus-Wide OPD Oversight
-                  </h3>
-                  <p className="mt-1 max-w-xl text-xs text-slate-200 sm:text-sm">
-                    Monitor live queue bottlenecks, manage staff & departments, upload lab PDFs with Gemini AI, and inspect full security audit logs.
-                  </p>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
+              <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
                 {[
-                  { label: "Total Users", val: overview.counts.users, cls: "text-cyan-300", bar: "from-cyan-400 to-sky-500" },
-                  { label: "Patients", val: overview.counts.patients, cls: "text-emerald-300", bar: "from-emerald-400 to-teal-500" },
-                  { label: "Doctors", val: overview.counts.doctors, cls: "text-sky-300", bar: "from-sky-400 to-indigo-500" },
-                  { label: "Departments", val: overview.counts.departments, cls: "text-violet-300", bar: "from-violet-400 to-fuchsia-500" },
-                  { label: "Today's Appts", val: overview.counts.appointments_today, cls: "text-amber-300", bar: "from-amber-400 to-orange-500" },
-                  { label: "Waiting Now", val: overview.counts.waiting_today, cls: "text-rose-300", bar: "from-rose-500 to-red-500" },
-                  { label: "Consultations", val: overview.counts.consultations, cls: "text-teal-300", bar: "from-teal-400 to-emerald-500" },
-                ].map((k, idx) => (
-                  <div
-                    key={k.label}
-                    style={{ animationDelay: `${idx * 50}ms` }}
-                    className="card-3d animate-scale-in relative overflow-hidden rounded-2xl p-5"
-                  >
-                    <div className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${k.bar}`} />
-                    <p className="text-xs font-semibold text-slate-400">{k.label}</p>
-                    <p className={`tabular-nums mt-1.5 text-3xl font-extrabold ${k.cls}`}>{k.val}</p>
+                  { label: "Total Users", val: overview.counts.users },
+                  { label: "Patients", val: overview.counts.patients },
+                  { label: "Doctors", val: overview.counts.doctors },
+                  { label: "Departments", val: overview.counts.departments },
+                  { label: "Today's Appts", val: overview.counts.appointments_today },
+                  { label: "Waiting Now", val: overview.counts.waiting_today },
+                  { label: "Consultations", val: overview.counts.consultations },
+                ].map((k) => (
+                  <div key={k.label} className="clinical-card p-6">
+                    <p className="text-xs font-medium text-ink-muted">{k.label}</p>
+                    <p className="font-clinical-mono mt-2 text-3xl font-semibold text-ink">
+                      {k.val}
+                    </p>
                   </div>
                 ))}
               </div>
@@ -344,30 +341,67 @@ export default function AdminDashboardPage() {
             </div>
           )}
 
-          {/* PATIENTS */}
           {section === "patients" && (
-            <div className="animate-fade-up space-y-5">
-              <form onSubmit={handleAddPat} className="glass-panel grid gap-3 rounded-2xl p-5 sm:grid-cols-4">
-                <input required value={newPatName} onChange={(e) => setNewPatName(e.target.value)} placeholder="Patient Name" className="rounded-xl border px-3 py-2 text-xs" />
-                <input required type="email" value={newPatEmail} onChange={(e) => setNewPatEmail(e.target.value)} placeholder="Email" className="rounded-xl border px-3 py-2 text-xs" />
-                <input value={newPatPhone} onChange={(e) => setNewPatPhone(e.target.value)} placeholder="Phone" className="rounded-xl border px-3 py-2 text-xs" />
-                <button type="submit" className="rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-4 py-2 text-xs font-bold text-white">+ Register Patient</button>
+            <div className="animate-fade-up space-y-6">
+              <form
+                onSubmit={handleAddPat}
+                className="clinical-card grid gap-3 p-6 sm:grid-cols-4"
+              >
+                <input
+                  required
+                  value={newPatName}
+                  onChange={(e) => setNewPatName(e.target.value)}
+                  placeholder="Patient Name"
+                  className="rounded-lg border px-3.5 py-2 text-xs"
+                />
+                <input
+                  required
+                  type="email"
+                  value={newPatEmail}
+                  onChange={(e) => setNewPatEmail(e.target.value)}
+                  placeholder="Email"
+                  className="rounded-lg border px-3.5 py-2 text-xs"
+                />
+                <input
+                  value={newPatPhone}
+                  onChange={(e) => setNewPatPhone(e.target.value)}
+                  placeholder="Phone"
+                  className="font-clinical-mono rounded-lg border px-3.5 py-2 text-xs"
+                />
+                <button
+                  type="submit"
+                  className="btn-press rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-accent-fg transition-colors hover:bg-accent-hover"
+                >
+                  + Register Patient
+                </button>
               </form>
-              <div className="glass-panel overflow-x-auto rounded-2xl p-5">
+              <div className="clinical-card overflow-x-auto p-6">
                 <table className="w-full min-w-[600px] text-left text-xs">
                   <thead>
-                    <tr className="border-b border-white/10 text-slate-400">
-                      <th className="py-2 pr-3">ID</th><th className="py-2 pr-3">Name</th><th className="py-2 pr-3">Email</th><th className="py-2 pr-3">Phone</th><th className="py-2">Allergies</th>
+                    <tr className="border-b border-line text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+                      <th className="py-3 pr-4">ID</th>
+                      <th className="py-3 pr-4">Name</th>
+                      <th className="py-3 pr-4">Email</th>
+                      <th className="py-3 pr-4">Phone</th>
+                      <th className="py-3">Allergies</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-white/5">
+                  <tbody className="divide-y divide-line">
                     {patients.map((p) => (
-                      <tr key={p.id}>
-                        <td className="py-2.5 pr-3 font-bold text-emerald-300">{p.patient_code}</td>
-                        <td className="py-2.5 pr-3 font-semibold text-white">{p.name}</td>
-                        <td className="py-2.5 pr-3 text-slate-300">{p.email}</td>
-                        <td className="py-2.5 pr-3 text-slate-300">{p.phone}</td>
-                        <td className="py-2.5 text-amber-300">{p.allergies || "—"}</td>
+                      <tr key={p.id} className="transition-colors hover:bg-subtle">
+                        <td className="font-clinical-mono py-3.5 pr-4 font-semibold text-accent">
+                          {p.patient_code}
+                        </td>
+                        <td className="py-3.5 pr-4 font-medium text-ink">
+                          {p.name}
+                        </td>
+                        <td className="py-3.5 pr-4 text-ink-muted">{p.email}</td>
+                        <td className="font-clinical-mono py-3.5 pr-4 text-ink-muted">
+                          {p.phone}
+                        </td>
+                        <td className="py-3.5 text-status-warn-fg">
+                          {p.allergies || "—"}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -376,34 +410,84 @@ export default function AdminDashboardPage() {
             </div>
           )}
 
-          {/* DOCTORS */}
           {section === "doctors" && (
-            <div className="animate-fade-up space-y-5">
-              <form onSubmit={handleAddDoc} className="glass-panel grid gap-3 rounded-2xl p-5 sm:grid-cols-5">
-                <input required value={newDocName} onChange={(e) => setNewDocName(e.target.value)} placeholder="Dr. Full Name" className="rounded-xl border px-3 py-2 text-xs" />
-                <input required type="email" value={newDocEmail} onChange={(e) => setNewDocEmail(e.target.value)} placeholder="Doctor Email" className="rounded-xl border px-3 py-2 text-xs" />
-                <select value={newDocDeptId} onChange={(e) => setNewDocDeptId(e.target.value)} className="rounded-xl border px-3 py-2 text-xs">
-                  {departments.map((d) => <option key={d.id} value={d.id}>{d.department_name}</option>)}
+            <div className="animate-fade-up space-y-6">
+              <form
+                onSubmit={handleAddDoc}
+                className="clinical-card grid gap-3 p-6 sm:grid-cols-5"
+              >
+                <input
+                  required
+                  value={newDocName}
+                  onChange={(e) => setNewDocName(e.target.value)}
+                  placeholder="Dr. Full Name"
+                  className="rounded-lg border px-3.5 py-2 text-xs"
+                />
+                <input
+                  required
+                  type="email"
+                  value={newDocEmail}
+                  onChange={(e) => setNewDocEmail(e.target.value)}
+                  placeholder="Doctor Email"
+                  className="rounded-lg border px-3.5 py-2 text-xs"
+                />
+                <select
+                  value={newDocDeptId}
+                  onChange={(e) => setNewDocDeptId(e.target.value)}
+                  className="rounded-lg border px-3.5 py-2 text-xs"
+                >
+                  {departments.map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.department_name}
+                    </option>
+                  ))}
                 </select>
-                <input value={newDocRoom} onChange={(e) => setNewDocRoom(e.target.value)} placeholder="Room" className="rounded-xl border px-3 py-2 text-xs" />
-                <button type="submit" className="rounded-xl bg-gradient-to-r from-sky-500 to-indigo-500 px-4 py-2 text-xs font-bold text-white">+ Add Doctor</button>
+                <input
+                  value={newDocRoom}
+                  onChange={(e) => setNewDocRoom(e.target.value)}
+                  placeholder="Room"
+                  className="rounded-lg border px-3.5 py-2 text-xs"
+                />
+                <button
+                  type="submit"
+                  className="btn-press rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-accent-fg transition-colors hover:bg-accent-hover"
+                >
+                  + Add Doctor
+                </button>
               </form>
-              <div className="glass-panel overflow-x-auto rounded-2xl p-5">
+              <div className="clinical-card overflow-x-auto p-6">
                 <table className="w-full min-w-[650px] text-left text-xs">
                   <thead>
-                    <tr className="border-b border-white/10 text-slate-400">
-                      <th className="py-2 pr-3">Code</th><th className="py-2 pr-3">Name</th><th className="py-2 pr-3">Department</th><th className="py-2 pr-3">Email</th><th className="py-2 pr-3">Room</th><th className="py-2">Status</th>
+                    <tr className="border-b border-line text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+                      <th className="py-3 pr-4">Code</th>
+                      <th className="py-3 pr-4">Name</th>
+                      <th className="py-3 pr-4">Department</th>
+                      <th className="py-3 pr-4">Email</th>
+                      <th className="py-3 pr-4">Room</th>
+                      <th className="py-3">Status</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-white/5">
+                  <tbody className="divide-y divide-line">
                     {doctors.map((d) => (
-                      <tr key={d.id}>
-                        <td className="py-2.5 pr-3 font-bold text-sky-300">{d.doctor_code}</td>
-                        <td className="py-2.5 pr-3 font-semibold text-white">{d.name}</td>
-                        <td className="py-2.5 pr-3 text-slate-300">{d.department}</td>
-                        <td className="py-2.5 pr-3 text-slate-300">{d.email}</td>
-                        <td className="py-2.5 pr-3 text-slate-300">{d.room_number}</td>
-                        <td className="py-2.5 text-emerald-300">{d.status}</td>
+                      <tr key={d.id} className="transition-colors hover:bg-subtle">
+                        <td className="font-clinical-mono py-3.5 pr-4 font-semibold text-accent">
+                          {d.doctor_code}
+                        </td>
+                        <td className="py-3.5 pr-4 font-medium text-ink">
+                          {d.name}
+                        </td>
+                        <td className="py-3.5 pr-4 text-ink-muted">
+                          {d.department}
+                        </td>
+                        <td className="py-3.5 pr-4 text-ink-muted">{d.email}</td>
+                        <td className="py-3.5 pr-4 text-ink-muted">
+                          {d.room_number}
+                        </td>
+                        <td className="py-3.5">
+                          <span className="pill-ok rounded-full px-2.5 py-0.5 text-[11px] font-semibold">
+                            {d.status}
+                          </span>
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -412,43 +496,95 @@ export default function AdminDashboardPage() {
             </div>
           )}
 
-          {/* DEPARTMENTS */}
           {section === "departments" && (
-            <div className="animate-fade-up space-y-5">
-              <form onSubmit={handleAddDept} className="glass-panel grid gap-3 rounded-2xl p-5 sm:grid-cols-3">
-                <input required value={newDeptName} onChange={(e) => setNewDeptName(e.target.value)} placeholder="Department Name" className="rounded-xl border px-3 py-2 text-xs" />
-                <input value={newDeptDesc} onChange={(e) => setNewDeptDesc(e.target.value)} placeholder="Description" className="rounded-xl border px-3 py-2 text-xs" />
-                <button type="submit" className="rounded-xl bg-gradient-to-r from-violet-500 to-fuchsia-500 px-4 py-2 text-xs font-bold text-white">+ Add Department</button>
+            <div className="animate-fade-up space-y-6">
+              <form
+                onSubmit={handleAddDept}
+                className="clinical-card grid gap-3 p-6 sm:grid-cols-3"
+              >
+                <input
+                  required
+                  value={newDeptName}
+                  onChange={(e) => setNewDeptName(e.target.value)}
+                  placeholder="Department Name"
+                  className="rounded-lg border px-3.5 py-2 text-xs"
+                />
+                <input
+                  value={newDeptDesc}
+                  onChange={(e) => setNewDeptDesc(e.target.value)}
+                  placeholder="Description"
+                  className="rounded-lg border px-3.5 py-2 text-xs"
+                />
+                <button
+                  type="submit"
+                  className="btn-press rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-accent-fg transition-colors hover:bg-accent-hover"
+                >
+                  + Add Department
+                </button>
               </form>
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {departments.map((d) => (
-                  <div key={d.id} className="glass-panel rounded-2xl p-4">
-                    <p className="font-bold text-white">{d.department_name}</p>
-                    <p className="mt-1 text-xs text-slate-400">{d.description}</p>
-                    <p className="mt-2 text-xs font-bold text-violet-300">{d.doctor_count} doctor(s)</p>
+                  <div key={d.id} className="clinical-card p-6">
+                    <p className="text-base font-semibold text-ink">
+                      {d.department_name}
+                    </p>
+                    <p className="mt-1 text-xs leading-relaxed text-ink-muted">
+                      {d.description}
+                    </p>
+                    <p className="font-clinical-mono mt-3 text-xs font-semibold text-accent">
+                      {d.doctor_count} doctor(s)
+                    </p>
                   </div>
                 ))}
               </div>
             </div>
           )}
 
-          {/* APPOINTMENTS */}
           {section === "appointments" && (
-            <div className="glass-panel animate-fade-up overflow-x-auto rounded-2xl p-5">
+            <div className="clinical-card animate-fade-up overflow-x-auto p-6">
               <table className="w-full min-w-[650px] text-left text-xs">
                 <thead>
-                  <tr className="border-b border-white/10 text-slate-400">
-                    <th className="py-2 pr-3">Token</th><th className="py-2 pr-3">Patient</th><th className="py-2 pr-3">Doctor</th><th className="py-2 pr-3">Date & Time</th><th className="py-2">Status</th>
+                  <tr className="border-b border-line text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+                    <th className="py-3 pr-4">Token</th>
+                    <th className="py-3 pr-4">Patient</th>
+                    <th className="py-3 pr-4">Doctor</th>
+                    <th className="py-3 pr-4">Date &amp; Time</th>
+                    <th className="py-3">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/5">
+                <tbody className="divide-y divide-line">
                   {appointments.map((a) => (
-                    <tr key={a.id}>
-                      <td className="py-2.5 pr-3 font-bold text-cyan-300">{a.token_label}</td>
-                      <td className="py-2.5 pr-3 text-white">{a.patient_name} ({a.patient_code})</td>
-                      <td className="py-2.5 pr-3 text-slate-300">{a.doctor_name}</td>
-                      <td className="py-2.5 pr-3 text-slate-300">{a.date} {a.time}</td>
-                      <td className="py-2.5 font-bold text-amber-300">{a.status}</td>
+                    <tr key={a.id} className="transition-colors hover:bg-subtle">
+                      <td className="font-clinical-mono py-3.5 pr-4 font-semibold text-accent">
+                        {a.token_label}
+                      </td>
+                      <td className="py-3.5 pr-4 font-medium text-ink">
+                        {a.patient_name}{" "}
+                        <span className="font-clinical-mono text-ink-muted">
+                          ({a.patient_code})
+                        </span>
+                      </td>
+                      <td className="py-3.5 pr-4 text-ink-muted">
+                        {a.doctor_name}
+                      </td>
+                      <td className="font-clinical-mono py-3.5 pr-4 text-ink-muted">
+                        {a.date} {a.time}
+                      </td>
+                      <td className="py-3.5">
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                            a.status === "Completed"
+                              ? "pill-ok"
+                              : a.status === "Waiting"
+                              ? "pill-warn"
+                              : a.status === "Cancelled"
+                              ? "pill-err"
+                              : "pill-info"
+                          }`}
+                        >
+                          {a.status}
+                        </span>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -456,24 +592,44 @@ export default function AdminDashboardPage() {
             </div>
           )}
 
-          {/* USERS */}
           {section === "users" && (
-            <div className="glass-panel animate-fade-up overflow-x-auto rounded-2xl p-5">
+            <div className="clinical-card animate-fade-up overflow-x-auto p-6">
               <table className="w-full min-w-[620px] text-left text-xs">
                 <thead>
-                  <tr className="border-b border-white/10 text-slate-400">
-                    <th className="py-2 pr-3">Name</th><th className="py-2 pr-3">Email</th><th className="py-2 pr-3">Role</th><th className="py-2 pr-3">Status</th><th className="py-2 text-right">Action</th>
+                  <tr className="border-b border-line text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+                    <th className="py-3 pr-4">Name</th>
+                    <th className="py-3 pr-4">Email</th>
+                    <th className="py-3 pr-4">Role</th>
+                    <th className="py-3 pr-4">Status</th>
+                    <th className="py-3 text-right">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/5">
+                <tbody className="divide-y divide-line">
                   {users.map((u) => (
-                    <tr key={u.id}>
-                      <td className="py-2.5 pr-3 font-semibold text-white">{u.name}</td>
-                      <td className="py-2.5 pr-3 text-slate-300">{u.email}</td>
-                      <td className="py-2.5 pr-3 uppercase text-violet-300 font-bold">{u.role}</td>
-                      <td className={`py-2.5 pr-3 font-bold ${u.status === "active" ? "text-emerald-300" : "text-rose-300"}`}>{u.status}</td>
-                      <td className="py-2.5 text-right">
-                        <button onClick={() => toggleUserStatus(u)} className="rounded-lg bg-white/10 px-3 py-1 text-[11px] font-semibold text-white hover:bg-white/20">
+                    <tr key={u.id} className="transition-colors hover:bg-subtle">
+                      <td className="py-3.5 pr-4 font-medium text-ink">
+                        {u.name}
+                      </td>
+                      <td className="py-3.5 pr-4 text-ink-muted">{u.email}</td>
+                      <td className="py-3.5 pr-4">
+                        <span className="pill-info rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide">
+                          {u.role}
+                        </span>
+                      </td>
+                      <td className="py-3.5 pr-4">
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                            u.status === "active" ? "pill-ok" : "pill-err"
+                          }`}
+                        >
+                          {u.status}
+                        </span>
+                      </td>
+                      <td className="py-3.5 text-right">
+                        <button
+                          onClick={() => toggleUserStatus(u)}
+                          className="btn-press rounded-lg border border-line-strong bg-surface px-3 py-1 text-[11px] font-semibold text-ink transition-colors hover:bg-subtle"
+                        >
                           {u.status === "active" ? "Deactivate" : "Activate"}
                         </button>
                       </td>
@@ -498,22 +654,34 @@ export default function AdminDashboardPage() {
             />
           )}
 
-          {/* AUDIT LOGS */}
           {section === "audit" && (
-            <div className="glass-panel animate-fade-up overflow-x-auto rounded-2xl p-5">
+            <div className="clinical-card animate-fade-up overflow-x-auto p-6">
               <table className="w-full min-w-[650px] text-left text-xs">
                 <thead>
-                  <tr className="border-b border-white/10 text-slate-400">
-                    <th className="py-2 pr-3">Time (UTC)</th><th className="py-2 pr-3">Action</th><th className="py-2 pr-3">Entity</th><th className="py-2">Details</th>
+                  <tr className="border-b border-line text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+                    <th className="py-3 pr-4">Time (UTC)</th>
+                    <th className="py-3 pr-4">Action</th>
+                    <th className="py-3 pr-4">Entity</th>
+                    <th className="py-3">Details</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/5">
+                <tbody className="divide-y divide-line">
                   {auditLogs.map((l) => (
-                    <tr key={l.id}>
-                      <td className="py-2 pr-3 text-slate-400">{l.created_at.slice(0, 19).replace("T", " ")}</td>
-                      <td className="py-2 pr-3 font-bold text-amber-300">{l.action}</td>
-                      <td className="py-2 pr-3 text-slate-200">{l.entity_type} #{l.entity_id || "—"}</td>
-                      <td className="py-2 text-slate-300">{l.details || "—"}</td>
+                    <tr key={l.id} className="transition-colors hover:bg-subtle">
+                      <td className="font-clinical-mono py-3.5 pr-4 text-ink-muted">
+                        {l.created_at.slice(0, 19).replace("T", " ")}
+                      </td>
+                      <td className="py-3.5 pr-4">
+                        <span className="pill-warn rounded-md px-2 py-0.5 text-[11px] font-semibold">
+                          {l.action}
+                        </span>
+                      </td>
+                      <td className="font-clinical-mono py-3.5 pr-4 text-ink">
+                        {l.entity_type} #{l.entity_id || "—"}
+                      </td>
+                      <td className="py-3.5 text-ink-muted">
+                        {l.details || "—"}
+                      </td>
                     </tr>
                   ))}
                 </tbody>

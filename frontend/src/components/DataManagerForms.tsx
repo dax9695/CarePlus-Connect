@@ -63,20 +63,17 @@ export function DataManagerForms({
   const [toast, setToast] = useState<{ type: "ok" | "err"; text: string } | null>(null);
   const [busy, setBusy] = useState<boolean>(false);
 
-  // Token form
   const [tokPatient, setTokPatient] = useState("");
   const [tokMobile, setTokMobile] = useState("");
   const [tokDocId, setTokDocId] = useState("");
   const [tokPriority, setTokPriority] = useState("Normal");
   const [tokTime, setTokTime] = useState("11:30");
 
-  // Doctor form
   const [docName, setDocName] = useState("");
   const [docDept, setDocDept] = useState("Cardiac Sciences");
   const [docRoom, setDocRoom] = useState("Block A - 208");
   const [docAvgMins, setDocAvgMins] = useState("12");
 
-  // Lab form
   const [labPatient, setLabPatient] = useState("");
   const [labCategory, setLabCategory] = useState("Diabetic Profile");
   const [labBiomarkers, setLabBiomarkers] = useState(LAB_PRESETS["Diabetic Profile"]);
@@ -111,7 +108,7 @@ export function DataManagerForms({
       setPdfPatientHint("");
       notify(
         "ok",
-        `AI processed PDF -> Report ${created.report_code} (${created.biomarkers.length} biomarkers saved). Copy code to view in Patient View!`
+        `AI processed PDF -> Report ${created.report_code} (${created.biomarkers.length} biomarkers saved).`
       );
       await loadDoctors();
       onDataMutated();
@@ -139,7 +136,7 @@ export function DataManagerForms({
   const handleCopyCode = async (code: string) => {
     try {
       await navigator.clipboard.writeText(code);
-      notify("ok", `Copied ${code} — paste it in Patient View → Lab Reports!`);
+      notify("ok", `Copied ${code} to clipboard.`);
     } catch {
       notify("ok", `Report code: ${code}`);
     }
@@ -173,9 +170,7 @@ export function DataManagerForms({
       setTokMobile("");
       notify(
         "ok",
-        `Created token ${created.token_number} (~${Math.round(created.predicted_wait_mins)}m wait)${
-          tokMobile.trim() ? " · 15-min SMS alert enabled!" : "."
-        }`
+        `Created token ${created.token_number} (~${Math.round(created.predicted_wait_mins)}m wait).`
       );
       onDataMutated();
     } catch (err) {
@@ -218,7 +213,7 @@ export function DataManagerForms({
         biomarkers: labBiomarkers,
       });
       setLabPatient("");
-      notify("ok", `Saved report ${created.report_code}. Copy code below to view in Patient → Lab Reports!`);
+      notify("ok", `Saved report ${created.report_code}.`);
       await loadDoctors();
       onDataMutated();
     } catch (err) {
@@ -234,7 +229,7 @@ export function DataManagerForms({
     setBusy(true);
     try {
       const res = await api.uploadCsv(file);
-      notify("ok", `Imported ${res.rows_imported} patient row(s)!`);
+      notify("ok", `Imported ${res.rows_imported} patient row(s).`);
       onDataMutated();
     } catch (err) {
       notify("err", err instanceof Error ? err.message : "CSV upload failed");
@@ -266,14 +261,12 @@ export function DataManagerForms({
   ];
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       {toast && (
         <div
           role="status"
-          className={`flex items-center gap-2 rounded-2xl border px-4 py-3 text-sm font-semibold ${
-            toast.type === "ok"
-              ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-200"
-              : "border-rose-500/40 bg-rose-500/15 text-rose-200"
+          className={`flex items-center gap-2 rounded-lg px-4 py-3 text-sm font-medium ${
+            toast.type === "ok" ? "pill-ok" : "pill-err"
           }`}
         >
           <CheckCircle2 className="h-4 w-4 shrink-0" />
@@ -281,8 +274,7 @@ export function DataManagerForms({
         </div>
       )}
 
-      {/* Focus on ONE Simple Action at a Time */}
-      <div className="grid grid-cols-2 gap-2 rounded-2xl bg-[#1A2029] p-1.5 ring-1 ring-[#2E3847] sm:grid-cols-4">
+      <div className="clinical-card grid grid-cols-2 gap-1.5 p-1.5 sm:grid-cols-4">
         {PILLS.map((p) => {
           const Icon = p.icon;
           const active = activeTab === p.id;
@@ -290,16 +282,10 @@ export function DataManagerForms({
             <button
               key={p.id}
               onClick={() => setActiveTab(p.id)}
-              className={`btn-press flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold transition ${
+              className={`btn-press flex items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors duration-150 ${
                 active
-                  ? p.id === "token"
-                    ? "bg-gradient-to-r from-cyan-500 to-teal-500 text-white shadow-sm"
-                    : p.id === "doctor"
-                    ? "bg-gradient-to-r from-indigo-500 to-sky-500 text-white shadow-sm"
-                    : p.id === "lab"
-                    ? "bg-gradient-to-r from-violet-500 to-fuchsia-500 text-white shadow-sm"
-                    : "bg-gradient-to-r from-amber-500 to-rose-500 text-white shadow-sm"
-                  : "text-slate-400 hover:bg-white/5 hover:text-white"
+                  ? "bg-accent text-accent-fg"
+                  : "text-ink-muted hover:bg-subtle hover:text-ink"
               }`}
             >
               <Icon className="h-4 w-4" />
@@ -309,18 +295,14 @@ export function DataManagerForms({
         })}
       </div>
 
-      {/* Focused Spacious Form Card */}
-      <div
-        key={activeTab}
-        className="glass-panel animate-fade-up mx-auto max-w-xl rounded-3xl p-6 sm:p-8"
-      >
+      <div key={activeTab} className="clinical-card animate-fade-up mx-auto max-w-xl p-6 sm:p-8">
         {activeTab === "token" && (
           <form onSubmit={handleAddToken} className="space-y-4">
-            <h3 className="text-lg font-extrabold text-white">
+            <h3 className="text-lg font-bold text-ink">
               Generate Patient OPD Token
             </h3>
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-400">
+              <label className="mb-1.5 block text-xs font-semibold text-ink">
                 Patient Name
               </label>
               <input
@@ -328,12 +310,12 @@ export function DataManagerForms({
                 value={tokPatient}
                 onChange={(e) => setTokPatient(e.target.value)}
                 placeholder="e.g., Priya Patel"
-                className="w-full rounded-xl border border-[#364152] bg-[#141920] px-4 py-3 text-sm text-white"
+                className="w-full rounded-lg border px-3.5 py-2.5 text-sm"
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-400">
-                Mobile Number (optional — sends alert 15m before turn)
+              <label className="mb-1.5 block text-xs font-semibold text-ink">
+                Mobile Number (optional — 15m alert)
               </label>
               <input
                 type="tel"
@@ -342,17 +324,17 @@ export function DataManagerForms({
                 value={tokMobile}
                 onChange={(e) => setTokMobile(e.target.value)}
                 placeholder="e.g., 9876543210"
-                className="w-full rounded-xl border border-[#364152] bg-[#141920] px-4 py-3 text-sm text-white"
+                className="font-clinical-mono w-full rounded-lg border px-3.5 py-2.5 text-sm"
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-400">
+              <label className="mb-1.5 block text-xs font-semibold text-ink">
                 Doctor
               </label>
               <select
                 value={tokDocId}
                 onChange={(e) => setTokDocId(e.target.value)}
-                className="w-full rounded-xl border border-[#364152] bg-[#141920] px-4 py-3 text-sm text-white"
+                className="w-full rounded-lg border px-3.5 py-2.5 text-sm"
               >
                 {doctors.map((d) => (
                   <option key={d.id} value={d.id}>
@@ -361,15 +343,15 @@ export function DataManagerForms({
                 ))}
               </select>
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-400">
+                <label className="mb-1.5 block text-xs font-semibold text-ink">
                   Priority
                 </label>
                 <select
                   value={tokPriority}
                   onChange={(e) => setTokPriority(e.target.value)}
-                  className="w-full rounded-xl border border-[#364152] bg-[#141920] px-4 py-3 text-sm text-white"
+                  className="w-full rounded-lg border px-3.5 py-2.5 text-sm"
                 >
                   <option value="Normal">Normal</option>
                   <option value="Senior Citizen">Senior Citizen</option>
@@ -377,21 +359,21 @@ export function DataManagerForms({
                 </select>
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-400">
+                <label className="mb-1.5 block text-xs font-semibold text-ink">
                   Time
                 </label>
                 <input
                   type="time"
                   value={tokTime}
                   onChange={(e) => setTokTime(e.target.value)}
-                  className="w-full rounded-xl border border-[#364152] bg-[#141920] px-4 py-3 text-sm text-white"
+                  className="font-clinical-mono w-full rounded-lg border px-3.5 py-2.5 text-sm"
                 />
               </div>
             </div>
             <button
               type="submit"
               disabled={busy}
-              className="mt-2 w-full rounded-xl bg-[#0D9488] py-3.5 text-sm font-bold text-white transition hover:bg-teal-600 disabled:opacity-60"
+              className="btn-press mt-2 w-full rounded-lg bg-accent py-3 text-sm font-semibold text-accent-fg transition-colors hover:bg-accent-hover disabled:opacity-60"
             >
               {busy ? "Creating..." : "Create Live Token"}
             </button>
@@ -400,9 +382,9 @@ export function DataManagerForms({
 
         {activeTab === "doctor" && (
           <form onSubmit={handleAddDoctor} className="space-y-4">
-            <h3 className="text-lg font-extrabold text-white">Add New Doctor</h3>
+            <h3 className="text-lg font-bold text-ink">Add New Doctor</h3>
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-400">
+              <label className="mb-1.5 block text-xs font-semibold text-ink">
                 Doctor Name
               </label>
               <input
@@ -410,17 +392,17 @@ export function DataManagerForms({
                 value={docName}
                 onChange={(e) => setDocName(e.target.value)}
                 placeholder="e.g., Dr. Kavita Rao"
-                className="w-full rounded-xl border border-[#364152] bg-[#141920] px-4 py-3 text-sm text-white"
+                className="w-full rounded-lg border px-3.5 py-2.5 text-sm"
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-400">
+              <label className="mb-1.5 block text-xs font-semibold text-ink">
                 Department
               </label>
               <select
                 value={docDept}
                 onChange={(e) => setDocDept(e.target.value)}
-                className="w-full rounded-xl border border-[#364152] bg-[#141920] px-4 py-3 text-sm text-white"
+                className="w-full rounded-lg border px-3.5 py-2.5 text-sm"
               >
                 {DEPARTMENTS.map((d) => (
                   <option key={d} value={d}>
@@ -429,20 +411,20 @@ export function DataManagerForms({
                 ))}
               </select>
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-400">
+                <label className="mb-1.5 block text-xs font-semibold text-ink">
                   Room No.
                 </label>
                 <input
                   required
                   value={docRoom}
                   onChange={(e) => setDocRoom(e.target.value)}
-                  className="w-full rounded-xl border border-[#364152] bg-[#141920] px-4 py-3 text-sm text-white"
+                  className="w-full rounded-lg border px-3.5 py-2.5 text-sm"
                 />
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-400">
+                <label className="mb-1.5 block text-xs font-semibold text-ink">
                   Avg Consult (m)
                 </label>
                 <input
@@ -452,14 +434,14 @@ export function DataManagerForms({
                   max={60}
                   value={docAvgMins}
                   onChange={(e) => setDocAvgMins(e.target.value)}
-                  className="w-full rounded-xl border border-[#364152] bg-[#141920] px-4 py-3 text-sm text-white"
+                  className="font-clinical-mono w-full rounded-lg border px-3.5 py-2.5 text-sm"
                 />
               </div>
             </div>
             <button
               type="submit"
               disabled={busy}
-              className="mt-2 w-full rounded-xl bg-[#0D9488] py-3.5 text-sm font-bold text-white transition hover:bg-teal-600 disabled:opacity-60"
+              className="btn-press mt-2 w-full rounded-lg bg-accent py-3 text-sm font-semibold text-accent-fg transition-colors hover:bg-accent-hover disabled:opacity-60"
             >
               {busy ? "Saving..." : "Save Doctor"}
             </button>
@@ -468,25 +450,24 @@ export function DataManagerForms({
 
         {activeTab === "lab" && (
           <div className="space-y-6">
-            {/* Direct PDF Upload Box (Gemini AI extracts & simplifies) */}
-            <div className="rounded-2xl border-2 border-dashed border-[#14B8A6]/50 bg-[#14B8A6]/10 p-5">
+            <div className="rounded-xl border border-dashed border-accent bg-accent-soft/50 p-5">
               <div className="flex items-start gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0D9488] text-white">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-accent text-accent-fg">
                   <FileUp className="h-5 w-5" />
                 </div>
                 <div className="min-w-0 flex-1 space-y-2.5">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="text-base font-extrabold text-white">
+                      <h3 className="text-base font-bold text-ink">
                         Upload Lab Report PDF
                       </h3>
-                      <span className="inline-flex items-center gap-1 rounded-full bg-indigo-500/20 px-2 py-0.5 text-[10px] font-bold text-indigo-300">
+                      <span className="pill-info inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold">
                         <Sparkles className="h-3 w-3" />
                         Gemini AI
                       </span>
                     </div>
-                    <p className="mt-0.5 text-xs text-slate-300">
-                      Upload any hospital lab PDF — AI reads the values, saves it to SQLite, and writes a simple patient-friendly summary automatically.
+                    <p className="mt-0.5 text-xs text-ink-muted">
+                      Extracts biomarker values, saves to database, and writes plain-language summaries automatically.
                     </p>
                   </div>
 
@@ -494,20 +475,20 @@ export function DataManagerForms({
                     type="text"
                     value={pdfPatientHint}
                     onChange={(e) => setPdfPatientHint(e.target.value)}
-                    placeholder="Optional patient name override (auto-read from PDF if blank)"
-                    className="w-full rounded-xl border border-[#364152] bg-[#141920] px-3.5 py-2 text-xs text-white placeholder:text-slate-500"
+                    placeholder="Optional patient name override"
+                    className="w-full rounded-lg border px-3 py-2 text-xs"
                   />
 
-                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#0D9488] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-teal-600 sm:text-sm">
+                  <label className="btn-press inline-flex cursor-pointer items-center gap-2 rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-accent-fg transition-colors hover:bg-accent-hover">
                     {pdfUploading ? (
                       <>
                         <RefreshCw className="h-4 w-4 animate-spin" />
-                        AI is reading PDF & simplifying...
+                        Processing PDF...
                       </>
                     ) : (
                       <>
                         <Upload className="h-4 w-4" />
-                        Choose PDF & Convert with AI
+                        Choose PDF &amp; Convert
                       </>
                     )}
                     <input
@@ -523,155 +504,156 @@ export function DataManagerForms({
             </div>
 
             <div className="relative flex items-center py-1">
-              <div className="flex-1 border-t border-[#2E3847]" />
-              <span className="px-3 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                Or enter values manually
+              <div className="flex-1 border-t border-line" />
+              <span className="px-3 text-[11px] font-medium uppercase tracking-wide text-ink-subtle">
+                Or enter manually
               </span>
-              <div className="flex-1 border-t border-[#2E3847]" />
+              <div className="flex-1 border-t border-line" />
             </div>
 
             <form onSubmit={handleAddLab} className="space-y-4">
-              <h3 className="text-lg font-extrabold text-white">
+              <h3 className="text-base font-bold text-ink">
                 Add Sample Lab Report
               </h3>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-400">
-                  Patient Name
-                </label>
-                <input
-                  required
-                  value={labPatient}
-                  onChange={(e) => setLabPatient(e.target.value)}
-                  placeholder="e.g., Jayesh Modi"
-                  className="w-full rounded-xl border border-[#364152] bg-[#141920] px-4 py-3 text-sm text-white"
-                />
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold text-ink">
+                    Patient Name
+                  </label>
+                  <input
+                    required
+                    value={labPatient}
+                    onChange={(e) => setLabPatient(e.target.value)}
+                    placeholder="e.g., Jayesh Modi"
+                    className="w-full rounded-lg border px-3.5 py-2.5 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold text-ink">
+                    Test Type
+                  </label>
+                  <select
+                    value={labCategory}
+                    onChange={(e) => {
+                      const cat = e.target.value;
+                      setLabCategory(cat);
+                      setLabBiomarkers(LAB_PRESETS[cat].map((b) => ({ ...b })));
+                    }}
+                    className="w-full rounded-lg border px-3 py-2.5 text-sm"
+                  >
+                    {Object.keys(LAB_PRESETS).map((cat) => (
+                      <option key={cat} value={cat}>
+                        {cat}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
-              <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-400">
-                  Test Type
-                </label>
-                <select
-                  value={labCategory}
-                  onChange={(e) => {
-                    const cat = e.target.value;
-                    setLabCategory(cat);
-                    setLabBiomarkers(LAB_PRESETS[cat].map((b) => ({ ...b })));
-                  }}
-                  className="w-full rounded-xl border border-[#364152] bg-[#141920] px-3 py-3 text-sm text-white"
-                >
-                  {Object.keys(LAB_PRESETS).map((cat) => (
-                    <option key={cat} value={cat}>
-                      {cat}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
 
-            <div className="space-y-2.5 rounded-2xl bg-[#141920] p-4">
-              {labBiomarkers.map((bm, i) => (
-                <div
-                  key={bm.name}
-                  className="flex items-center justify-between gap-2"
-                >
-                  <span className="text-sm font-semibold text-slate-200">
-                    {bm.name}
-                  </span>
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="number"
-                      step="0.1"
-                      value={bm.value}
-                      onChange={(e) => {
-                        const val = Number(e.target.value);
-                        setLabBiomarkers((prev) =>
-                          prev.map((item, idx) =>
-                            idx === i ? { ...item, value: isNaN(val) ? 0 : val } : item
-                          )
-                        );
-                      }}
-                      className="w-24 rounded-lg border border-[#364152] bg-[#1A2029] px-3 py-1.5 text-right text-sm font-bold text-white"
-                    />
-                    <span className="w-12 text-xs text-slate-400">{bm.unit}</span>
+              <div className="space-y-2.5 rounded-lg border border-line bg-subtle p-4">
+                {labBiomarkers.map((bm, i) => (
+                  <div
+                    key={bm.name}
+                    className="flex items-center justify-between gap-2"
+                  >
+                    <span className="text-sm font-medium text-ink">
+                      {bm.name}
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="number"
+                        step="0.1"
+                        value={bm.value}
+                        onChange={(e) => {
+                          const val = Number(e.target.value);
+                          setLabBiomarkers((prev) =>
+                            prev.map((item, idx) =>
+                              idx === i ? { ...item, value: isNaN(val) ? 0 : val } : item
+                            )
+                          );
+                        }}
+                        className="font-clinical-mono w-24 rounded-lg border px-3 py-1.5 text-right text-sm font-semibold"
+                      />
+                      <span className="font-clinical-mono w-12 text-xs text-ink-muted">
+                        {bm.unit}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <button
+                type="submit"
+                disabled={busy}
+                className="btn-press w-full rounded-lg bg-accent py-3 text-sm font-semibold text-accent-fg transition-colors hover:bg-accent-hover disabled:opacity-60"
+              >
+                {busy ? "Saving..." : "Save Report & Generate Summary"}
+              </button>
+
+              {reports.length > 0 && (
+                <div className="mt-6 space-y-2 border-t border-line pt-5">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
+                    Saved in Database ({reports.length})
+                  </p>
+                  <div className="max-h-56 space-y-2 overflow-y-auto pr-1">
+                    {reports.map((rep) => (
+                      <div
+                        key={rep.id}
+                        className="flex items-center justify-between gap-2 rounded-lg border border-line bg-subtle px-3.5 py-2.5"
+                      >
+                        <div className="min-w-0">
+                          <p className="font-clinical-mono truncate text-xs font-semibold text-accent">
+                            {rep.report_code}
+                          </p>
+                          <p className="truncate text-xs text-ink-muted">
+                            {rep.patient_name} · {rep.test_category}
+                          </p>
+                        </div>
+                        <div className="flex shrink-0 items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => handleCopyCode(rep.report_code)}
+                            title="Copy Report Code"
+                            className="rounded-lg border border-line bg-surface p-1.5 text-ink-muted hover:text-ink"
+                          >
+                            <Copy className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteReport(rep.id)}
+                            title="Delete Report"
+                            className="rounded-lg p-1.5 text-ink-muted hover:bg-status-err hover:text-status-err-fg"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 </div>
-              ))}
-            </div>
-
-            <button
-              type="submit"
-              disabled={busy}
-              className="mt-2 w-full rounded-xl bg-[#0D9488] py-3.5 text-sm font-bold text-white transition hover:bg-teal-600 disabled:opacity-60"
-            >
-              {busy ? "Saving & generating AI summary..." : "Save Report & Generate AI Summary"}
-            </button>
-
-            {/* Database-Side Saved Reports List (Admin Only) */}
-            {reports.length > 0 && (
-              <div className="mt-6 space-y-2 border-t border-[#2E3847] pt-5">
-                <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
-                  Saved in Database ({reports.length}) · Admin Only
-                </p>
-                <div className="max-h-56 space-y-2 overflow-y-auto pr-1">
-                  {reports.map((rep) => (
-                    <div
-                      key={rep.id}
-                      className="flex items-center justify-between gap-2 rounded-xl border border-[#2E3847] bg-[#141920] px-3.5 py-2.5"
-                    >
-                      <div className="min-w-0">
-                        <p className="truncate text-xs font-bold text-[#14B8A6]">
-                          {rep.report_code}
-                        </p>
-                        <p className="truncate text-xs text-slate-300">
-                          {rep.patient_name} · {rep.test_category}
-                        </p>
-                      </div>
-                      <div className="flex shrink-0 items-center gap-1">
-                        <button
-                          type="button"
-                          onClick={() => handleCopyCode(rep.report_code)}
-                          title="Copy Report Code"
-                          className="rounded-lg bg-[#222A36] p-1.5 text-slate-300 hover:text-white"
-                        >
-                          <Copy className="h-3.5 w-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteReport(rep.id)}
-                          title="Delete Report"
-                          className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-500/20 hover:text-rose-300"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-          </form>
+              )}
+            </form>
           </div>
         )}
 
         {activeTab === "bulk" && (
           <div className="space-y-4">
-            <h3 className="text-lg font-extrabold text-white">
-              Bulk Upload & Reset Demo Data
+            <h3 className="text-lg font-bold text-ink">
+              Bulk Upload &amp; Reset Demo Data
             </h3>
-            <p className="text-sm text-slate-400">
-              Download the CSV template, add rows, and upload — or reset everything cleanly back to 2,000 realistic OPD records.
+            <p className="text-sm text-ink-muted">
+              Download the CSV template, add rows, and upload — or reset back to 2,000 realistic OPD records.
             </p>
             <div className="grid gap-3 pt-2">
               <a
                 href={api.csvTemplateUrl()}
                 download="zydus_opd_bulk_template.csv"
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#364152] bg-[#222A36] py-3.5 text-sm font-bold text-white transition hover:border-[#14B8A6]"
+                className="btn-press inline-flex items-center justify-center gap-2 rounded-lg border border-line-strong bg-surface py-3 text-sm font-semibold text-ink transition-colors hover:bg-subtle"
               >
-                <Download className="h-4 w-4 text-[#14B8A6]" />
+                <Download className="h-4 w-4 text-accent" />
                 Download CSV Template
               </a>
-              <label className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#0D9488] py-3.5 text-sm font-bold text-white transition hover:bg-teal-600">
+              <label className="btn-press inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-accent py-3 text-sm font-semibold text-accent-fg transition-colors hover:bg-accent-hover">
                 <Upload className="h-4 w-4" />
                 {busy ? "Importing..." : "Upload CSV File"}
                 <input
@@ -684,7 +666,7 @@ export function DataManagerForms({
               <button
                 onClick={handleReset}
                 disabled={busy}
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-rose-500/40 bg-rose-500/15 py-3.5 text-sm font-bold text-rose-200 transition hover:bg-rose-500/25"
+                className="btn-press pill-err inline-flex items-center justify-center gap-2 rounded-lg py-3 text-sm font-semibold"
               >
                 {busy ? (
                   <RefreshCw className="h-4 w-4 animate-spin" />

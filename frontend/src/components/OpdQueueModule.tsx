@@ -30,11 +30,9 @@ export function OpdQueueModule({ refreshSignal }: OpdQueueModuleProps) {
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Progressive disclosure toggles
   const [showDoctorPicker, setShowDoctorPicker] = useState<boolean>(false);
   const [showFullLine, setShowFullLine] = useState<boolean>(false);
 
-  // Patient's own 15-min mobile alert state
   const [phoneInput, setPhoneInput] = useState<string>("");
   const [savedAlert, setSavedAlert] = useState<PatientAlert | null>(null);
   const [editingPhone, setEditingPhone] = useState<boolean>(false);
@@ -47,7 +45,7 @@ export function OpdQueueModule({ refreshSignal }: OpdQueueModuleProps) {
       const list = await api.getDoctors();
       setDoctors(list);
     } catch {
-      // Quiet fallback
+      // ignore
     }
   }, []);
 
@@ -111,7 +109,6 @@ export function OpdQueueModule({ refreshSignal }: OpdQueueModuleProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [refreshSignal]);
 
-  // Gentle auto-refresh every 10s so hospital/admin updates appear live for patients
   useEffect(() => {
     const timer = setInterval(() => {
       fetchTokenQueue(activeToken, true);
@@ -152,7 +149,7 @@ export function OpdQueueModule({ refreshSignal }: OpdQueueModuleProps) {
 
   const formatWait = (mins: number) => {
     const m = Math.round(mins);
-    if (m <= 0) return "Your turn now!";
+    if (m <= 0) return "Your turn now";
     if (m < 60) return `${m} mins`;
     const h = Math.floor(m / 60);
     const rem = m % 60;
@@ -160,9 +157,8 @@ export function OpdQueueModule({ refreshSignal }: OpdQueueModuleProps) {
   };
 
   return (
-    <div className="space-y-5">
-      {/* Simple Token Search Bar */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-[#2E3847] bg-[#1A2029] p-4 sm:flex-row sm:items-center">
+    <div className="space-y-6">
+      <div className="clinical-card flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:p-5">
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -171,19 +167,19 @@ export function OpdQueueModule({ refreshSignal }: OpdQueueModuleProps) {
           className="flex flex-1 gap-2"
         >
           <div className="relative flex-1">
-            <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle" />
             <input
               type="text"
               value={tokenInput}
               onChange={(e) => setTokenInput(e.target.value.toUpperCase())}
               placeholder="Enter token (e.g., ZYD-402)"
-              className="w-full rounded-xl border border-[#364152] bg-[#141920] py-3 pl-10 pr-4 text-sm font-semibold uppercase text-white placeholder:font-normal placeholder:normal-case placeholder:text-slate-500"
+              className="font-clinical-mono w-full rounded-lg border py-2.5 pl-10 pr-4 text-sm font-medium uppercase placeholder:font-sans placeholder:normal-case"
             />
           </div>
           <button
             type="submit"
             disabled={loading}
-            className="btn-press rounded-xl bg-gradient-to-r from-cyan-500 to-teal-500 px-5 py-3 text-sm font-bold text-white transition hover:brightness-110 disabled:opacity-60"
+            className="btn-press rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-accent-fg transition-colors hover:bg-accent-hover disabled:opacity-60"
           >
             {loading ? <RefreshCw className="h-4 w-4 animate-spin" /> : "Check"}
           </button>
@@ -191,9 +187,9 @@ export function OpdQueueModule({ refreshSignal }: OpdQueueModuleProps) {
 
         <button
           onClick={() => setShowDoctorPicker((v) => !v)}
-          className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#364152] bg-[#222A36] px-4 py-3 text-sm font-semibold text-slate-200 transition hover:border-[#14B8A6] hover:text-white"
+          className="btn-press inline-flex items-center justify-center gap-2 rounded-lg border border-line-strong bg-surface px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-subtle"
         >
-          <Stethoscope className="h-4 w-4 text-[#14B8A6]" />
+          <Stethoscope className="h-4 w-4 text-accent" />
           Pick Doctor
           {showDoctorPicker ? (
             <ChevronUp className="h-4 w-4" />
@@ -203,21 +199,20 @@ export function OpdQueueModule({ refreshSignal }: OpdQueueModuleProps) {
         </button>
       </div>
 
-      {/* Expandable Doctor Quick-Picker */}
       {showDoctorPicker && (
-        <div className="grid gap-2 rounded-2xl border border-[#2E3847] bg-[#1A2029] p-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="clinical-card grid gap-2.5 p-5 sm:grid-cols-2 lg:grid-cols-3">
           {doctors.map((doc) => (
             <button
               key={doc.id}
               onClick={() => fetchDoctorQueue(doc.id)}
-              className="flex items-center justify-between rounded-xl border border-[#2E3847] bg-[#141920] px-3.5 py-3 text-left transition hover:border-[#14B8A6]"
+              className="btn-press flex items-center justify-between rounded-lg border border-line bg-subtle px-3.5 py-3 text-left transition-colors hover:border-accent"
             >
               <div className="min-w-0">
-                <p className="truncate text-sm font-bold text-white">{doc.name}</p>
-                <p className="truncate text-xs text-slate-400">{doc.department}</p>
+                <p className="truncate text-sm font-semibold text-ink">{doc.name}</p>
+                <p className="truncate text-xs text-ink-muted">{doc.department}</p>
               </div>
-              <span className="ml-2 shrink-0 rounded-full bg-[#222A36] px-2.5 py-1 text-[11px] font-semibold text-teal-300">
-                {doc.active_waiting_count} waiting
+              <span className="pill-info font-clinical-mono ml-2 shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold">
+                {doc.active_waiting_count}
               </span>
             </button>
           ))}
@@ -225,117 +220,107 @@ export function OpdQueueModule({ refreshSignal }: OpdQueueModuleProps) {
       )}
 
       {error && (
-        <div className="rounded-xl border border-rose-500/40 bg-rose-500/15 px-4 py-3 text-sm text-rose-200">
+        <div className="pill-err rounded-xl px-4 py-3 text-sm font-medium">
           {error}
         </div>
       )}
 
-      {/* Calm, Read-Only Patient Status Card */}
       {queueStatus && (
-        <div className="glass-panel animate-scale-in rounded-3xl p-6 sm:p-8">
-          {/* Read-only Delay Notice (only shown when Hospital/Admin delays the doctor) */}
+        <div className="clinical-card animate-fade-up p-6 sm:p-8">
           {queueStatus.doctor.delay_mins > 0 && (
-            <div
-              role="status"
-              className="mb-6 flex items-start gap-3 rounded-2xl border border-amber-500/40 bg-amber-500/15 p-4"
-            >
-              <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-400" />
+            <div role="status" className="pill-err mb-6 flex items-start gap-3 rounded-xl p-4">
+              <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
               <div>
-                <p className="text-sm font-bold text-amber-200">
-                  Hospital Update: Running +{queueStatus.doctor.delay_mins} mins behind schedule
+                <p className="text-sm font-semibold">
+                  Running +{queueStatus.doctor.delay_mins} mins behind schedule
                 </p>
-                <p className="mt-0.5 text-xs text-slate-200">
-                  Your estimated wait time and reminder alert have been updated automatically by the hospital desk.
+                <p className="mt-0.5 text-xs opacity-90">
+                  Your estimated wait time and reminder alert have been updated automatically.
                 </p>
               </div>
             </div>
           )}
 
-          {/* Top Row: Token & Doctor */}
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <div className="flex items-center gap-2">
-                <span className="inline-block rounded-lg bg-[#0D9488]/20 px-3 py-1 text-xs font-bold tracking-wider text-[#14B8A6]">
+                <span className="pill-info font-clinical-mono inline-block rounded-md px-2.5 py-0.5 text-xs font-semibold">
                   TOKEN {queueStatus.token.token_number}
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                <span className="pill-ok inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold">
+                  <span className="h-1.5 w-1.5 rounded-full bg-current" />
                   Live
                 </span>
               </div>
-              <h2 className="mt-2 text-2xl font-extrabold text-white">
+              <h2 className="mt-2 text-2xl font-bold text-ink">
                 {queueStatus.token.patient_name}
               </h2>
-              <p className="mt-1 text-sm text-slate-400">
+              <p className="mt-1 text-sm text-ink-muted">
                 {queueStatus.doctor.name} · {queueStatus.doctor.room_number}
               </p>
             </div>
 
             <div className="text-left sm:text-right">
-              <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
+              <p className="text-xs font-medium uppercase tracking-wide text-ink-muted">
                 Estimated Wait
               </p>
-              <p className="animate-gradient-flow mt-0.5 bg-gradient-to-r from-cyan-300 via-emerald-300 to-violet-400 bg-clip-text text-4xl font-extrabold tracking-tight text-transparent">
+              <p className="font-clinical-mono mt-1 text-4xl font-semibold text-accent">
                 {formatWait(queueStatus.predicted_wait_mins)}
               </p>
-              <p className="mt-0.5 flex items-center gap-1 text-xs text-slate-400 sm:justify-end">
+              <p className="font-clinical-mono mt-1 flex items-center gap-1 text-xs text-ink-muted sm:justify-end">
                 <Clock className="h-3.5 w-3.5" />
-                Expected call around {queueStatus.estimated_call_time}
+                Est. call {queueStatus.estimated_call_time}
               </p>
             </div>
           </div>
 
-          {/* Clean Visual Progress Bar with Shimmer Sweep */}
           <div className="mt-8 space-y-2.5">
-            <div className="h-4 w-full overflow-hidden rounded-full bg-[#242E3D] p-0.5">
+            <div className="h-2.5 w-full overflow-hidden rounded-full bg-subtle">
               <div
-                className="progress-shimmer glow-teal h-full rounded-full bg-gradient-to-r from-cyan-400 via-emerald-400 to-violet-400 transition-all duration-700"
+                className="h-full rounded-full bg-accent transition-all duration-700"
                 style={{ width: `${queueStatus.progress_percent}%` }}
               />
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-              <span className="flex items-center gap-2 font-semibold text-white">
-                <Users className="h-4 w-4 text-[#14B8A6]" />
+              <span className="flex items-center gap-2 font-medium text-ink">
+                <Users className="h-4 w-4 text-accent" />
                 {queueStatus.patients_ahead === 0
                   ? "You are next!"
-                  : `${queueStatus.patients_ahead} patient(s) ahead of you`}
+                  : `${queueStatus.patients_ahead} patient(s) ahead`}
               </span>
-              <span className="text-slate-400">
-                Now serving{" "}
-                <strong className="text-white">
+              <span className="text-ink-muted">
+                Serving{" "}
+                <strong className="font-clinical-mono text-ink">
                   {queueStatus.current_token_serving || "Ready"}
                 </strong>
               </span>
             </div>
           </div>
 
-          {/* Patient's Own 15-Minute Before Appointment Mobile Alert Box */}
-          <div className="mt-7 rounded-2xl border border-[#2E3847] bg-[#141920] p-4 sm:p-5">
+          <div className="mt-7 rounded-xl border border-line bg-subtle p-5">
             {savedAlert && !editingPhone ? (
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-start gap-3">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-400">
-                      <CheckCircle2 className="h-5 w-5" />
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent-soft-fg">
+                      <CheckCircle2 className="h-4 w-4" />
                     </div>
                     <div>
-                      <p className="text-sm font-bold text-white">
+                      <p className="font-clinical-mono text-sm font-semibold text-ink">
                         Alert set for {savedAlert.mobile_number}
                       </p>
-                      <p className="text-xs text-slate-400">
-                        We&apos;ll notify you{" "}
-                        <strong className="text-emerald-300">15 mins before</strong>{" "}
-                        your turn ·{" "}
+                      <p className="text-xs text-ink-muted">
+                        Reminder 15 mins before your turn ·{" "}
                         {savedAlert.scheduled_alert_time === "Send Now"
                           ? "Ready to send shortly"
-                          : `Scheduled around ${savedAlert.scheduled_alert_time}`}
+                          : `Around ${savedAlert.scheduled_alert_time}`}
                       </p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => setShowPreviewMsg((v) => !v)}
-                      className="rounded-lg bg-[#222A36] px-3 py-1.5 text-xs font-semibold text-teal-300 hover:bg-[#2E3847]"
+                      className="btn-press rounded-lg border border-line-strong bg-surface px-3 py-1.5 text-xs font-semibold text-ink"
                     >
                       {showPreviewMsg ? "Hide SMS" : "Preview SMS"}
                     </button>
@@ -348,37 +333,36 @@ export function OpdQueueModule({ refreshSignal }: OpdQueueModuleProps) {
                         );
                         setEditingPhone(true);
                       }}
-                      className="rounded-lg bg-[#222A36] px-3 py-1.5 text-xs font-semibold text-slate-300 hover:text-white"
+                      className="btn-press rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-ink-muted hover:text-ink"
                     >
                       Change
                     </button>
                     <button
                       onClick={handleRemoveAlert}
-                      className="rounded-lg px-2 py-1.5 text-xs font-semibold text-rose-300 hover:bg-rose-500/15"
+                      className="btn-press rounded-lg px-2 py-1.5 text-xs font-semibold text-status-err-fg hover:bg-status-err"
                     >
                       Remove
                     </button>
                   </div>
                 </div>
                 {showPreviewMsg && (
-                  <div className="rounded-xl border border-teal-500/30 bg-teal-500/10 px-3.5 py-2.5 text-xs leading-relaxed text-teal-100">
-                    <strong className="text-teal-300">WhatsApp / SMS preview:</strong>{" "}
-                    {savedAlert.preview_message}
+                  <div className="pill-info rounded-lg px-3.5 py-2.5 text-xs leading-relaxed">
+                    <strong>SMS Preview:</strong> {savedAlert.preview_message}
                   </div>
                 )}
               </div>
             ) : (
               <form onSubmit={handleSubscribeAlert} className="space-y-3">
                 <div className="flex items-center gap-2">
-                  <Bell className="h-4 w-4 text-[#14B8A6]" />
-                  <p className="text-sm font-bold text-white">
+                  <Bell className="h-4 w-4 text-accent" />
+                  <p className="text-sm font-semibold text-ink">
                     Get notified 15 minutes before your turn
                   </p>
                 </div>
                 <div className="flex flex-col gap-2.5 sm:flex-row">
-                  <div className="relative flex flex-1 items-center overflow-hidden rounded-xl border border-[#364152] bg-[#1A2029] focus-within:border-[#14B8A6]">
-                    <span className="flex items-center gap-1.5 border-r border-[#2E3847] px-3 py-2.5 text-xs font-bold text-slate-300">
-                      <Phone className="h-3.5 w-3.5 text-[#14B8A6]" />
+                  <div className="relative flex flex-1 items-center overflow-hidden rounded-lg border border-line-strong bg-surface">
+                    <span className="font-clinical-mono flex items-center gap-1.5 border-r border-line px-3 py-2 text-xs font-semibold text-ink-muted">
+                      <Phone className="h-3.5 w-3.5 text-accent" />
                       +91
                     </span>
                     <input
@@ -388,14 +372,14 @@ export function OpdQueueModule({ refreshSignal }: OpdQueueModuleProps) {
                       maxLength={12}
                       value={phoneInput}
                       onChange={(e) => setPhoneInput(e.target.value)}
-                      placeholder="Enter 10-digit mobile number"
-                      className="w-full border-0 bg-transparent px-3.5 py-2.5 text-sm font-semibold text-white placeholder:font-normal placeholder:text-slate-500 focus:outline-none"
+                      placeholder="10-digit mobile number"
+                      className="font-clinical-mono w-full border-0 bg-transparent px-3.5 py-2 text-sm font-medium focus:outline-none focus:ring-0"
                     />
                   </div>
                   <button
                     type="submit"
                     disabled={alertSaving}
-                    className="btn-press inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-500 to-fuchsia-500 px-5 py-2.5 text-sm font-bold text-white transition hover:brightness-110 disabled:opacity-60"
+                    className="btn-press inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-accent-fg transition-colors hover:bg-accent-hover disabled:opacity-60"
                   >
                     <Bell className="h-4 w-4" />
                     {alertSaving ? "Saving..." : "Notify Me"}
@@ -404,24 +388,23 @@ export function OpdQueueModule({ refreshSignal }: OpdQueueModuleProps) {
                     <button
                       type="button"
                       onClick={() => setEditingPhone(false)}
-                      className="rounded-xl px-3 py-2.5 text-xs font-semibold text-slate-400 hover:text-white"
+                      className="rounded-lg px-3 py-2 text-xs font-semibold text-ink-muted hover:text-ink"
                     >
                       Cancel
                     </button>
                   )}
                 </div>
                 {alertError && (
-                  <p className="text-xs font-medium text-rose-300">{alertError}</p>
+                  <p className="text-xs font-medium text-status-err-fg">{alertError}</p>
                 )}
               </form>
             )}
           </div>
 
-          {/* Patient Read-Only Utility Row */}
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#2E3847] pt-5">
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
             <button
               onClick={() => fetchTokenQueue(activeToken)}
-              className="inline-flex items-center gap-2 text-xs font-semibold text-slate-400 transition hover:text-[#14B8A6]"
+              className="inline-flex items-center gap-2 text-xs font-medium text-ink-muted transition-colors hover:text-accent"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
               Auto-updates every 10s · Refresh now
@@ -429,9 +412,11 @@ export function OpdQueueModule({ refreshSignal }: OpdQueueModuleProps) {
 
             <button
               onClick={() => setShowFullLine((v) => !v)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#364152] bg-[#222A36] px-4 py-2 text-xs font-semibold text-slate-200 transition hover:border-[#14B8A6] hover:text-white sm:text-sm"
+              className="btn-press inline-flex items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-4 py-2 text-xs font-semibold text-ink hover:bg-subtle"
             >
-              {showFullLine ? "Hide Queue" : `See Line (${queueStatus.queue_preview.length})`}
+              {showFullLine
+                ? "Hide Queue"
+                : `See Line (${queueStatus.queue_preview.length})`}
               {showFullLine ? (
                 <ChevronUp className="h-4 w-4" />
               ) : (
@@ -440,35 +425,32 @@ export function OpdQueueModule({ refreshSignal }: OpdQueueModuleProps) {
             </button>
           </div>
 
-          {/* Collapsible Read-Only Queue Line */}
           {showFullLine && (
-            <div className="mt-4 space-y-2 border-t border-[#2E3847] pt-4">
+            <div className="mt-4 divide-y divide-line border-t border-line pt-2">
               {queueStatus.queue_preview.map((tok) => {
                 const isSelected = tok.token_number === queueStatus.token.token_number;
                 const isServing = tok.status === "Serving";
                 return (
                   <div
                     key={tok.id}
-                    className={`flex w-full items-center justify-between rounded-xl px-4 py-3 ${
-                      isSelected
-                        ? "bg-[#0D9488]/20 ring-1 ring-[#14B8A6]"
-                        : "bg-[#141920]"
+                    className={`flex w-full items-center justify-between px-3 py-3.5 ${
+                      isSelected ? "rounded-lg bg-accent-soft/60" : ""
                     }`}
                   >
                     <div className="flex items-center gap-3">
-                      <span className="text-sm font-bold text-white">
+                      <span className="font-clinical-mono text-sm font-semibold text-ink">
                         {tok.token_number}
                       </span>
-                      <span className="text-sm text-slate-300">
+                      <span className="text-sm text-ink-muted">
                         {isSelected ? `${tok.patient_name} (You)` : "Patient"}
                       </span>
                       {tok.priority_type !== "Normal" && (
-                        <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold text-amber-300">
+                        <span className="pill-warn rounded-full px-2 py-0.5 text-[10px] font-semibold">
                           {tok.priority_type}
                         </span>
                       )}
                     </div>
-                    <span className="text-xs font-bold text-[#14B8A6]">
+                    <span className="font-clinical-mono text-xs font-semibold text-accent">
                       {isServing ? "Serving now" : formatWait(tok.predicted_wait_mins)}
                     </span>
                   </div>

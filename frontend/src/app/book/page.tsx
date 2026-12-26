@@ -10,7 +10,6 @@ import {
   Calendar,
   CalendarCheck,
   CheckCircle2,
-  Clock,
   Eye,
   EyeOff,
   KeyRound,
@@ -50,18 +49,18 @@ function PasswordChecklist({ password }: { password: string }) {
   const checks = getPasswordChecks(password);
   const allOk = checks.every((c) => c.ok);
   return (
-    <div className="rounded-xl border border-white/10 bg-[#141920]/80 p-3">
+    <div className="rounded-lg border border-line bg-subtle p-3">
       <p
-        className={`mb-1.5 text-[11px] font-bold ${
+        className={`mb-1.5 text-[11px] font-semibold ${
           password.length === 0
-            ? "text-slate-400"
+            ? "text-ink-muted"
             : allOk
-            ? "text-emerald-300"
-            : "text-amber-300"
+            ? "text-status-ok-fg"
+            : "text-status-warn-fg"
         }`}
       >
         {password.length === 0
-          ? "Password rules (all required):"
+          ? "Password requirements:"
           : allOk
           ? "Strong password verified"
           : "Please satisfy all password rules"}
@@ -71,12 +70,12 @@ function PasswordChecklist({ password }: { password: string }) {
           <li
             key={c.label}
             className={`flex items-center gap-1.5 ${
-              c.ok ? "text-emerald-300" : "text-slate-400"
+              c.ok ? "text-status-ok-fg" : "text-ink-muted"
             }`}
           >
             <CheckCircle2
               className={`h-3.5 w-3.5 shrink-0 ${
-                c.ok ? "text-emerald-400" : "text-slate-600"
+                c.ok ? "text-status-ok-fg" : "text-ink-subtle"
               }`}
             />
             <span>{c.label}</span>
@@ -95,10 +94,7 @@ function BookAppointmentContent() {
   const [checkingAuth, setCheckingAuth] = useState<boolean>(true);
   const [user, setUser] = useState<AuthUser | null>(null);
 
-  // Patient-only Auth State (NO Doctor / Admin tabs!)
-  const [authMode, setAuthMode] = useState<"login" | "register" | "forgot">(
-    "login"
-  );
+  const [authMode, setAuthMode] = useState<"login" | "register" | "forgot">("login");
   const [fullName, setFullName] = useState<string>("");
   const [phone, setPhone] = useState<string>("");
   const [gender, setGender] = useState<string>("Male");
@@ -106,14 +102,12 @@ function BookAppointmentContent() {
   const [password, setPassword] = useState<string>("");
   const [showPw, setShowPw] = useState<boolean>(false);
 
-  // Forgot password state (patient-only)
   const [resetStep, setResetStep] = useState<1 | 2>(1);
   const [resetCode, setResetCode] = useState<string>("");
   const [newPassword, setNewPassword] = useState<string>("");
   const [showNewPw, setShowNewPw] = useState<boolean>(false);
   const [authNotice, setAuthNotice] = useState<string | null>(null);
 
-  // Booking State
   const [departments, setDepartments] = useState<any[]>([]);
   const [doctors, setDoctors] = useState<any[]>([]);
   const [slots, setSlots] = useState<any[]>([]);
@@ -130,7 +124,6 @@ function BookAppointmentContent() {
   const [error, setError] = useState<string | null>(null);
   const [booked, setBooked] = useState<any>(null);
 
-  // Check existing patient session (ignore Doctor/Admin sessions on this page)
   useEffect(() => {
     portalApi
       .me()
@@ -143,7 +136,6 @@ function BookAppointmentContent() {
       .finally(() => setCheckingAuth(false));
   }, []);
 
-  // Load departments from live MySQL DB
   useEffect(() => {
     portalApi
       .patientDepartments()
@@ -167,7 +159,6 @@ function BookAppointmentContent() {
       });
   }, [initialDeptName, user]);
 
-  // Load doctors for selected department
   useEffect(() => {
     if (!deptId) return;
     portalApi.patientDoctors(Number(deptId)).then((list) => {
@@ -176,7 +167,6 @@ function BookAppointmentContent() {
     });
   }, [deptId]);
 
-  // Load real-time available slots from MySQL
   const loadSlots = useCallback(async (docId: string, dStr: string) => {
     if (!docId || !dStr) return;
     setSlotsLoading(true);
@@ -202,7 +192,6 @@ function BookAppointmentContent() {
     loadSlots(doctorId, apptDate);
   }, [doctorId, apptDate, loadSlots]);
 
-  // Patient Login / Register submit
   const handlePatientAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -218,9 +207,7 @@ function BookAppointmentContent() {
               ? `${res.message} (Dev code: ${res.dev_reset_code})`
               : res.message
           );
-          if (res.dev_reset_code) {
-            setResetCode(res.dev_reset_code);
-          }
+          if (res.dev_reset_code) setResetCode(res.dev_reset_code);
           setResetStep(2);
         } else {
           if (!getPasswordChecks(newPassword).every((c) => c.ok)) {
@@ -248,11 +235,9 @@ function BookAppointmentContent() {
       return;
     }
 
-    if (authMode === "register") {
-      if (!getPasswordChecks(password).every((c) => c.ok)) {
-        setError("Please satisfy all password rules before registering.");
-        return;
-      }
+    if (authMode === "register" && !getPasswordChecks(password).every((c) => c.ok)) {
+      setError("Please satisfy all password rules before registering.");
+      return;
     }
 
     setLoading(true);
@@ -282,7 +267,6 @@ function BookAppointmentContent() {
     }
   };
 
-  // Confirm OPD appointment
   const handleConfirmBooking = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!doctorId || !selectedSlot) {
@@ -318,20 +302,22 @@ function BookAppointmentContent() {
   const activeDoctor = doctors.find((d) => String(d.id) === doctorId);
 
   return (
-    <div className="relative min-h-screen overflow-x-hidden">
-      {/* Patient-Only Clean Header (ZERO Doctor/Admin links!) */}
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#0D1117]/95">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
+    <div className="min-h-screen bg-canvas text-ink">
+      <header
+        className="sticky top-0 z-30 border-b border-line backdrop-blur-md"
+        style={{ backgroundColor: "var(--header-bg)" }}
+      >
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <Link href="/" className="flex items-center gap-2.5">
-            <div className="glow-teal flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-400 to-teal-500 text-white">
-              <Activity className="h-5 w-5" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent text-accent-fg">
+              <Activity className="h-4 w-4" strokeWidth={2.25} />
             </div>
             <div>
-              <p className="text-base font-extrabold leading-tight text-white">
-                CarePlus <span className="text-cyan-300">Connect</span>
+              <p className="text-sm font-bold leading-tight text-ink">
+                CarePlus <span className="text-accent">Connect</span>
               </p>
-              <p className="text-[10px] font-medium text-slate-400">
-                Patient OPD Appointment Booking
+              <p className="text-[11px] text-ink-muted">
+                Patient OPD Booking
               </p>
             </div>
           </Link>
@@ -342,7 +328,7 @@ function BookAppointmentContent() {
               <button
                 type="button"
                 onClick={handleSignOut}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-bold text-slate-200 hover:bg-white/10"
+                className="btn-press inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-ink-muted transition-colors duration-150 hover:text-ink"
               >
                 <LogOut className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">Sign Out</span>
@@ -350,7 +336,7 @@ function BookAppointmentContent() {
             )}
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-bold text-slate-200 hover:bg-white/10"
+              className="btn-press inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-ink-muted transition-colors duration-150 hover:text-ink"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               Back
@@ -362,120 +348,106 @@ function BookAppointmentContent() {
       <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
         {checkingAuth ? (
           <div className="flex min-h-[40vh] items-center justify-center">
-            <RefreshCw className="h-6 w-6 animate-spin text-cyan-300" />
+            <RefreshCw className="h-5 w-5 animate-spin text-accent" />
           </div>
         ) : booked ? (
-          /* STEP 3: BOOKING CONFIRMED */
-          <div className="card-3d animate-scale-in mx-auto max-w-xl rounded-3xl p-8 text-center">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-400">
-              <CheckCircle2 className="h-9 w-9" />
+          <div className="clinical-card animate-scale-in mx-auto max-w-lg p-8 text-center">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-accent-soft text-accent-soft-fg">
+              <CheckCircle2 className="h-7 w-7" />
             </div>
-            <p className="mt-4 text-xs font-bold uppercase tracking-wider text-emerald-300">
+            <p className="mt-4 text-xs font-semibold uppercase tracking-wider text-accent">
               Appointment Confirmed
             </p>
-            <h1 className="mt-1 text-3xl font-extrabold text-white">
+            <h1 className="mt-1 font-clinical-mono text-3xl font-semibold text-ink">
               Token {booked.token_label}
             </h1>
-            <p className="mt-2 text-sm text-slate-300">
+            <p className="mt-2 text-sm font-medium text-ink">
               {booked.doctor_name} · {booked.department}
             </p>
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="font-clinical-mono mt-1 text-xs text-ink-muted">
               {booked.appointment_date} at {booked.appointment_time} ·{" "}
               {booked.room_number}
             </p>
-            <div className="mt-6 grid grid-cols-2 gap-3 rounded-2xl bg-[#141920] p-4 text-xs">
+            <div className="mt-6 grid grid-cols-2 gap-4 rounded-xl border border-line bg-subtle p-4 text-xs">
               <div>
-                <p className="text-slate-400">Patients Ahead</p>
-                <p className="tabular-nums mt-1 text-xl font-extrabold text-white">
+                <p className="text-ink-muted">Patients Ahead</p>
+                <p className="font-clinical-mono mt-1 text-xl font-semibold text-ink">
                   {booked.patients_ahead}
                 </p>
               </div>
               <div>
-                <p className="text-slate-400">Est. Wait Time</p>
-                <p className="tabular-nums mt-1 text-xl font-extrabold text-cyan-300">
+                <p className="text-ink-muted">Est. Wait Time</p>
+                <p className="font-clinical-mono mt-1 text-xl font-semibold text-accent">
                   {booked.estimated_wait_mins} min
                 </p>
               </div>
             </div>
             <button
               onClick={() => router.push("/patient/dashboard")}
-              className="btn-press glow-teal mt-6 w-full rounded-xl bg-gradient-to-r from-cyan-500 to-teal-500 py-3.5 text-sm font-bold text-white"
+              className="btn-press mt-6 w-full rounded-lg bg-accent py-3 text-sm font-semibold text-accent-fg transition-colors duration-150 hover:bg-accent-hover"
             >
-              Track Live Queue in My Dashboard
+              Track Live Queue in Dashboard
             </button>
           </div>
         ) : !user ? (
-          /* STEP 1: MANDATORY NOTICE + PATIENT-ONLY LOGIN / REGISTER PAGE */
           <div className="animate-fade-up mx-auto max-w-2xl space-y-5">
-            {/* Prominent First-Login / Registration Notification */}
-            <div className="flex items-start gap-3.5 rounded-2xl border border-amber-400/40 bg-amber-500/15 p-4 text-amber-100 shadow-lg">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-400/20 text-amber-300">
-                <AlertCircle className="h-5 w-5" />
-              </div>
-              <div className="space-y-1">
-                <p className="text-sm font-extrabold text-amber-200">
-                  Login or Register Required to Book an Appointment
+            <div className="pill-warn flex items-start gap-3 rounded-xl p-4">
+              <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" />
+              <div className="space-y-0.5">
+                <p className="text-sm font-semibold">
+                  Sign in or register required to book
                 </p>
-                <p className="text-xs leading-relaxed text-amber-100/90">
-                  To book an OPD visit and receive your personal digital token,
-                  please <strong>login</strong> or <strong>register as a patient</strong> first.
+                <p className="text-xs opacity-90">
+                  Please sign in as a patient to receive your personal OPD token.
                   {initialDeptName ? (
                     <>
                       {" "}
-                      Your selected department (<strong>{initialDeptName}</strong>) is saved and will open automatically after sign-in.
+                      Selected department: <strong>{initialDeptName}</strong>.
                     </>
                   ) : null}
                 </p>
               </div>
             </div>
 
-            {/* Dedicated Patient-Only Login / Register Card (NO Doctor or Admin tabs!) */}
-            <div className="card-3d overflow-hidden rounded-3xl">
+            <div className="clinical-card overflow-hidden">
               <div className="grid sm:grid-cols-12">
-                {/* Compact visual side header */}
-                <div className="relative hidden flex-col justify-between bg-slate-950 p-6 sm:col-span-5 sm:flex">
+                <div className="relative hidden flex-col justify-between border-r border-line bg-subtle p-6 sm:col-span-5 sm:flex">
                   <img
                     src="/images/portal-patient.jpg"
                     alt="Patient lounge at CarePlus Connect"
-                    className="absolute inset-0 h-full w-full object-cover opacity-55"
+                    className="absolute inset-0 h-full w-full object-cover"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/65 to-slate-950/40" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/45 to-black/25" />
                   <div className="relative">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-cyan-500/25 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-cyan-200 backdrop-blur-sm">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-white backdrop-blur-sm">
                       <User className="h-3 w-3" />
                       Patients Only
                     </span>
                   </div>
-                  <div className="relative space-y-2">
-                    <h2 className="text-xl font-extrabold leading-snug text-white">
-                      Book Your OPD Visit in Seconds
+                  <div className="relative space-y-1.5">
+                    <h2 className="text-lg font-bold leading-snug text-white">
+                      Book Your OPD Visit
                     </h2>
-                    <p className="text-xs leading-relaxed text-slate-200">
-                      Sign in with your patient account or register a new profile to choose your doctor, date, and live time slot.
+                    <p className="text-xs leading-relaxed text-white/85">
+                      Choose your specialist, date, and real-time slot in under a minute.
                     </p>
                   </div>
                 </div>
 
-                {/* Patient-only auth form */}
-                <div className="p-5 sm:col-span-7 sm:p-7">
-                  <div className="mb-4 flex items-center justify-between gap-2">
-                    <div>
-                      <p className="text-[11px] font-bold uppercase tracking-wider text-cyan-300">
-                        Patient Account
-                      </p>
-                      <h1 className="text-xl font-extrabold text-white">
-                        {authMode === "login"
-                          ? "Patient Sign In"
-                          : authMode === "register"
-                          ? "Patient Registration"
-                          : "Reset Patient Password"}
-                      </h1>
-                    </div>
-                  </div>
+                <div className="p-6 sm:col-span-7">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-accent">
+                    Patient Account
+                  </p>
+                  <h1 className="mt-0.5 text-xl font-bold text-ink">
+                    {authMode === "login"
+                      ? "Patient Sign In"
+                      : authMode === "register"
+                      ? "Patient Registration"
+                      : "Reset Password"}
+                  </h1>
 
-                  {/* Only Login / Register Tabs — ZERO Doctor / Admin tabs */}
                   {authMode !== "forgot" && (
-                    <div className="mb-5 grid grid-cols-2 gap-1.5 rounded-xl bg-[#141920] p-1">
+                    <div className="mt-4 grid grid-cols-2 gap-1 rounded-lg border border-line bg-subtle p-1">
                       <button
                         type="button"
                         onClick={() => {
@@ -483,14 +455,14 @@ function BookAppointmentContent() {
                           setError(null);
                           setAuthNotice(null);
                         }}
-                        className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-2.5 text-xs font-bold transition ${
+                        className={`inline-flex items-center justify-center gap-1.5 rounded-md py-2 text-xs font-semibold transition-colors duration-150 ${
                           authMode === "login"
-                            ? "bg-gradient-to-r from-cyan-500 to-teal-500 text-white shadow-sm"
-                            : "text-slate-400 hover:text-white"
+                            ? "bg-surface text-ink shadow-[0_1px_2px_rgba(0,0,0,0.06)] ring-1 ring-line"
+                            : "text-ink-muted hover:text-ink"
                         }`}
                       >
                         <Lock className="h-3.5 w-3.5" />
-                        Patient Login
+                        Sign In
                       </button>
                       <button
                         type="button"
@@ -499,10 +471,10 @@ function BookAppointmentContent() {
                           setError(null);
                           setAuthNotice(null);
                         }}
-                        className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-2.5 text-xs font-bold transition ${
+                        className={`inline-flex items-center justify-center gap-1.5 rounded-md py-2 text-xs font-semibold transition-colors duration-150 ${
                           authMode === "register"
-                            ? "bg-gradient-to-r from-cyan-500 to-teal-500 text-white shadow-sm"
-                            : "text-slate-400 hover:text-white"
+                            ? "bg-surface text-ink shadow-[0_1px_2px_rgba(0,0,0,0.06)] ring-1 ring-line"
+                            : "text-ink-muted hover:text-ink"
                         }`}
                       >
                         <UserPlus className="h-3.5 w-3.5" />
@@ -512,22 +484,22 @@ function BookAppointmentContent() {
                   )}
 
                   {error && (
-                    <div className="mb-4 rounded-xl border border-rose-500/40 bg-rose-500/15 px-3.5 py-2.5 text-xs font-semibold text-rose-200">
+                    <div className="pill-err mt-4 rounded-lg px-3.5 py-2.5 text-xs font-medium">
                       {error}
                     </div>
                   )}
 
                   {authNotice && (
-                    <div className="mb-4 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3.5 py-2.5 text-xs font-semibold text-emerald-200">
+                    <div className="pill-ok mt-4 rounded-lg px-3.5 py-2.5 text-xs font-medium">
                       {authNotice}
                     </div>
                   )}
 
-                  <form onSubmit={handlePatientAuth} className="space-y-3.5">
+                  <form onSubmit={handlePatientAuth} className="mt-4 space-y-3.5">
                     {authMode === "register" && (
                       <>
                         <div>
-                          <label className="mb-1 block text-xs font-bold text-slate-300">
+                          <label className="mb-1 block text-xs font-semibold text-ink">
                             Full Name
                           </label>
                           <input
@@ -535,12 +507,12 @@ function BookAppointmentContent() {
                             value={fullName}
                             onChange={(e) => setFullName(e.target.value)}
                             placeholder="Enter your full name"
-                            className="w-full rounded-xl border px-3.5 py-2.5 text-sm"
+                            className="w-full rounded-lg border px-3.5 py-2.5 text-sm"
                           />
                         </div>
                         <div className="grid gap-3 sm:grid-cols-2">
                           <div>
-                            <label className="mb-1 block text-xs font-bold text-slate-300">
+                            <label className="mb-1 block text-xs font-semibold text-ink">
                               Mobile Number
                             </label>
                             <input
@@ -548,17 +520,17 @@ function BookAppointmentContent() {
                               value={phone}
                               onChange={(e) => setPhone(e.target.value)}
                               placeholder="+91 98765 43210"
-                              className="w-full rounded-xl border px-3.5 py-2.5 text-sm"
+                              className="font-clinical-mono w-full rounded-lg border px-3.5 py-2.5 text-sm"
                             />
                           </div>
                           <div>
-                            <label className="mb-1 block text-xs font-bold text-slate-300">
+                            <label className="mb-1 block text-xs font-semibold text-ink">
                               Gender
                             </label>
                             <select
                               value={gender}
                               onChange={(e) => setGender(e.target.value)}
-                              className="w-full rounded-xl border px-3.5 py-2.5 text-sm"
+                              className="w-full rounded-lg border px-3.5 py-2.5 text-sm"
                             >
                               <option value="Male">Male</option>
                               <option value="Female">Female</option>
@@ -570,25 +542,25 @@ function BookAppointmentContent() {
                     )}
 
                     <div>
-                      <label className="mb-1 block text-xs font-bold text-slate-300">
+                      <label className="mb-1 block text-xs font-semibold text-ink">
                         Email Address
                       </label>
                       <div className="relative">
-                        <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                        <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle" />
                         <input
                           required
                           type="email"
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
                           placeholder="patient@zydus.local"
-                          className="w-full rounded-xl border py-2.5 pl-10 pr-3.5 text-sm"
+                          className="w-full rounded-lg border py-2.5 pl-10 pr-3.5 text-sm"
                         />
                       </div>
                     </div>
 
                     {authMode !== "forgot" && (
                       <div className="space-y-2">
-                        <label className="mb-1 block text-xs font-bold text-slate-300">
+                        <label className="mb-1 block text-xs font-semibold text-ink">
                           Password
                         </label>
                         <div className="relative">
@@ -598,13 +570,13 @@ function BookAppointmentContent() {
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
                             placeholder="Enter password"
-                            className="w-full rounded-xl border py-2.5 pl-3.5 pr-11 text-sm"
+                            className="w-full rounded-lg border py-2.5 pl-3.5 pr-11 text-sm"
                           />
                           <button
                             type="button"
                             onClick={() => setShowPw((v) => !v)}
                             aria-label={showPw ? "Hide password" : "Show password"}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-subtle hover:text-ink"
                           >
                             {showPw ? (
                               <EyeOff className="h-4 w-4" />
@@ -624,9 +596,9 @@ function BookAppointmentContent() {
                                 setError(null);
                                 setAuthNotice(null);
                               }}
-                              className="text-[11px] font-bold text-cyan-300 hover:underline"
+                              className="text-[11px] font-semibold text-accent hover:underline"
                             >
-                              Forgot Password?
+                              Forgot password?
                             </button>
                           </div>
                         )}
@@ -640,22 +612,22 @@ function BookAppointmentContent() {
                     {authMode === "forgot" && resetStep === 2 && (
                       <div className="space-y-3">
                         <div>
-                          <label className="mb-1 block text-xs font-bold text-slate-300">
+                          <label className="mb-1 block text-xs font-semibold text-ink">
                             6-Digit Reset Code
                           </label>
                           <div className="relative">
-                            <KeyRound className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                            <KeyRound className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle" />
                             <input
                               required
                               value={resetCode}
                               onChange={(e) => setResetCode(e.target.value)}
-                              placeholder="Enter 6-digit code"
-                              className="w-full rounded-xl border py-2.5 pl-10 pr-3.5 text-sm"
+                              placeholder="123456"
+                              className="font-clinical-mono w-full rounded-lg border py-2.5 pl-10 pr-3.5 text-sm"
                             />
                           </div>
                         </div>
                         <div className="space-y-2">
-                          <label className="mb-1 block text-xs font-bold text-slate-300">
+                          <label className="mb-1 block text-xs font-semibold text-ink">
                             New Password
                           </label>
                           <div className="relative">
@@ -665,13 +637,13 @@ function BookAppointmentContent() {
                               value={newPassword}
                               onChange={(e) => setNewPassword(e.target.value)}
                               placeholder="Create strong new password"
-                              className="w-full rounded-xl border py-2.5 pl-3.5 pr-11 text-sm"
+                              className="w-full rounded-lg border py-2.5 pl-3.5 pr-11 text-sm"
                             />
                             <button
                               type="button"
                               onClick={() => setShowNewPw((v) => !v)}
                               aria-label={showNewPw ? "Hide password" : "Show password"}
-                              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                              className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-subtle hover:text-ink"
                             >
                               {showNewPw ? (
                                 <EyeOff className="h-4 w-4" />
@@ -688,7 +660,7 @@ function BookAppointmentContent() {
                     <button
                       type="submit"
                       disabled={loading}
-                      className="btn-press glow-teal w-full rounded-xl bg-gradient-to-r from-cyan-500 to-teal-500 py-3 text-sm font-extrabold text-white transition hover:brightness-110 disabled:opacity-50"
+                      className="btn-press w-full rounded-lg bg-accent py-2.5 text-sm font-semibold text-accent-fg transition-colors duration-150 hover:bg-accent-hover disabled:opacity-50"
                     >
                       {loading ? (
                         <span className="inline-flex items-center gap-2">
@@ -696,9 +668,9 @@ function BookAppointmentContent() {
                           Please wait...
                         </span>
                       ) : authMode === "login" ? (
-                        "Login & Continue to Booking"
+                        "Sign In & Continue"
                       ) : authMode === "register" ? (
-                        "Register & Continue to Booking"
+                        "Register & Continue"
                       ) : resetStep === 1 ? (
                         "Send Reset Code"
                       ) : (
@@ -706,7 +678,7 @@ function BookAppointmentContent() {
                       )}
                     </button>
 
-                    <div className="flex items-center justify-between pt-1 text-xs text-slate-400">
+                    <div className="flex items-center justify-between pt-1 text-xs text-ink-muted">
                       {authMode === "forgot" ? (
                         <button
                           type="button"
@@ -716,9 +688,9 @@ function BookAppointmentContent() {
                             setError(null);
                             setAuthNotice(null);
                           }}
-                          className="font-bold text-cyan-300 hover:underline"
+                          className="font-semibold text-accent hover:underline"
                         >
-                          Back to Patient Login
+                          Back to Sign In
                         </button>
                       ) : (
                         <button
@@ -730,7 +702,7 @@ function BookAppointmentContent() {
                             setError(null);
                             setAuthNotice(null);
                           }}
-                          className="font-semibold text-cyan-300 hover:underline"
+                          className="font-semibold text-accent hover:underline"
                         >
                           Auto-fill demo patient
                         </button>
@@ -742,59 +714,56 @@ function BookAppointmentContent() {
             </div>
           </div>
         ) : (
-          /* STEP 2: VERIFIED PATIENT — SHOW BOOKING FORM */
           <div className="animate-fade-up space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-500/35 bg-emerald-500/12 px-4 py-3 text-xs text-emerald-100">
-              <div className="flex items-center gap-2.5">
-                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+            <div className="pill-ok flex flex-wrap items-center justify-between gap-3 rounded-xl px-4 py-3 text-xs">
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="h-4 w-4 shrink-0" />
                 <span>
-                  Signed in as <strong className="text-white">{user.name}</strong>{" "}
-                  ({user.email}) — ready to book your OPD appointment.
+                  Signed in as <strong>{user.name}</strong> ({user.email})
                 </span>
               </div>
               <Link
                 href="/patient/dashboard"
-                className="font-bold text-cyan-300 hover:underline"
+                className="font-semibold underline underline-offset-2"
               >
-                My Dashboard
+                Open Dashboard
               </Link>
             </div>
 
             <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-cyan-500/15 px-3 py-1 text-xs font-bold text-cyan-300">
+              <span className="pill-info inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold">
                 <CalendarCheck className="h-3.5 w-3.5" />
-                Patient Appointment Booking
+                OPD Appointment Booking
               </span>
-              <h1 className="mt-2 text-2xl font-extrabold text-white sm:text-4xl">
-                Book Your OPD Visit
+              <h1 className="mt-2 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+                Schedule Your Visit
               </h1>
-              <p className="mt-1 text-sm text-slate-400">
-                Pick your department, specialist, date, and available time slot — receive an instant digital token.
+              <p className="mt-1 text-sm text-ink-muted">
+                Choose your department, specialist, date, and available time slot to receive an instant digital token.
               </p>
             </div>
 
             {error && (
-              <div className="rounded-xl border border-rose-500/40 bg-rose-500/15 px-4 py-3 text-sm text-rose-200">
+              <div className="pill-err rounded-lg px-4 py-3 text-sm font-medium">
                 {error}
               </div>
             )}
 
             <form
               onSubmit={handleConfirmBooking}
-              className="card-3d space-y-6 rounded-3xl p-5 sm:p-8"
+              className="clinical-card space-y-6 p-6 sm:p-8"
             >
-              {/* Department & Doctor */}
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-6 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-slate-300">
-                    <Stethoscope className="h-3.5 w-3.5 text-cyan-300" />
+                  <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-ink">
+                    <Stethoscope className="h-3.5 w-3.5 text-accent" />
                     1. Select Department
                   </label>
                   <select
                     required
                     value={deptId}
                     onChange={(e) => setDeptId(e.target.value)}
-                    className="w-full rounded-xl border px-4 py-3 text-sm font-semibold"
+                    className="w-full rounded-lg border px-3.5 py-2.5 text-sm font-medium"
                   >
                     {departments.map((d) => (
                       <option key={d.id} value={d.id}>
@@ -805,15 +774,15 @@ function BookAppointmentContent() {
                 </div>
 
                 <div>
-                  <label className="mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-slate-300">
-                    <User className="h-3.5 w-3.5 text-emerald-300" />
-                    2. Select Specialist Doctor
+                  <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-ink">
+                    <User className="h-3.5 w-3.5 text-accent" />
+                    2. Select Specialist
                   </label>
                   <select
                     required
                     value={doctorId}
                     onChange={(e) => setDoctorId(e.target.value)}
-                    className="w-full rounded-xl border px-4 py-3 text-sm font-semibold"
+                    className="w-full rounded-lg border px-3.5 py-2.5 text-sm font-medium"
                   >
                     {doctors.map((d) => (
                       <option key={d.id} value={d.id}>
@@ -825,21 +794,20 @@ function BookAppointmentContent() {
               </div>
 
               {activeDoctor && (
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-cyan-500/25 bg-cyan-500/10 px-4 py-3 text-xs text-cyan-100">
+                <div className="pill-info flex flex-wrap items-center justify-between gap-2 rounded-lg px-4 py-3 text-xs">
                   <span>
-                    <strong className="text-white">{activeDoctor.name}</strong> ·{" "}
+                    <strong>{activeDoctor.name}</strong> ·{" "}
                     {activeDoctor.qualification} · {activeDoctor.room_number}
                   </span>
-                  <span className="font-bold text-emerald-300">
+                  <span className="font-clinical-mono font-semibold">
                     Avg Consult: {activeDoctor.consultation_duration} mins
                   </span>
                 </div>
               )}
 
-              {/* Date */}
               <div>
-                <label className="mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-slate-300">
-                  <Calendar className="h-3.5 w-3.5 text-amber-300" />
+                <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-ink">
+                  <Calendar className="h-3.5 w-3.5 text-accent" />
                   3. Choose Appointment Date
                 </label>
                 <input
@@ -848,11 +816,10 @@ function BookAppointmentContent() {
                   min={new Date().toISOString().slice(0, 10)}
                   value={apptDate}
                   onChange={(e) => setApptDate(e.target.value)}
-                  className="w-full rounded-xl border px-4 py-3 text-sm font-semibold sm:w-64"
+                  className="font-clinical-mono w-full rounded-lg border px-3.5 py-2.5 text-sm font-medium sm:w-64"
                 />
               </div>
 
-              {/* Live Available Slots (Real-World Session Grouped + Red Alert Booked) */}
               <TimeSlotPicker
                 slots={slots}
                 selectedSlot={selectedSlot}
@@ -862,23 +829,22 @@ function BookAppointmentContent() {
                 label="4. Pick Available Time Slot"
               />
 
-              {/* Optional Reason */}
               <div>
-                <label className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-300">
+                <label className="mb-1.5 block text-xs font-semibold text-ink">
                   Reason for Visit (Optional)
                 </label>
                 <input
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
                   placeholder="e.g., Follow-up, BP check, routine consultation..."
-                  className="w-full rounded-xl border px-4 py-3 text-sm"
+                  className="w-full rounded-lg border px-3.5 py-2.5 text-sm"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={loading || !doctorId || !selectedSlot}
-                className="btn-press glow-teal w-full rounded-2xl bg-gradient-to-r from-cyan-500 to-teal-500 py-4 text-sm font-extrabold text-white transition hover:brightness-110 disabled:opacity-50"
+                className="btn-press w-full rounded-lg bg-accent py-3.5 text-sm font-semibold text-accent-fg transition-colors duration-150 hover:bg-accent-hover disabled:opacity-50"
               >
                 {loading ? (
                   <span className="inline-flex items-center gap-2">
@@ -886,9 +852,9 @@ function BookAppointmentContent() {
                     Confirming...
                   </span>
                 ) : selectedSlot ? (
-                  `Confirm Appointment (${format12Hour(selectedSlot)}) & Get OPD Token`
+                  `Confirm Appointment (${format12Hour(selectedSlot)}) & Get Token`
                 ) : (
-                  "Select an Available Time Slot to Continue"
+                  "Select an Available Time Slot"
                 )}
               </button>
             </form>
@@ -901,7 +867,7 @@ function BookAppointmentContent() {
 
 export default function BookAppointmentPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen" />}>
+    <Suspense fallback={<div className="min-h-screen bg-canvas" />}>
       <BookAppointmentContent />
     </Suspense>
   );

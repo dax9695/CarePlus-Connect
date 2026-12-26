@@ -22,6 +22,8 @@ import {
 import { CampusWayfinderModule } from "@/components/CampusWayfinderModule";
 import { DiagnosticRouterModule } from "@/components/DiagnosticRouterModule";
 import { LabExplainerModule } from "@/components/LabExplainerModule";
+import { LanguageSelector } from "@/components/LanguageSelector";
+import { RoleSwitcher } from "@/components/RoleSwitcher";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { TimeSlotPicker } from "@/components/TimeSlotPicker";
 import { portalApi, type AuthUser } from "@/lib/portal-api";
@@ -51,6 +53,13 @@ const NAV: Array<{ id: Section; label: string; icon: typeof LayoutDashboard }> =
   { id: "notifications", label: "Notifications", icon: Bell },
 ];
 
+function statusPillClass(status?: string) {
+  if (status === "Completed") return "pill-ok";
+  if (status === "Waiting") return "pill-warn";
+  if (status === "Cancelled" || status === "Skipped") return "pill-err";
+  return "pill-info";
+}
+
 export default function PatientDashboardPage() {
   const router = useRouter();
   const [user, setUser] = useState<AuthUser | null>(null);
@@ -68,7 +77,6 @@ export default function PatientDashboardPage() {
   const [notifications, setNotifications] = useState<any[]>([]);
   const [profile, setProfile] = useState<any>(null);
 
-  // Booking form
   const [bookDeptId, setBookDeptId] = useState<string>("");
   const [bookDoctorId, setBookDoctorId] = useState<string>("");
   const [bookDate, setBookDate] = useState<string>(() => new Date().toISOString().slice(0, 10));
@@ -121,7 +129,6 @@ export default function PatientDashboardPage() {
       });
   }, [router, refreshData]);
 
-  // Live 10-second auto-refresh for OPD queue synchronization
   useEffect(() => {
     if (!user) return;
     const t = setInterval(refreshData, 10000);
@@ -180,7 +187,7 @@ export default function PatientDashboardPage() {
     e.preventDefault();
     try {
       await portalApi.updatePatientProfile(profile);
-      notify(true, "Profile updated cleanly.");
+      notify(true, "Profile updated.");
       await refreshData();
     } catch (err) {
       notify(false, err instanceof Error ? err.message : "Update failed");
@@ -194,41 +201,44 @@ export default function PatientDashboardPage() {
 
   if (checking) {
     return (
-      <div className="flex min-h-screen items-center justify-center text-slate-300">
-        <RefreshCw className="mr-2 h-5 w-5 animate-spin text-cyan-400" />
+      <div className="flex min-h-screen items-center justify-center bg-canvas text-ink-muted">
+        <RefreshCw className="mr-2 h-4 w-4 animate-spin text-accent" />
         Verifying Patient session...
       </div>
     );
   }
 
   return (
-    <div className="flex min-h-screen overflow-x-hidden">
-      {/* Mobile Sidebar Backdrop */}
+    <div className="flex min-h-screen bg-canvas text-ink">
       {sidebarOpen && (
         <div
           onClick={() => setSidebarOpen(false)}
-          className="fixed inset-0 z-30 bg-black/60 backdrop-blur-sm lg:hidden"
+          className="fixed inset-0 z-30 bg-black/40 backdrop-blur-[2px] lg:hidden"
         />
       )}
-      {/* Patient Sidebar */}
+
+      {/* Calm Minimal Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-white/10 bg-[#0B1220] p-4 transition-transform lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-line bg-surface p-4 transition-transform lg:static lg:translate-x-0 ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
         <div className="mb-6 flex items-center justify-between px-2">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-400 to-teal-500 text-white">
-              <Activity className="h-5 w-5" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent text-accent-fg">
+              <Activity className="h-4 w-4" strokeWidth={2.25} />
             </div>
             <div>
-              <p className="text-sm font-extrabold text-white">CarePlus Connect</p>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-cyan-300">
+              <p className="text-sm font-bold text-ink">CarePlus Connect</p>
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
                 Patient Portal
               </p>
             </div>
           </div>
-          <button onClick={() => setSidebarOpen(false)} className="lg:hidden text-slate-400">
+          <button
+            onClick={() => setSidebarOpen(false)}
+            className="rounded-lg p-1 text-ink-muted hover:bg-subtle lg:hidden"
+          >
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -244,16 +254,16 @@ export default function PatientDashboardPage() {
                   setSection(item.id);
                   setSidebarOpen(false);
                 }}
-                className={`flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition ${
+                className={`btn-press flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors duration-150 ${
                   active
-                    ? "bg-gradient-to-r from-cyan-500 to-teal-500 text-white shadow-sm"
-                    : "text-slate-300 hover:bg-white/5 hover:text-white"
+                    ? "bg-accent-soft font-semibold text-accent-soft-fg"
+                    : "text-ink-muted hover:bg-subtle hover:text-ink"
                 }`}
               >
-                <Icon className="h-4 w-4 shrink-0" />
+                <Icon className="h-4 w-4 shrink-0" strokeWidth={1.85} />
                 <span className="truncate">{item.label}</span>
                 {item.id === "notifications" && (dash?.unread_notifications || 0) > 0 && (
-                  <span className="ml-auto rounded-full bg-rose-500 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                  <span className="pill-err ml-auto rounded-full px-1.5 py-0.5 font-clinical-mono text-[10px] font-semibold">
                     {dash.unread_notifications}
                   </span>
                 )}
@@ -264,33 +274,52 @@ export default function PatientDashboardPage() {
 
         <button
           onClick={handleLogout}
-          className="mt-4 flex items-center gap-3 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-sm font-semibold text-rose-200 hover:bg-rose-500/20"
+          className="btn-press mt-4 flex items-center gap-3 rounded-lg border border-line bg-subtle px-3 py-2.5 text-sm font-medium text-ink-muted transition-colors duration-150 hover:border-status-err-line hover:bg-status-err hover:text-status-err-fg"
         >
           <LogOut className="h-4 w-4" />
-          Logout
+          Sign Out
         </button>
       </aside>
 
       {/* Main Content */}
-      <div className="flex flex-1 flex-col min-w-0">
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-white/10 bg-[#0D1117]/95 px-4 py-3.5 sm:px-6">
-          <div className="flex items-center gap-3">
-            <button onClick={() => setSidebarOpen(true)} className="lg:hidden text-slate-300">
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header
+          className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-line px-4 py-3 backdrop-blur-md sm:px-6"
+          style={{ backgroundColor: "var(--header-bg)" }}
+        >
+          <div className="flex min-w-0 items-center gap-3">
+            <button
+              onClick={() => setSidebarOpen(true)}
+              aria-label="Open menu"
+              className="rounded-lg p-1.5 text-ink-muted hover:bg-subtle lg:hidden"
+            >
               <Menu className="h-5 w-5" />
             </button>
-            <div>
-              <h2 className="text-base font-extrabold text-white sm:text-lg">
-                Welcome, {user?.name}
+            <div className="min-w-0">
+              <h2 className="truncate text-sm font-bold text-ink sm:text-base">
+                {user?.name}
               </h2>
-              <p className="text-xs text-cyan-300">
-                Patient ID: {dash?.patient?.patient_code || user?.patient_code}
+              <p className="font-clinical-mono truncate text-[11px] text-ink-muted">
+                ID: {dash?.patient?.patient_code || user?.patient_code}
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2.5">
+
+          <div className="flex items-center gap-2">
+            <div className="hidden xl:flex">
+              <RoleSwitcher
+                active="patient"
+                patientHref="/patient/dashboard"
+                adminHref="/admin/dashboard"
+              />
+            </div>
+            <div className="hidden sm:flex">
+              <LanguageSelector compact />
+            </div>
             <ThemeToggle />
-            <span className="rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-300">
-              ● Live Sync (10s)
+            <span className="pill-ok hidden items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold md:inline-flex">
+              <span className="h-1.5 w-1.5 rounded-full bg-current" />
+              Live 10s
             </span>
           </div>
         </header>
@@ -298,10 +327,8 @@ export default function PatientDashboardPage() {
         <main className="mx-auto w-full max-w-5xl flex-1 space-y-6 p-4 sm:p-6">
           {toast && (
             <div
-              className={`rounded-xl border px-4 py-3 text-sm font-semibold ${
-                toast.ok
-                  ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-200"
-                  : "border-rose-500/40 bg-rose-500/15 text-rose-200"
+              className={`animate-fade-in rounded-lg px-4 py-3 text-sm font-medium ${
+                toast.ok ? "pill-ok" : "pill-err"
               }`}
             >
               {toast.msg}
@@ -310,88 +337,98 @@ export default function PatientDashboardPage() {
 
           {/* DASHBOARD */}
           {section === "dashboard" && (
-            <div className="animate-fade-up space-y-5">
-              {/* Warm Visual Welcome Banner */}
-              <div className="card-3d relative overflow-hidden rounded-3xl">
-                <img
-                  src="/images/portal-patient.jpg"
-                  alt="Comfortable Zydus outpatient lounge"
-                  className="h-44 w-full object-cover sm:h-52"
-                />
-                <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/60 to-transparent" />
-                <div className="absolute inset-y-0 left-0 flex flex-col justify-center p-6 sm:p-8">
-                  <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-cyan-500/25 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-cyan-200 backdrop-blur-sm">
-                    CarePlus Connect · Patient Companion
-                  </span>
-                  <h3 className="mt-2 text-2xl font-extrabold text-white sm:text-3xl">
-                    Good to see you, {user?.name?.split(" ")[0]}!
-                  </h3>
-                  <p className="mt-1 max-w-md text-xs text-slate-200 sm:text-sm">
-                    Track your live OPD queue, book visits, explore campus routes, or read AI-explained lab reports in your language.
-                  </p>
+            <div className="animate-fade-up space-y-6">
+              <div className="clinical-card overflow-hidden">
+                <div className="grid sm:grid-cols-12">
+                  <div className="flex flex-col justify-center p-6 sm:col-span-7 sm:p-8">
+                    <span className="pill-info inline-flex w-fit rounded-full px-2.5 py-0.5 text-[11px] font-semibold">
+                      Patient Companion
+                    </span>
+                    <h3 className="mt-3 text-2xl font-bold tracking-tight text-ink">
+                      Good to see you, {user?.name?.split(" ")[0]}
+                    </h3>
+                    <p className="mt-1.5 max-w-md text-sm leading-relaxed text-ink-muted">
+                      Track your live OPD queue, schedule appointments, navigate campus blocks, and review AI-explained lab reports.
+                    </p>
+                  </div>
+                  <div className="hidden border-l border-line bg-subtle sm:col-span-5 sm:block">
+                    <img
+                      src="/images/portal-patient.jpg"
+                      alt="CarePlus Connect outpatient lounge"
+                      className="h-full min-h-[180px] w-full object-cover"
+                    />
+                  </div>
                 </div>
               </div>
 
-              <div className="grid gap-4 sm:grid-cols-3">
-                <div className="card-3d relative overflow-hidden rounded-2xl p-5">
-                  <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-cyan-400 to-teal-500" />
-                  <p className="text-xs font-semibold text-slate-400">Patient ID</p>
-                  <p className="tabular-nums mt-1 text-2xl font-extrabold text-cyan-300">
-                    {dash?.patient?.patient_code}
+              <div className="grid gap-6 sm:grid-cols-3">
+                <div className="clinical-card p-6">
+                  <p className="text-xs font-medium text-ink-muted">Patient ID</p>
+                  <p className="font-clinical-mono mt-2 text-2xl font-semibold text-ink">
+                    {dash?.patient?.patient_code || "—"}
                   </p>
                 </div>
-                <div className="card-3d relative overflow-hidden rounded-2xl p-5">
-                  <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-sky-400 to-indigo-500" />
-                  <p className="text-xs font-semibold text-slate-400">Total Appointments</p>
-                  <p className="tabular-nums mt-1 text-2xl font-extrabold text-sky-300">
+                <div className="clinical-card p-6">
+                  <p className="text-xs font-medium text-ink-muted">Total Appointments</p>
+                  <p className="font-clinical-mono mt-2 text-2xl font-semibold text-ink">
                     {dash?.total_appointments ?? 0}
                   </p>
                 </div>
-                <div className="card-3d relative overflow-hidden rounded-2xl p-5">
-                  <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-rose-400 to-amber-400" />
-                  <p className="text-xs font-semibold text-slate-400">Unread Alerts</p>
-                  <p className="tabular-nums mt-1 text-2xl font-extrabold text-rose-300">
+                <div className="clinical-card p-6">
+                  <p className="text-xs font-medium text-ink-muted">Unread Alerts</p>
+                  <p className="font-clinical-mono mt-2 text-2xl font-semibold text-accent">
                     {dash?.unread_notifications ?? 0}
                   </p>
                 </div>
               </div>
 
               {dash?.upcoming_appointment ? (
-                <div className="card-3d relative overflow-hidden rounded-3xl p-6 sm:p-7">
-                  <div className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-cyan-400 via-emerald-400 to-rose-400" />
-                  <div className="flex flex-wrap items-start justify-between gap-4">
-                    <div>
-                      <span className="rounded-lg bg-cyan-500/20 px-3 py-1 text-xs font-bold text-cyan-300">
+                <div className="clinical-card border-l-4 border-l-accent p-6">
+                  <div className="flex flex-wrap items-start justify-between gap-6">
+                    <div className="space-y-1.5">
+                      <span className="pill-info font-clinical-mono inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold">
                         UPCOMING · {dash.upcoming_appointment.token_label}
                       </span>
-                      <h3 className="mt-2 text-2xl font-extrabold text-white">
+                      <h3 className="text-xl font-bold text-ink">
                         {dash.upcoming_appointment.doctor_name}
                       </h3>
-                      <p className="text-sm text-slate-400">
-                        {dash.upcoming_appointment.department} · {dash.upcoming_appointment.room_number}
+                      <p className="text-sm text-ink-muted">
+                        {dash.upcoming_appointment.department} ·{" "}
+                        {dash.upcoming_appointment.room_number}
                       </p>
-                      <p className="mt-1 text-xs text-slate-300">
-                        {dash.upcoming_appointment.appointment_date} at {dash.upcoming_appointment.appointment_time}
+                      <p className="font-clinical-mono text-xs text-ink-muted">
+                        {dash.upcoming_appointment.appointment_date} at{" "}
+                        {dash.upcoming_appointment.appointment_time}
                       </p>
                     </div>
-                    <div className="text-right">
-                      <p className="text-xs text-slate-400">Est. Wait</p>
-                      <p className="text-4xl font-extrabold text-emerald-300">
+                    <div className="text-left sm:text-right">
+                      <p className="text-xs font-medium text-ink-muted">Est. Wait</p>
+                      <p className="font-clinical-mono mt-0.5 text-4xl font-semibold text-accent">
                         {dash.upcoming_appointment.estimated_wait_mins}m
                       </p>
-                      <p className="text-xs text-slate-400">
-                        {dash.upcoming_appointment.patients_ahead} ahead · Status:{" "}
-                        <strong className="text-white">{dash.upcoming_appointment.status}</strong>
+                      <p className="mt-1 text-xs text-ink-muted">
+                        <span className="font-clinical-mono font-medium text-ink">
+                          {dash.upcoming_appointment.patients_ahead}
+                        </span>{" "}
+                        ahead ·{" "}
+                        <strong className="text-ink">
+                          {dash.upcoming_appointment.status}
+                        </strong>
                       </p>
                     </div>
                   </div>
                 </div>
               ) : (
-                <div className="glass-panel rounded-3xl p-8 text-center">
-                  <p className="text-base font-bold text-white">No upcoming appointment</p>
+                <div className="clinical-card p-8 text-center">
+                  <p className="text-base font-semibold text-ink">
+                    No upcoming appointment
+                  </p>
+                  <p className="mt-1 text-sm text-ink-muted">
+                    Schedule your next specialist visit to receive a live OPD token.
+                  </p>
                   <button
                     onClick={() => setSection("book")}
-                    className="mt-4 rounded-xl bg-gradient-to-r from-cyan-500 to-teal-500 px-5 py-2.5 text-sm font-bold text-white"
+                    className="btn-press mt-5 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-accent-fg transition-colors duration-150 hover:bg-accent-hover"
                   >
                     Book Appointment
                   </button>
@@ -402,48 +439,64 @@ export default function PatientDashboardPage() {
 
           {/* BOOK APPOINTMENT */}
           {section === "book" && (
-            <form onSubmit={handleBook} className="glass-panel animate-fade-up mx-auto max-w-2xl space-y-4 rounded-3xl p-6 sm:p-8">
-              <h3 className="text-xl font-extrabold text-white">Book OPD Appointment</h3>
+            <form
+              onSubmit={handleBook}
+              className="clinical-card animate-fade-up mx-auto max-w-2xl space-y-5 p-6 sm:p-8"
+            >
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-300">Department</label>
-                <select
-                  required
-                  value={bookDeptId}
-                  onChange={(e) => setBookDeptId(e.target.value)}
-                  className="w-full rounded-xl border px-3.5 py-3 text-sm"
-                >
-                  <option value="">Select department...</option>
-                  {departments.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {d.department_name}
-                    </option>
-                  ))}
-                </select>
+                <h3 className="text-xl font-bold text-ink">Book OPD Appointment</h3>
+                <p className="mt-1 text-sm text-ink-muted">
+                  Pick your department, specialist, date, and open time slot.
+                </p>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold text-ink">
+                    Department
+                  </label>
+                  <select
+                    required
+                    value={bookDeptId}
+                    onChange={(e) => setBookDeptId(e.target.value)}
+                    className="w-full rounded-lg border px-3.5 py-2.5 text-sm"
+                  >
+                    <option value="">Select department...</option>
+                    {departments.map((d) => (
+                      <option key={d.id} value={d.id}>
+                        {d.department_name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold text-ink">
+                    Doctor
+                  </label>
+                  <select
+                    required
+                    value={bookDoctorId}
+                    onChange={(e) => setBookDoctorId(e.target.value)}
+                    className="w-full rounded-lg border px-3.5 py-2.5 text-sm"
+                  >
+                    <option value="">Select doctor...</option>
+                    {doctors.map((d) => (
+                      <option key={d.id} value={d.id}>
+                        {d.name} ({d.room_number})
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-300">Doctor</label>
-                <select
-                  required
-                  value={bookDoctorId}
-                  onChange={(e) => setBookDoctorId(e.target.value)}
-                  className="w-full rounded-xl border px-3.5 py-3 text-sm"
-                >
-                  <option value="">Select doctor...</option>
-                  {doctors.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {d.name} ({d.room_number})
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-300">Appointment Date</label>
+                <label className="mb-1.5 block text-xs font-semibold text-ink">
+                  Appointment Date
+                </label>
                 <input
                   type="date"
                   required
                   value={bookDate}
                   onChange={(e) => setBookDate(e.target.value)}
-                  className="w-full rounded-xl border px-3.5 py-3 text-sm"
+                  className="font-clinical-mono w-full rounded-lg border px-3.5 py-2.5 text-sm sm:w-64"
                 />
               </div>
               <TimeSlotPicker
@@ -460,50 +513,62 @@ export default function PatientDashboardPage() {
                 label="Available Time Slots"
               />
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-300">Reason for Visit</label>
+                <label className="mb-1.5 block text-xs font-semibold text-ink">
+                  Reason for Visit
+                </label>
                 <input
                   value={bookReason}
                   onChange={(e) => setBookReason(e.target.value)}
                   placeholder="Brief symptoms or follow-up note"
-                  className="w-full rounded-xl border px-3.5 py-3 text-sm"
+                  className="w-full rounded-lg border px-3.5 py-2.5 text-sm"
                 />
               </div>
               <button
                 type="submit"
                 disabled={!bookDoctorId || !bookSlot}
-                className="w-full rounded-xl bg-gradient-to-r from-cyan-500 to-teal-500 py-3.5 text-sm font-bold text-white disabled:opacity-50"
+                className="btn-press w-full rounded-lg bg-accent py-3 text-sm font-semibold text-accent-fg transition-colors duration-150 hover:bg-accent-hover disabled:opacity-50"
               >
-                Confirm Appointment & Generate OPD Token
+                Confirm Appointment &amp; Generate Token
               </button>
             </form>
           )}
 
           {/* MY APPOINTMENTS */}
           {section === "appointments" && (
-            <div className="glass-panel animate-fade-up rounded-3xl p-5">
-              <h3 className="mb-4 text-lg font-extrabold text-white">My Appointments</h3>
-              <div className="space-y-2.5">
+            <div className="clinical-card animate-fade-up p-6">
+              <h3 className="mb-4 text-lg font-bold text-ink">My Appointments</h3>
+              <div className="divide-y divide-line">
                 {appointments.map((a) => (
                   <div
                     key={a.id}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#141920] px-4 py-3.5"
+                    className="flex flex-wrap items-center justify-between gap-3 py-3.5"
                   >
                     <div>
-                      <p className="text-sm font-bold text-white">
-                        {a.token_label} · {a.doctor_name}
+                      <p className="text-sm font-semibold text-ink">
+                        <span className="font-clinical-mono mr-2 text-accent">
+                          {a.token_label}
+                        </span>
+                        {a.doctor_name}
                       </p>
-                      <p className="text-xs text-slate-400">
-                        {a.department} · {a.appointment_date} at {a.appointment_time}
+                      <p className="mt-0.5 text-xs text-ink-muted">
+                        {a.department} ·{" "}
+                        <span className="font-clinical-mono">
+                          {a.appointment_date} {a.appointment_time}
+                        </span>
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="rounded-full bg-cyan-500/20 px-3 py-1 text-xs font-bold text-cyan-300">
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${statusPillClass(
+                          a.status
+                        )}`}
+                      >
                         {a.status}
                       </span>
                       {a.status === "Waiting" && (
                         <button
                           onClick={() => handleCancel(a.id)}
-                          className="rounded-lg bg-rose-500/15 px-3 py-1 text-xs font-bold text-rose-300 hover:bg-rose-500/25"
+                          className="btn-press pill-err rounded-lg px-2.5 py-1 text-xs font-semibold"
                         >
                           Cancel
                         </button>
@@ -512,7 +577,9 @@ export default function PatientDashboardPage() {
                   </div>
                 ))}
                 {appointments.length === 0 && (
-                  <p className="py-8 text-center text-sm text-slate-400">No appointments yet.</p>
+                  <p className="py-10 text-center text-sm text-ink-muted">
+                    No appointments yet.
+                  </p>
                 )}
               </div>
             </div>
@@ -520,111 +587,162 @@ export default function PatientDashboardPage() {
 
           {/* LIVE OPD QUEUE */}
           {section === "queue" && (
-            <div className="animate-fade-up space-y-4">
+            <div className="animate-fade-up space-y-6">
               {liveQueue.map((q) => (
-                <div key={q.id} className="glass-panel rounded-3xl p-6">
-                  <div className="flex flex-wrap items-center justify-between gap-4">
+                <div key={q.id} className="clinical-card p-6">
+                  <div className="flex flex-wrap items-center justify-between gap-6">
                     <div>
-                      <p className="text-xs font-bold uppercase text-cyan-300">My Token</p>
-                      <p className="text-3xl font-extrabold text-white">{q.token_label}</p>
-                      <p className="text-sm text-slate-400">{q.doctor_name} · {q.room_number}</p>
+                      <p className="text-xs font-semibold uppercase tracking-wider text-accent">
+                        My Token
+                      </p>
+                      <p className="font-clinical-mono mt-1 text-3xl font-semibold text-ink">
+                        {q.token_label}
+                      </p>
+                      <p className="mt-1 text-sm text-ink-muted">
+                        {q.doctor_name} · {q.room_number}
+                      </p>
                     </div>
                     <div className="grid grid-cols-3 gap-3 text-center">
-                      <div className="rounded-xl bg-[#141920] px-4 py-3">
-                        <p className="text-[11px] text-slate-400">Serving</p>
-                        <p className="text-lg font-extrabold text-emerald-300">{q.currently_serving}</p>
+                      <div className="rounded-lg border border-line bg-subtle px-4 py-3">
+                        <p className="text-[11px] text-ink-muted">Serving</p>
+                        <p className="font-clinical-mono mt-0.5 text-base font-semibold text-status-ok-fg">
+                          {q.currently_serving}
+                        </p>
                       </div>
-                      <div className="rounded-xl bg-[#141920] px-4 py-3">
-                        <p className="text-[11px] text-slate-400">Ahead</p>
-                        <p className="text-lg font-extrabold text-white">{q.patients_ahead}</p>
+                      <div className="rounded-lg border border-line bg-subtle px-4 py-3">
+                        <p className="text-[11px] text-ink-muted">Ahead</p>
+                        <p className="font-clinical-mono mt-0.5 text-base font-semibold text-ink">
+                          {q.patients_ahead}
+                        </p>
                       </div>
-                      <div className="rounded-xl bg-[#141920] px-4 py-3">
-                        <p className="text-[11px] text-slate-400">Wait</p>
-                        <p className="text-lg font-extrabold text-amber-300">{q.estimated_wait_mins}m</p>
+                      <div className="rounded-lg border border-line bg-subtle px-4 py-3">
+                        <p className="text-[11px] text-ink-muted">Wait</p>
+                        <p className="font-clinical-mono mt-0.5 text-base font-semibold text-status-warn-fg">
+                          {q.estimated_wait_mins}m
+                        </p>
                       </div>
                     </div>
                   </div>
-                  <p className="mt-4 text-xs text-slate-400">
-                    Status: <strong className="text-white">{q.status}</strong> · Only your own queue position is shown for privacy.
+                  <p className="mt-4 border-t border-line pt-3 text-xs text-ink-muted">
+                    Status: <strong className="text-ink">{q.status}</strong> · Only your own queue position is shown for privacy.
                   </p>
                 </div>
               ))}
               {liveQueue.length === 0 && (
-                <div className="glass-panel rounded-3xl p-10 text-center text-sm text-slate-400">
-                  No active queue tokens right now. Book an appointment to join a queue!
+                <div className="clinical-card p-10 text-center text-sm text-ink-muted">
+                  No active queue tokens right now. Book an appointment to join a queue.
                 </div>
               )}
             </div>
           )}
 
-          {/* APPOINTMENT HISTORY & PRESCRIPTIONS */}
+          {/* APPOINTMENT HISTORY */}
           {section === "history" && (
             <div className="animate-fade-up space-y-4">
               {history.map((c) => (
-                <div key={c.id} className="glass-panel rounded-2xl p-5">
-                  <div className="flex flex-wrap justify-between gap-2">
-                    <h4 className="font-bold text-white">{c.diagnosis}</h4>
-                    <span className="text-xs text-slate-400">{c.created_at.slice(0, 10)}</span>
+                <div key={c.id} className="clinical-card p-6">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h4 className="text-base font-semibold text-ink">
+                      {c.diagnosis}
+                    </h4>
+                    <span className="font-clinical-mono text-xs text-ink-muted">
+                      {c.created_at.slice(0, 10)}
+                    </span>
                   </div>
-                  <p className="text-xs text-cyan-300">{c.doctor_name} · {c.department}</p>
-                  <p className="mt-2 text-sm text-slate-300"><strong>Symptoms:</strong> {c.symptoms}</p>
+                  <p className="mt-0.5 text-xs font-medium text-accent">
+                    {c.doctor_name} · {c.department}
+                  </p>
+                  <p className="mt-3 text-sm text-ink-muted">
+                    <strong className="text-ink">Symptoms:</strong> {c.symptoms}
+                  </p>
                   {c.consultation_notes && (
-                    <p className="mt-1 text-sm text-slate-300"><strong>Notes:</strong> {c.consultation_notes}</p>
+                    <p className="mt-1 text-sm text-ink-muted">
+                      <strong className="text-ink">Notes:</strong>{" "}
+                      {c.consultation_notes}
+                    </p>
                   )}
                   {c.prescriptions?.length > 0 && (
-                    <div className="mt-3 rounded-xl bg-[#141920] p-3">
-                      <p className="mb-2 text-xs font-bold text-emerald-300">Prescription</p>
-                      {c.prescriptions.map((p: any, idx: number) => (
-                        <p key={idx} className="text-xs text-slate-200">
-                          • <strong>{p.medicine_name}</strong> {p.dosage} — {p.frequency} for {p.duration}
-                        </p>
-                      ))}
+                    <div className="mt-4 rounded-lg border border-line bg-subtle p-4">
+                      <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-accent">
+                        Prescription
+                      </p>
+                      <div className="space-y-1.5">
+                        {c.prescriptions.map((p: any, idx: number) => (
+                          <p key={idx} className="text-xs text-ink">
+                            • <strong>{p.medicine_name}</strong>{" "}
+                            <span className="font-clinical-mono">{p.dosage}</span>{" "}
+                            <span className="text-ink-muted">
+                              — {p.frequency} for {p.duration}
+                            </span>
+                          </p>
+                        ))}
+                      </div>
                     </div>
                   )}
                 </div>
               ))}
               {history.length === 0 && (
-                <div className="glass-panel rounded-3xl p-10 text-center text-sm text-slate-400">
+                <div className="clinical-card p-10 text-center text-sm text-ink-muted">
                   No completed consultations yet.
                 </div>
               )}
             </div>
           )}
 
-          {/* EXISTING MODULES PRESERVED */}
           {section === "labs" && <LabExplainerModule refreshSignal={0} />}
           {section === "checkup" && <DiagnosticRouterModule refreshSignal={0} />}
           {section === "map" && <CampusWayfinderModule />}
 
           {/* MY PROFILE */}
           {section === "profile" && profile && (
-            <form onSubmit={handleProfileSave} className="glass-panel animate-fade-up mx-auto max-w-xl space-y-4 rounded-3xl p-6">
-              <h3 className="text-lg font-extrabold text-white">My Profile ({profile.patient_code})</h3>
-              <input
-                value={profile.name}
-                onChange={(e) => setProfile({ ...profile, name: e.target.value })}
-                placeholder="Name"
-                className="w-full rounded-xl border px-3.5 py-2.5 text-sm"
-              />
-              <input
-                value={profile.phone}
-                onChange={(e) => setProfile({ ...profile, phone: e.target.value })}
-                placeholder="Phone"
-                className="w-full rounded-xl border px-3.5 py-2.5 text-sm"
-              />
-              <input
-                value={profile.address}
-                onChange={(e) => setProfile({ ...profile, address: e.target.value })}
-                placeholder="Address"
-                className="w-full rounded-xl border px-3.5 py-2.5 text-sm"
-              />
-              <input
-                value={profile.allergies}
-                onChange={(e) => setProfile({ ...profile, allergies: e.target.value })}
-                placeholder="Known Allergies"
-                className="w-full rounded-xl border px-3.5 py-2.5 text-sm"
-              />
-              <button type="submit" className="w-full rounded-xl bg-gradient-to-r from-cyan-500 to-teal-500 py-3 text-sm font-bold text-white">
+            <form
+              onSubmit={handleProfileSave}
+              className="clinical-card animate-fade-up mx-auto max-w-xl space-y-4 p-6"
+            >
+              <h3 className="text-lg font-bold text-ink">
+                My Profile{" "}
+                <span className="font-clinical-mono text-sm font-medium text-accent">
+                  ({profile.patient_code})
+                </span>
+              </h3>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-ink">Full Name</label>
+                <input
+                  value={profile.name}
+                  onChange={(e) => setProfile({ ...profile, name: e.target.value })}
+                  className="w-full rounded-lg border px-3.5 py-2.5 text-sm"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-ink">Phone</label>
+                <input
+                  value={profile.phone}
+                  onChange={(e) => setProfile({ ...profile, phone: e.target.value })}
+                  className="font-clinical-mono w-full rounded-lg border px-3.5 py-2.5 text-sm"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-ink">Address</label>
+                <input
+                  value={profile.address}
+                  onChange={(e) => setProfile({ ...profile, address: e.target.value })}
+                  className="w-full rounded-lg border px-3.5 py-2.5 text-sm"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-ink">
+                  Known Allergies
+                </label>
+                <input
+                  value={profile.allergies}
+                  onChange={(e) => setProfile({ ...profile, allergies: e.target.value })}
+                  className="w-full rounded-lg border px-3.5 py-2.5 text-sm"
+                />
+              </div>
+              <button
+                type="submit"
+                className="btn-press w-full rounded-lg bg-accent py-2.5 text-sm font-semibold text-accent-fg transition-colors duration-150 hover:bg-accent-hover"
+              >
                 Save Profile
               </button>
             </form>
@@ -632,8 +750,8 @@ export default function PatientDashboardPage() {
 
           {/* NOTIFICATIONS */}
           {section === "notifications" && (
-            <div className="glass-panel animate-fade-up space-y-2.5 rounded-3xl p-5">
-              <h3 className="mb-2 text-lg font-extrabold text-white">Notifications</h3>
+            <div className="clinical-card animate-fade-up space-y-2 p-6">
+              <h3 className="mb-3 text-lg font-bold text-ink">Notifications</h3>
               {notifications.map((n) => (
                 <div
                   key={n.id}
@@ -642,18 +760,20 @@ export default function PatientDashboardPage() {
                       portalApi.markNotifRead(n.id).then(refreshData);
                     }
                   }}
-                  className={`cursor-pointer rounded-2xl border p-4 ${
+                  className={`cursor-pointer rounded-lg border p-4 transition-colors duration-150 ${
                     n.is_read
-                      ? "border-white/5 bg-[#141920]"
-                      : "border-cyan-500/40 bg-cyan-500/10"
+                      ? "border-line bg-subtle"
+                      : "border-status-info-line bg-status-info"
                   }`}
                 >
-                  <p className="text-sm font-bold text-white">{n.title}</p>
-                  <p className="mt-0.5 text-xs text-slate-300">{n.message}</p>
+                  <p className="text-sm font-semibold text-ink">{n.title}</p>
+                  <p className="mt-0.5 text-xs text-ink-muted">{n.message}</p>
                 </div>
               ))}
               {notifications.length === 0 && (
-                <p className="py-8 text-center text-sm text-slate-400">No notifications yet.</p>
+                <p className="py-10 text-center text-sm text-ink-muted">
+                  No notifications yet.
+                </p>
               )}
             </div>
           )}

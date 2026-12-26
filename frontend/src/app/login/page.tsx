@@ -28,7 +28,6 @@ const ROLE_CONFIG: Record<
   {
     title: string;
     subtitle: string;
-    gradient: string;
     demoEmail: string;
     demoPass: string;
     image: string;
@@ -37,9 +36,8 @@ const ROLE_CONFIG: Record<
   }
 > = {
   patient: {
-    title: "Patient Login",
-    subtitle: "Book appointments, track your live token & view lab reports.",
-    gradient: "from-cyan-500 to-teal-500",
+    title: "Patient Sign In",
+    subtitle: "Book appointments, track your live token & read lab reports.",
     demoEmail: "patient@zydus.local",
     demoPass: "Patient@Zydus2026",
     image: "/images/portal-patient.jpg",
@@ -47,23 +45,21 @@ const ROLE_CONFIG: Record<
     icon: User,
   },
   doctor: {
-    title: "Doctor Login",
+    title: "Clinician Sign In",
     subtitle: "Manage today's OPD queue, patient records & prescriptions.",
-    gradient: "from-rose-500 via-sky-500 to-indigo-500",
     demoEmail: "dr.sameer@zydus.local",
     demoPass: "Doctor@Zydus2026",
     image: "/images/portal-doctor.jpg",
-    tagline: "A decision-centric clinical workspace built for fast, focused care.",
+    tagline: "A focused clinical workspace built for calm, decisive care.",
     icon: Stethoscope,
   },
   admin: {
-    title: "Admin Login",
+    title: "Admin & DB Sign In",
     subtitle: "Manage hospital staff, departments, analytics & audit logs.",
-    gradient: "from-violet-500 to-fuchsia-500",
     demoEmail: "admin@zydus.local",
     demoPass: "Admin@Zydus2026",
     image: "/images/portal-admin.jpg",
-    tagline: "Real-time hospital operations, PDF AI ingestion & full auditability.",
+    tagline: "Real-time hospital operations, PDF AI ingestion & auditability.",
     icon: ShieldCheck,
   },
 };
@@ -91,12 +87,10 @@ function LoginContent() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
-  // Patient register extras
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [gender, setGender] = useState("Male");
 
-  // Forgot / Reset password state
   const [resetStep, setResetStep] = useState<1 | 2>(1);
   const [resetCode, setResetCode] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -125,7 +119,7 @@ function LoginContent() {
     setInfoMsg(null);
 
     if (mode === "register" && !allChecksPass) {
-      setError("Please satisfy all 5 strong password requirements below.");
+      setError("Please satisfy all 5 password requirements below.");
       return;
     }
 
@@ -205,17 +199,17 @@ function LoginContent() {
   };
 
   const PasswordChecklist = () => (
-    <div className="grid grid-cols-1 gap-1 rounded-xl border border-white/10 bg-[#141920] p-3 text-[11px] sm:grid-cols-2">
+    <div className="grid grid-cols-1 gap-1.5 rounded-lg border border-line bg-subtle p-3 text-[11px] sm:grid-cols-2">
       {activePwChecks.map((c) => (
         <div
           key={c.label}
           className={`flex items-center gap-1.5 font-medium ${
-            c.ok ? "text-emerald-400" : "text-slate-400"
+            c.ok ? "text-status-ok-fg" : "text-ink-muted"
           }`}
         >
           <CheckCircle2
             className={`h-3.5 w-3.5 shrink-0 ${
-              c.ok ? "text-emerald-400" : "text-slate-600"
+              c.ok ? "text-status-ok-fg" : "text-ink-subtle"
             }`}
           />
           <span>{c.label}</span>
@@ -225,73 +219,56 @@ function LoginContent() {
   );
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-x-hidden px-4 py-8">
-      <div className="card-3d animate-fade-up grid w-full max-w-5xl overflow-hidden rounded-[2rem] lg:grid-cols-12">
-        {/* LEFT: Dynamic Role-Specific Visual Showcase */}
-        <div className="relative hidden min-h-[600px] overflow-hidden lg:col-span-5 lg:block">
+    <div className="flex min-h-screen items-center justify-center bg-canvas px-4 py-10">
+      <div className="clinical-card animate-fade-up grid w-full max-w-5xl overflow-hidden lg:grid-cols-12">
+        {/* Visual Side Panel */}
+        <div className="relative hidden min-h-[600px] overflow-hidden border-r border-line bg-subtle lg:col-span-5 lg:block">
           <img
             key={cfg.image}
             src={cfg.image}
             alt={cfg.title}
             className="animate-fade-in h-full w-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/45 to-slate-950/25" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-black/20" />
 
           <div className="absolute left-6 top-6 flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-400 via-sky-500 to-violet-500 text-white shadow-lg">
-              <Activity className="h-5 w-5" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent text-accent-fg">
+              <Activity className="h-4 w-4" strokeWidth={2.25} />
             </div>
-            <span className="text-lg font-extrabold text-white drop-shadow">
+            <span className="text-sm font-bold text-white">
               CarePlus Connect
             </span>
           </div>
 
           <div className="absolute inset-x-0 bottom-0 p-7">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white backdrop-blur-md">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-white backdrop-blur-sm">
               <Icon className="h-3.5 w-3.5" />
               {role} portal
             </span>
-            <h2 className="mt-3 text-2xl font-extrabold leading-snug text-white">
+            <h2 className="mt-3 text-xl font-bold leading-snug text-white">
               {cfg.tagline}
             </h2>
-            <p className="mt-2 text-xs text-slate-200/90">
+            <p className="mt-2 text-xs text-white/80">
               Zydus Hospitals, Ahmedabad · S.G. Highway Main Campus
             </p>
           </div>
         </div>
 
-        {/* RIGHT: Auth Form */}
-        <div className="p-5 sm:p-9 lg:col-span-7">
-          {/* Compact Mobile Role Banner */}
-          <div className="relative mb-5 h-32 overflow-hidden rounded-2xl sm:h-40 lg:hidden">
-            <img
-              key={`mob-${cfg.image}`}
-              src={cfg.image}
-              alt={cfg.title}
-              className="animate-fade-in h-full w-full object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/30 to-transparent" />
-            <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between">
-              <span className="text-sm font-extrabold text-white">CarePlus Connect</span>
-              <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-bold uppercase text-white backdrop-blur-sm">
-                {role}
-              </span>
-            </div>
-          </div>
-
-          <div className="mb-5 flex items-center justify-between gap-2 sm:mb-6">
+        {/* Auth Form Panel */}
+        <div className="p-6 sm:p-10 lg:col-span-7">
+          <div className="mb-6 flex items-center justify-between gap-2">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-[#141920] px-3 py-2 text-xs font-semibold text-slate-300 hover:text-white"
+              className="btn-press inline-flex items-center gap-1.5 rounded-lg border border-line bg-subtle px-3 py-1.5 text-xs font-semibold text-ink-muted transition-colors duration-150 hover:text-ink"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              Back to Home
+              Home
             </Link>
             <ThemeToggle />
           </div>
 
-          {/* 3 Role Tabs */}
-          <div className="mb-6 grid grid-cols-3 gap-1.5 rounded-2xl bg-[#141920] p-1.5">
+          {/* Role Switcher Tabs */}
+          <div className="mb-6 grid grid-cols-3 gap-1 rounded-lg border border-line bg-subtle p-1">
             {(["patient", "doctor", "admin"] as RoleTab[]).map((r) => {
               const RIcon = ROLE_CONFIG[r].icon;
               const active = role === r;
@@ -304,145 +281,137 @@ function LoginContent() {
                     setMode("login");
                     setResetStep(1);
                   }}
-                  className={`btn-press flex flex-col items-center gap-1 rounded-xl px-2 py-2.5 text-xs font-bold transition-all sm:flex-row sm:justify-center sm:gap-2 sm:text-sm ${
+                  className={`btn-press flex items-center justify-center gap-1.5 rounded-md px-2 py-2 text-xs font-semibold transition-colors duration-150 sm:text-sm ${
                     active
-                      ? `bg-gradient-to-r ${ROLE_CONFIG[r].gradient} text-white shadow-sm`
-                      : "text-slate-400 hover:text-white"
+                      ? "bg-surface text-ink shadow-[0_1px_2px_rgba(0,0,0,0.06)] ring-1 ring-line"
+                      : "text-ink-muted hover:text-ink"
                   }`}
                 >
-                  <RIcon className="h-4 w-4" />
+                  <RIcon className="h-3.5 w-3.5" />
                   <span className="capitalize">{r}</span>
                 </button>
               );
             })}
           </div>
 
-          <h1 className="text-2xl font-extrabold text-white">
+          <h1 className="text-2xl font-bold tracking-tight text-ink">
             {mode === "register"
               ? "Create Patient Account"
               : mode === "forgot"
               ? "Reset Password"
               : cfg.title}
           </h1>
-          <p className="mt-1 text-xs text-slate-400">
+          <p className="mt-1 text-sm text-ink-muted">
             {mode === "forgot"
               ? "Enter your registered email to receive a 6-digit password reset code."
               : cfg.subtitle}
           </p>
 
           {error && (
-            <div className="mt-4 rounded-xl border border-rose-500/40 bg-rose-500/15 px-4 py-3 text-sm text-rose-200">
+            <div className="pill-err mt-4 rounded-lg px-4 py-3 text-sm font-medium">
               {error}
             </div>
           )}
 
           {infoMsg && (
-            <div className="mt-4 space-y-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-4 py-3 text-sm text-emerald-200">
+            <div className="pill-ok mt-4 space-y-1 rounded-lg px-4 py-3 text-sm font-medium">
               <p>{infoMsg}</p>
               {devCodeHint && (
-                <p className="text-xs font-bold text-amber-300">
-                  Local Dev Reset Code: <span className="font-mono text-sm tracking-widest">{devCodeHint}</span>
+                <p className="text-xs">
+                  Local Dev Reset Code:{" "}
+                  <span className="font-clinical-mono font-semibold tracking-widest">
+                    {devCodeHint}
+                  </span>
                 </p>
               )}
             </div>
           )}
 
-          {/* FORGOT / RESET PASSWORD FLOW */}
           {mode === "forgot" ? (
             resetStep === 1 ? (
-              <form onSubmit={handleSendResetCode} className="mt-5 space-y-4">
+              <form onSubmit={handleSendResetCode} className="mt-6 space-y-4">
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-300">
+                  <label className="mb-1.5 block text-xs font-semibold text-ink">
                     Registered Email Address
                   </label>
                   <div className="relative">
-                    <Mail className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                    <Mail className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle" />
                     <input
                       required
                       type="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder={cfg.demoEmail}
-                      className="w-full rounded-xl border py-3 pl-10 pr-4 text-sm"
+                      className="w-full rounded-lg border py-2.5 pl-10 pr-4 text-sm"
                     />
                   </div>
                 </div>
                 <button
                   type="submit"
                   disabled={loading}
-                  className={`btn-press w-full rounded-xl bg-gradient-to-r ${cfg.gradient} py-3.5 text-sm font-bold text-white disabled:opacity-60`}
+                  className="btn-press w-full rounded-lg bg-accent py-3 text-sm font-semibold text-accent-fg transition-colors duration-150 hover:bg-accent-hover disabled:opacity-60"
                 >
                   {loading ? "Sending code..." : "Send 6-Digit Reset Code"}
                 </button>
                 <button
                   type="button"
                   onClick={() => setMode("login")}
-                  className="w-full text-center text-xs font-semibold text-slate-400 hover:text-white"
+                  className="w-full text-center text-xs font-semibold text-ink-muted hover:text-ink"
                 >
-                  ← Back to Login
+                  ← Back to Sign In
                 </button>
               </form>
             ) : (
-              <form onSubmit={handleConfirmReset} className="mt-5 space-y-4">
+              <form onSubmit={handleConfirmReset} className="mt-6 space-y-4">
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-300">
+                  <label className="mb-1.5 block text-xs font-semibold text-ink">
                     6-Digit Reset Code
                   </label>
                   <div className="relative">
-                    <KeyRound className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                    <KeyRound className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle" />
                     <input
                       required
                       maxLength={6}
                       value={resetCode}
                       onChange={(e) => setResetCode(e.target.value.replace(/\D/g, ""))}
                       placeholder="123456"
-                      className="w-full rounded-xl border py-3 pl-10 pr-4 font-mono text-sm tracking-widest"
+                      className="font-clinical-mono w-full rounded-lg border py-2.5 pl-10 pr-4 text-sm tracking-widest"
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-300">
+                  <label className="mb-1.5 block text-xs font-semibold text-ink">
                     New Strong Password
                   </label>
                   <div className="relative">
-                    <Lock className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                    <Lock className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle" />
                     <input
                       required
                       type={showNewPassword ? "text" : "password"}
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
                       placeholder="Min 8 chars (Aa1@)"
-                      className="w-full rounded-xl border py-3 pl-10 pr-11 text-sm"
+                      className="w-full rounded-lg border py-2.5 pl-10 pr-11 text-sm"
                     />
                     <button
                       type="button"
                       onClick={() => setShowNewPassword((v) => !v)}
                       aria-label={showNewPassword ? "Hide password" : "Show password"}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-subtle hover:text-ink"
                     >
-                      {showNewPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                      {showNewPassword ? (
+                        <EyeOff className="h-4 w-4" />
+                      ) : (
+                        <Eye className="h-4 w-4" />
+                      )}
                     </button>
                   </div>
                 </div>
                 <PasswordChecklist />
-                {newPassword.length > 0 && !allChecksPass && (
-                  <p className="rounded-lg border border-amber-500/35 bg-amber-500/15 px-3 py-1.5 text-[11px] font-semibold text-amber-300">
-                    ⚠ Password weak hai — missing:{" "}
-                    {activePwChecks
-                      .filter((c) => !c.ok)
-                      .map((c) => c.label)
-                      .join(", ")}
-                  </p>
-                )}
-                {newPassword.length > 0 && allChecksPass && (
-                  <p className="rounded-lg border border-emerald-500/35 bg-emerald-500/15 px-3 py-1.5 text-[11px] font-semibold text-emerald-300">
-                    ✓ Strong password! All rules verified.
-                  </p>
-                )}
                 <button
                   type="submit"
                   disabled={loading}
-                  className={`btn-press w-full rounded-xl bg-gradient-to-r ${cfg.gradient} py-3.5 text-sm font-bold text-white disabled:opacity-60`}
+                  className="btn-press w-full rounded-lg bg-accent py-3 text-sm font-semibold text-accent-fg transition-colors duration-150 hover:bg-accent-hover disabled:opacity-60"
                 >
                   {loading ? "Updating password..." : "Update Password"}
                 </button>
@@ -452,19 +421,18 @@ function LoginContent() {
                     setResetStep(1);
                     setMode("login");
                   }}
-                  className="w-full text-center text-xs font-semibold text-slate-400 hover:text-white"
+                  className="w-full text-center text-xs font-semibold text-ink-muted hover:text-ink"
                 >
-                  ← Back to Login
+                  ← Back to Sign In
                 </button>
               </form>
             )
           ) : (
-            /* LOGIN / REGISTER FORM */
-            <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+            <form onSubmit={handleSubmit} className="mt-6 space-y-4">
               {mode === "register" && role === "patient" && (
                 <>
                   <div>
-                    <label className="mb-1.5 block text-xs font-semibold text-slate-300">
+                    <label className="mb-1.5 block text-xs font-semibold text-ink">
                       Full Name
                     </label>
                     <input
@@ -472,12 +440,12 @@ function LoginContent() {
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="e.g., Aarav Patel"
-                      className="w-full rounded-xl border px-4 py-3 text-sm"
+                      className="w-full rounded-lg border px-3.5 py-2.5 text-sm"
                     />
                   </div>
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
-                      <label className="mb-1.5 block text-xs font-semibold text-slate-300">
+                      <label className="mb-1.5 block text-xs font-semibold text-ink">
                         Phone Number
                       </label>
                       <input
@@ -485,17 +453,17 @@ function LoginContent() {
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
                         placeholder="+91 98765 43210"
-                        className="w-full rounded-xl border px-4 py-3 text-sm"
+                        className="font-clinical-mono w-full rounded-lg border px-3.5 py-2.5 text-sm"
                       />
                     </div>
                     <div>
-                      <label className="mb-1.5 block text-xs font-semibold text-slate-300">
+                      <label className="mb-1.5 block text-xs font-semibold text-ink">
                         Gender
                       </label>
                       <select
                         value={gender}
                         onChange={(e) => setGender(e.target.value)}
-                        className="w-full rounded-xl border px-3.5 py-3 text-sm"
+                        className="w-full rounded-lg border px-3.5 py-2.5 text-sm"
                       >
                         <option>Male</option>
                         <option>Female</option>
@@ -507,68 +475,67 @@ function LoginContent() {
               )}
 
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-300">
+                <label className="mb-1.5 block text-xs font-semibold text-ink">
                   Email Address
                 </label>
                 <div className="relative">
-                  <Mail className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <Mail className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle" />
                   <input
                     required
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder={cfg.demoEmail}
-                    className="w-full rounded-xl border py-3 pl-10 pr-4 text-sm"
+                    className="w-full rounded-lg border py-2.5 pl-10 pr-4 text-sm"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-300">
+                <label className="mb-1.5 block text-xs font-semibold text-ink">
                   Password
                 </label>
                 <div className="relative">
-                  <Lock className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <Lock className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle" />
                   <input
                     required
                     type={showPassword ? "text" : "password"}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Min 8 chars (A-Z, a-z, 0-9, !@#)"
-                    className="w-full rounded-xl border py-3 pl-10 pr-11 text-sm"
+                    placeholder="Enter password"
+                    className="w-full rounded-lg border py-2.5 pl-10 pr-11 text-sm"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((v) => !v)}
                     aria-label={showPassword ? "Hide password" : "Show password"}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-subtle hover:text-ink"
                   >
-                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    {showPassword ? (
+                      <EyeOff className="h-4 w-4" />
+                    ) : (
+                      <Eye className="h-4 w-4" />
+                    )}
                   </button>
                 </div>
 
-                {/* Live auto-verifying password rules directly below password box */}
-                <div className="mt-2.5 space-y-2">
-                  <PasswordChecklist />
-                  {password.length > 0 && !allChecksPass && (
-                    <p className="rounded-lg border border-amber-500/35 bg-amber-500/15 px-3 py-1.5 text-[11px] font-semibold text-amber-300">
-                      ⚠ Password weak hai — missing:{" "}
-                      {activePwChecks
-                        .filter((c) => !c.ok)
-                        .map((c) => c.label)
-                        .join(", ")}
-                    </p>
-                  )}
-                  {password.length > 0 && allChecksPass && (
-                    <p className="rounded-lg border border-emerald-500/35 bg-emerald-500/15 px-3 py-1.5 text-[11px] font-semibold text-emerald-300">
-                      ✓ Strong password! All rules verified.
-                    </p>
-                  )}
-                </div>
+                {mode === "register" && (
+                  <div className="mt-2.5 space-y-2">
+                    <PasswordChecklist />
+                    {password.length > 0 && !allChecksPass && (
+                      <p className="pill-warn rounded-lg px-3 py-1.5 text-[11px] font-medium">
+                        Missing:{" "}
+                        {activePwChecks
+                          .filter((c) => !c.ok)
+                          .map((c) => c.label)
+                          .join(", ")}
+                      </p>
+                    )}
+                  </div>
+                )}
 
-                {/* Forgot Password moved neatly BELOW password & rules */}
                 {mode === "login" && (
-                  <div className="mt-2.5 text-right">
+                  <div className="mt-2 text-right">
                     <button
                       type="button"
                       onClick={() => {
@@ -576,9 +543,9 @@ function LoginContent() {
                         setResetStep(1);
                         setError(null);
                       }}
-                      className="text-xs font-semibold text-cyan-300 hover:underline"
+                      className="text-xs font-semibold text-accent hover:underline"
                     >
-                      Forgot Password?
+                      Forgot password?
                     </button>
                   </div>
                 )}
@@ -587,7 +554,7 @@ function LoginContent() {
               <button
                 type="submit"
                 disabled={loading}
-                className={`btn-press w-full rounded-xl bg-gradient-to-r ${cfg.gradient} py-3.5 text-sm font-bold text-white shadow-sm transition hover:brightness-110 disabled:opacity-60`}
+                className="btn-press w-full rounded-lg bg-accent py-3 text-sm font-semibold text-accent-fg transition-colors duration-150 hover:bg-accent-hover disabled:opacity-60"
               >
                 {loading ? (
                   <span className="inline-flex items-center gap-2">
@@ -595,7 +562,7 @@ function LoginContent() {
                     Signing in...
                   </span>
                 ) : mode === "register" ? (
-                  "Register & Open Patient Portal"
+                  "Create Account & Open Portal"
                 ) : (
                   `Sign in to ${role.charAt(0).toUpperCase() + role.slice(1)} Portal`
                 )}
@@ -604,14 +571,14 @@ function LoginContent() {
           )}
 
           {role === "patient" && mode !== "forgot" && (
-            <div className="mt-4 text-center text-xs text-slate-400">
+            <div className="mt-5 text-center text-xs text-ink-muted">
               {mode === "login" ? (
                 <>
                   New patient?{" "}
                   <button
                     type="button"
                     onClick={() => setMode("register")}
-                    className="font-bold text-cyan-300 hover:underline"
+                    className="font-semibold text-accent hover:underline"
                   >
                     Create a free account
                   </button>
@@ -622,7 +589,7 @@ function LoginContent() {
                   <button
                     type="button"
                     onClick={() => setMode("login")}
-                    className="font-bold text-cyan-300 hover:underline"
+                    className="font-semibold text-accent hover:underline"
                   >
                     Sign in
                   </button>
@@ -631,18 +598,17 @@ function LoginContent() {
             </div>
           )}
 
-          {/* Dev Demo Auto-Fill Helper */}
-          <div className="mt-6 flex flex-col items-start justify-between gap-2.5 rounded-2xl border border-white/10 bg-[#141920] px-4 py-3 text-xs sm:flex-row sm:items-center">
+          <div className="mt-6 flex flex-col items-start justify-between gap-3 rounded-lg border border-line bg-subtle px-4 py-3 text-xs sm:flex-row sm:items-center">
             <div className="min-w-0">
-              <p className="font-bold text-slate-200">Demo {role} account</p>
-              <p className="truncate text-slate-400">
+              <p className="font-semibold text-ink">Demo {role} credentials</p>
+              <p className="font-clinical-mono truncate text-ink-muted">
                 {cfg.demoEmail} · {cfg.demoPass}
               </p>
             </div>
             <button
               type="button"
               onClick={fillDemo}
-              className="shrink-0 rounded-lg bg-white/10 px-3 py-1.5 font-bold text-white hover:bg-white/20"
+              className="btn-press shrink-0 rounded-lg border border-line-strong bg-surface px-3 py-1.5 font-semibold text-ink transition-colors duration-150 hover:bg-surface-hover"
             >
               Auto-fill
             </button>
@@ -655,7 +621,7 @@ function LoginContent() {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen" />}>
+    <Suspense fallback={<div className="min-h-screen bg-canvas" />}>
       <LoginContent />
     </Suspense>
   );
