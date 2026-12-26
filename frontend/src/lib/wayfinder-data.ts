@@ -25,7 +25,7 @@ export interface CampusEdge {
 export const CAMPUS_NODES: CampusNode[] = [
   {
     id: "entrance",
-    label: "Main Entrance (S.G. Highway)",
+    label: "Main Entrance (Ring Road)",
     shortLabel: "Main Entrance",
     floor: "Ground Floor",
     building: "Main Atrium",
@@ -97,10 +97,10 @@ export const CAMPUS_NODES: CampusNode[] = [
   },
   {
     id: "cancer_wing",
-    label: "Zydus Cancer Hospital Wing",
+    label: "CarePlus Cancer Care Wing",
     shortLabel: "Cancer Wing",
     floor: "Floors 1–2 (Skybridge)",
-    building: "Zydus Cancer Hospital",
+    building: "CarePlus Cancer Care",
     x: 645,
     y: 250,
     description: "Dedicated Oncology OPD, Radiation Oncology & Day-Care Infusion.",
@@ -174,8 +174,8 @@ export const CAMPUS_EDGES: CampusEdge[] = [
     distanceMeters: 130,
     walkMins: 3,
     wheelchairMins: 4.5,
-    standardInstruction: "Follow purple wayfinding arrows east through the covered Courtyard Connector to Zydus Cancer Hospital Wing.",
-    wheelchairInstruction: "Take the smooth sloped AC Ramp Corridor beside the Courtyard straight into Zydus Cancer Hospital Lobby.",
+    standardInstruction: "Follow purple wayfinding arrows east through the covered Courtyard Connector to CarePlus Cancer Care Wing.",
+    wheelchairInstruction: "Take the smooth sloped AC Ramp Corridor beside the Courtyard straight into CarePlus Cancer Care Lobby.",
   },
   {
     from: "opd_f2",
@@ -193,8 +193,8 @@ export const CAMPUS_EDGES: CampusEdge[] = [
     distanceMeters: 140,
     walkMins: 3.5,
     wheelchairMins: 5,
-    standardInstruction: "Take Elevator Bank B down to Floor 2 and cross the covered Skybridge to Zydus Cancer Hospital Wing.",
-    wheelchairInstruction: "Use wide Elevator Bank B to Floor 2 and glide across the level Skybridge into Zydus Cancer Hospital.",
+    standardInstruction: "Take Elevator Bank B down to Floor 2 and cross the covered Skybridge to CarePlus Cancer Care Wing.",
+    wheelchairInstruction: "Use wide Elevator Bank B to Floor 2 and glide across the level Skybridge into CarePlus Cancer Care.",
     hasLift: true,
   },
 ];

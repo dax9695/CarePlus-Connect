@@ -386,7 +386,7 @@ export default function PatientDashboardPage() {
                   <div className="flex flex-wrap items-start justify-between gap-6">
                     <div className="space-y-1.5">
                       <span className="pill-info font-clinical-mono inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold">
-                        UPCOMING · {dash.upcoming_appointment.token_label}
+                        {t.patient.upcoming} · {dash.upcoming_appointment.token_label}
                       </span>
                       <h3 className="text-xl font-bold text-ink">
                         {dash.upcoming_appointment.doctor_name}
@@ -401,7 +401,7 @@ export default function PatientDashboardPage() {
                       </p>
                     </div>
                     <div className="text-left sm:text-right">
-                      <p className="text-xs font-medium text-ink-muted">Est. Wait</p>
+                      <p className="text-xs font-medium text-ink-muted">{t.patient.estWait}</p>
                       <p className="font-clinical-mono mt-0.5 text-4xl font-semibold text-accent">
                         {dash.upcoming_appointment.estimated_wait_mins}m
                       </p>
@@ -409,7 +409,7 @@ export default function PatientDashboardPage() {
                         <span className="font-clinical-mono font-medium text-ink">
                           {dash.upcoming_appointment.patients_ahead}
                         </span>{" "}
-                        ahead ·{" "}
+                        {t.patient.ahead} ·{" "}
                         <strong className="text-ink">
                           {dash.upcoming_appointment.status}
                         </strong>
@@ -420,16 +420,16 @@ export default function PatientDashboardPage() {
               ) : (
                 <div className="clinical-card p-8 text-center">
                   <p className="text-base font-semibold text-ink">
-                    No upcoming appointment
+                    {t.patient.noUpcoming}
                   </p>
                   <p className="mt-1 text-sm text-ink-muted">
-                    Schedule your next specialist visit to receive a live OPD token.
+                    {t.patient.noUpcomingSub}
                   </p>
                   <button
                     onClick={() => setSection("book")}
                     className="btn-press mt-5 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-accent-fg transition-colors duration-150 hover:bg-accent-hover"
                   >
-                    Book Appointment
+                    {t.home.bookAppointment}
                   </button>
                 </div>
               )}
@@ -443,15 +443,15 @@ export default function PatientDashboardPage() {
               className="clinical-card animate-fade-up mx-auto max-w-2xl space-y-5 p-6 sm:p-8"
             >
               <div>
-                <h3 className="text-xl font-bold text-ink">Book OPD Appointment</h3>
+                <h3 className="text-xl font-bold text-ink">{t.patient.bookOpdTitle}</h3>
                 <p className="mt-1 text-sm text-ink-muted">
-                  Pick your department, specialist, date, and open time slot.
+                  {t.book.subtitle}
                 </p>
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label className="mb-1.5 block text-xs font-semibold text-ink">
-                    Department
+                    {t.patient.departmentLabel}
                   </label>
                   <select
                     required
@@ -459,7 +459,7 @@ export default function PatientDashboardPage() {
                     onChange={(e) => setBookDeptId(e.target.value)}
                     className="w-full rounded-lg border px-3.5 py-2.5 text-sm"
                   >
-                    <option value="">Select department...</option>
+                    <option value="">{t.patient.selectDept}</option>
                     {departments.map((d) => (
                       <option key={d.id} value={d.id}>
                         {d.department_name}
@@ -469,7 +469,7 @@ export default function PatientDashboardPage() {
                 </div>
                 <div>
                   <label className="mb-1.5 block text-xs font-semibold text-ink">
-                    Doctor
+                    {t.patient.doctorLabel}
                   </label>
                   <select
                     required
@@ -477,7 +477,7 @@ export default function PatientDashboardPage() {
                     onChange={(e) => setBookDoctorId(e.target.value)}
                     className="w-full rounded-lg border px-3.5 py-2.5 text-sm"
                   >
-                    <option value="">Select doctor...</option>
+                    <option value="">{t.patient.selectDoctor}</option>
                     {doctors.map((d) => (
                       <option key={d.id} value={d.id}>
                         {d.name} ({d.room_number})
@@ -488,7 +488,7 @@ export default function PatientDashboardPage() {
               </div>
               <div>
                 <label className="mb-1.5 block text-xs font-semibold text-ink">
-                  Appointment Date
+                  {t.patient.dateLabel}
                 </label>
                 <input
                   type="date"
@@ -509,16 +509,16 @@ export default function PatientDashboardPage() {
                     });
                   }
                 }}
-                label="Available Time Slots"
+                label={t.book.step4}
               />
               <div>
                 <label className="mb-1.5 block text-xs font-semibold text-ink">
-                  Reason for Visit
+                  {t.patient.reasonLabel}
                 </label>
                 <input
                   value={bookReason}
                   onChange={(e) => setBookReason(e.target.value)}
-                  placeholder="Brief symptoms or follow-up note"
+                  placeholder={t.patient.reasonHint}
                   className="w-full rounded-lg border px-3.5 py-2.5 text-sm"
                 />
               </div>
@@ -527,7 +527,7 @@ export default function PatientDashboardPage() {
                 disabled={!bookDoctorId || !bookSlot}
                 className="btn-press w-full rounded-lg bg-accent py-3 text-sm font-semibold text-accent-fg transition-colors duration-150 hover:bg-accent-hover disabled:opacity-50"
               >
-                Confirm Appointment &amp; Generate Token
+                {t.patient.bookConfirmBtn}
               </button>
             </form>
           )}
@@ -535,7 +535,7 @@ export default function PatientDashboardPage() {
           {/* MY APPOINTMENTS */}
           {section === "appointments" && (
             <div className="clinical-card animate-fade-up p-6">
-              <h3 className="mb-4 text-lg font-bold text-ink">My Appointments</h3>
+              <h3 className="mb-4 text-lg font-bold text-ink">{t.patient.myAppointmentsTitle}</h3>
               <div className="divide-y divide-line">
                 {appointments.map((a) => (
                   <div
@@ -569,7 +569,7 @@ export default function PatientDashboardPage() {
                           onClick={() => handleCancel(a.id)}
                           className="btn-press pill-err rounded-lg px-2.5 py-1 text-xs font-semibold"
                         >
-                          Cancel
+                          {t.patient.cancel}
                         </button>
                       )}
                     </div>
@@ -577,7 +577,7 @@ export default function PatientDashboardPage() {
                 ))}
                 {appointments.length === 0 && (
                   <p className="py-10 text-center text-sm text-ink-muted">
-                    No appointments yet.
+                    {t.patient.noAppointments}
                   </p>
                 )}
               </div>
@@ -592,7 +592,7 @@ export default function PatientDashboardPage() {
                   <div className="flex flex-wrap items-center justify-between gap-6">
                     <div>
                       <p className="text-xs font-semibold uppercase tracking-wider text-accent">
-                        My Token
+                        {t.patient.myToken}
                       </p>
                       <p className="font-clinical-mono mt-1 text-3xl font-semibold text-ink">
                         {q.token_label}
@@ -603,19 +603,19 @@ export default function PatientDashboardPage() {
                     </div>
                     <div className="grid w-full grid-cols-3 gap-2 text-center sm:w-auto sm:gap-3">
                       <div className="rounded-lg border border-line bg-subtle px-2.5 py-3 sm:px-4">
-                        <p className="text-[11px] text-ink-muted">Serving</p>
+                        <p className="text-[11px] text-ink-muted">{t.patient.serving}</p>
                         <p className="font-clinical-mono mt-0.5 truncate text-sm font-semibold text-status-ok-fg sm:text-base">
                           {q.currently_serving}
                         </p>
                       </div>
                       <div className="rounded-lg border border-line bg-subtle px-2.5 py-3 sm:px-4">
-                        <p className="text-[11px] text-ink-muted">Ahead</p>
+                        <p className="text-[11px] text-ink-muted">{t.patient.aheadLabel}</p>
                         <p className="font-clinical-mono mt-0.5 text-sm font-semibold text-ink sm:text-base">
                           {q.patients_ahead}
                         </p>
                       </div>
                       <div className="rounded-lg border border-line bg-subtle px-2.5 py-3 sm:px-4">
-                        <p className="text-[11px] text-ink-muted">Wait</p>
+                        <p className="text-[11px] text-ink-muted">{t.patient.waitLabel}</p>
                         <p className="font-clinical-mono mt-0.5 text-sm font-semibold text-status-warn-fg sm:text-base">
                           {q.estimated_wait_mins}m
                         </p>
@@ -623,13 +623,13 @@ export default function PatientDashboardPage() {
                     </div>
                   </div>
                   <p className="mt-4 border-t border-line pt-3 text-xs text-ink-muted">
-                    Status: <strong className="text-ink">{q.status}</strong> · Only your own queue position is shown for privacy.
+                    {t.patient.statusLabel}: <strong className="text-ink">{q.status}</strong> · {t.patient.privacyNote}
                   </p>
                 </div>
               ))}
               {liveQueue.length === 0 && (
                 <div className="clinical-card p-10 text-center text-sm text-ink-muted">
-                  No active queue tokens right now. Book an appointment to join a queue.
+                  {t.patient.noQueue}
                 </div>
               )}
             </div>
@@ -682,7 +682,7 @@ export default function PatientDashboardPage() {
               ))}
               {history.length === 0 && (
                 <div className="clinical-card p-10 text-center text-sm text-ink-muted">
-                  No completed consultations yet.
+                  {t.patient.noHistory}
                 </div>
               )}
             </div>
@@ -699,13 +699,13 @@ export default function PatientDashboardPage() {
               className="clinical-card animate-fade-up mx-auto max-w-xl space-y-4 p-6"
             >
               <h3 className="text-lg font-bold text-ink">
-                My Profile{" "}
+                {t.patient.myProfileTitle}{" "}
                 <span className="font-clinical-mono text-sm font-medium text-accent">
                   ({profile.patient_code})
                 </span>
               </h3>
               <div>
-                <label className="mb-1 block text-xs font-semibold text-ink">Full Name</label>
+                <label className="mb-1 block text-xs font-semibold text-ink">{t.patient.fullName}</label>
                 <input
                   value={profile.name}
                   onChange={(e) => setProfile({ ...profile, name: e.target.value })}
@@ -713,7 +713,7 @@ export default function PatientDashboardPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-semibold text-ink">Phone</label>
+                <label className="mb-1 block text-xs font-semibold text-ink">{t.patient.phone}</label>
                 <input
                   value={profile.phone}
                   onChange={(e) => setProfile({ ...profile, phone: e.target.value })}
@@ -721,7 +721,7 @@ export default function PatientDashboardPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-semibold text-ink">Address</label>
+                <label className="mb-1 block text-xs font-semibold text-ink">{t.patient.address}</label>
                 <input
                   value={profile.address}
                   onChange={(e) => setProfile({ ...profile, address: e.target.value })}
@@ -730,7 +730,7 @@ export default function PatientDashboardPage() {
               </div>
               <div>
                 <label className="mb-1 block text-xs font-semibold text-ink">
-                  Known Allergies
+                  {t.patient.allergies}
                 </label>
                 <input
                   value={profile.allergies}
@@ -742,7 +742,7 @@ export default function PatientDashboardPage() {
                 type="submit"
                 className="btn-press w-full rounded-lg bg-accent py-2.5 text-sm font-semibold text-accent-fg transition-colors duration-150 hover:bg-accent-hover"
               >
-                Save Profile
+                {t.patient.saveProfile}
               </button>
             </form>
           )}
@@ -750,7 +750,7 @@ export default function PatientDashboardPage() {
           {/* NOTIFICATIONS */}
           {section === "notifications" && (
             <div className="clinical-card animate-fade-up space-y-2 p-6">
-              <h3 className="mb-3 text-lg font-bold text-ink">Notifications</h3>
+              <h3 className="mb-3 text-lg font-bold text-ink">{t.patient.notificationsTitle}</h3>
               {notifications.map((n) => (
                 <div
                   key={n.id}
@@ -771,7 +771,7 @@ export default function PatientDashboardPage() {
               ))}
               {notifications.length === 0 && (
                 <p className="py-10 text-center text-sm text-ink-muted">
-                  No notifications yet.
+                  {t.patient.noNotifs}
                 </p>
               )}
             </div>

@@ -439,11 +439,11 @@ export default function DoctorDashboardPage() {
                     <h3 className="flex items-center gap-2 text-base font-bold text-ink">
                       <Activity className="h-4 w-4 text-accent" />
                       {section === "dashboard"
-                        ? "Today's Live OPD Queue"
-                        : NAV.find((n) => n.id === section)?.label}
+                        ? t.doctor.queueTitle
+                        : t.doctor.nav[section]}
                     </h3>
                     <p className="mt-0.5 text-xs text-ink-muted">
-                      Click a patient name to open their full medical chart &amp; history.
+                      {t.doctor.queueSub}
                     </p>
                   </div>
 
@@ -716,8 +716,8 @@ export default function DoctorDashboardPage() {
                     <div className="flex items-center justify-between">
                       <span className="pill-info rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide">
                         {spotlightPatient?.status === "Consulting"
-                          ? "Active Patient"
-                          : "Next in Queue"}
+                          ? t.doctor.activePatient
+                          : t.doctor.nextInQueue}
                       </span>
                       {spotlightPatient && (
                         <span className="font-clinical-mono text-xs font-medium text-ink-muted">
@@ -749,7 +749,7 @@ export default function DoctorDashboardPage() {
 
                         <div className="rounded-lg border border-line bg-subtle p-4 text-xs">
                           <p className="font-semibold uppercase tracking-wide text-ink-muted">
-                            Chief Visit Reason
+                            {t.doctor.chiefReason}
                           </p>
                           <p className="mt-1 text-sm text-ink">
                             {spotlightPatient.reason || "Routine OPD consultation"}
@@ -763,7 +763,7 @@ export default function DoctorDashboardPage() {
                             }
                             className="btn-press w-full rounded-lg border border-line-strong bg-surface py-2.5 text-xs font-semibold text-ink transition-colors hover:bg-subtle"
                           >
-                            Open Full Medical Chart
+                            {t.doctor.openChart}
                           </button>
 
                           {spotlightPatient.status === "Waiting" ? (
@@ -779,14 +779,14 @@ export default function DoctorDashboardPage() {
                               }
                               className="btn-press w-full rounded-lg bg-accent py-2.5 text-sm font-semibold text-accent-fg transition-colors hover:bg-accent-hover"
                             >
-                              Start Consultation
+                              {t.doctor.startConsult}
                             </button>
                           ) : (
                             <button
                               onClick={() => setConsultAppt(spotlightPatient)}
                               className="btn-press w-full rounded-lg bg-accent py-2.5 text-sm font-semibold text-accent-fg transition-colors hover:bg-accent-hover"
                             >
-                              Write Diagnosis &amp; Rx
+                              {t.doctor.writeRx}
                             </button>
                           )}
                         </div>
@@ -795,10 +795,10 @@ export default function DoctorDashboardPage() {
                       <div className="py-12 text-center">
                         <CheckCircle2 className="mx-auto h-10 w-10 text-status-ok-fg" />
                         <p className="mt-3 text-sm font-semibold text-ink">
-                          All caught up
+                          {t.doctor.allCaughtUp}
                         </p>
                         <p className="mt-1 text-xs text-ink-muted">
-                          No patients waiting right now.
+                          {t.doctor.noWaiting}
                         </p>
                       </div>
                     )}

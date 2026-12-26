@@ -69,7 +69,7 @@ export function DiagnosticRouterModule({
             {t.modules.allComplete}
           </h2>
           <p className="mt-2 text-sm text-ink-muted">
-            Your Zydus Gold Wellness results will appear in{" "}
+            Your CarePlus Gold Wellness results will appear in{" "}
             <strong className="text-ink">Lab Reports</strong> shortly.
           </p>
           <button

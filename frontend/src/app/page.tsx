@@ -179,7 +179,7 @@ const SPECIALTIES: SpecialtyInfo[] = [
     desc: "Dedicated Cancer Wing with compassionate multidisciplinary care.",
     icon: Ribbon,
     tileClass: "tile-onco",
-    wing: "Zydus Cancer Hospital Wing (Floors 1–2 via AC Skybridge)",
+    wing: "CarePlus Oncology Wing (Floors 1–2 via AC Skybridge)",
     timings: "Mon – Sat · 9:00 AM to 5:30 PM",
     overview:
       "Whole-person cancer screening, diagnosis, medical and surgical oncology consultations, and calm day-care support connected via level skybridge.",
@@ -661,11 +661,11 @@ export default function HomePage() {
             </div>
             <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:flex-wrap sm:gap-3">
               <a
-                href="tel:+917966190201"
+                href="tel:+917900001000"
                 className="btn-press inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#922323] px-5 py-3 font-clinical-mono text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#771B1B] sm:w-auto sm:py-2.5"
               >
                 <Phone className="h-4 w-4" />
-                +91 79 6619 0201
+                +91 79 0000 1000
               </a>
               <Link
                 href="/book"

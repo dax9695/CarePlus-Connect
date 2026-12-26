@@ -252,7 +252,7 @@ function LoginContent() {
               {cfg.tagline}
             </h2>
             <p className="mt-2 text-xs text-white/80">
-              Zydus Hospitals, Ahmedabad · S.G. Highway Main Campus
+              CarePlus Hospital · Ring Road Main Campus, Ahmedabad
             </p>
           </div>
         </div>
@@ -267,7 +267,7 @@ function LoginContent() {
               </div>
               <div className="leading-tight">
                 <p className="text-sm font-bold text-white">CarePlus Connect</p>
-                <p className="text-[10px] text-sidebar-muted">Zydus Hospitals · Ahmedabad</p>
+                <p className="text-[10px] text-sidebar-muted">CarePlus Hospital · Ahmedabad</p>
               </div>
             </div>
             <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#78DEC5]">

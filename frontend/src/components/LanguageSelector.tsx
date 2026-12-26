@@ -25,10 +25,10 @@ export function LanguageSelector({ compact = false }: { compact?: boolean }) {
             type="button"
             onClick={() => setLang(opt.code)}
             aria-pressed={active}
-            className={`rounded-md px-2 py-1 text-[11px] font-semibold transition-colors duration-150 sm:px-2.5 ${
+            className={`btn-press rounded-md px-2 py-1 text-[11px] font-semibold leading-none transition-colors duration-150 sm:px-2.5 sm:py-1.5 ${
               active
-                ? "border border-line bg-surface text-accent shadow-sm"
-                : "text-ink-muted hover:text-ink"
+                ? "bg-accent text-accent-fg shadow-sm"
+                : "text-ink-muted hover:bg-surface-hover hover:text-ink"
             }`}
           >
             {compact ? opt.short : opt.label}

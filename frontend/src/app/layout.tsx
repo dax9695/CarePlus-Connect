@@ -45,7 +45,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   title: "CarePlus Connect | Enterprise OPD Queue & Clinical Portal",
   description:
-    "Live OPD queue tracking, ML wait-time prediction, dynamic diagnostic routing, campus wayfinding, and multilingual lab report explanations for Zydus Hospitals, Ahmedabad.",
+    "Live OPD queue tracking, ML wait-time prediction, dynamic diagnostic routing, campus wayfinding, and multilingual lab report explanations for CarePlus Connect Hospital, Ahmedabad.",
 };
 
 const themeInitScript = `

@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "CarePlus Connect | Hospital Admin Console",
   description:
-    "Internal hospital operations, doctor schedule controls, diagnostic queues, PDF report AI ingestion, and SQLite database administration for Zydus Hospitals, Ahmedabad.",
+    "Internal hospital operations, doctor schedule controls, diagnostic queues, PDF report AI ingestion, and database administration for CarePlus Connect Hospital, Ahmedabad.",
 };
 
 export default function AdminLayout({
