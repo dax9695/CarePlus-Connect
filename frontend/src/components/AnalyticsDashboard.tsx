@@ -29,8 +29,8 @@ interface AnalyticsDashboardProps {
   onDataMutated: () => void;
 }
 
-const LIGHT_BARS = ["#1F4E5B", "#2A6049", "#4A7C89", "#8C6A3A", "#8F4A44"];
-const DARK_BARS = ["#4DA89B", "#68B999", "#6B9CA8", "#D69E5B", "#CF7A72"];
+const LIGHT_BARS = ["#0F5666", "#1F7A5C", "#2A5C8A", "#C26D1F", "#9E3834"];
+const DARK_BARS = ["#4DB8A8", "#68D391", "#78A8D6", "#F6AD55", "#E88A84"];
 
 export function AnalyticsDashboard({
   refreshSignal,
@@ -125,13 +125,13 @@ export function AnalyticsDashboard({
   if (!data) return null;
 
   const barColors = isDark ? DARK_BARS : LIGHT_BARS;
-  const gridStroke = isDark ? "#272B30" : "#E5E4DF";
-  const axisColor = isDark ? "#929AA5" : "#5C646D";
+  const gridStroke = isDark ? "#29343E" : "#C9D4DD";
+  const axisColor = isDark ? "#98A6B3" : "#4B5B67";
   const tooltipStyle = {
-    backgroundColor: isDark ? "#181B1E" : "#FFFFFF",
+    backgroundColor: isDark ? "#171E24" : "#FFFFFF",
     borderRadius: "8px",
-    border: `1px solid ${isDark ? "#343940" : "#D4D2CB"}`,
-    color: isDark ? "#EAECEF" : "#1C1F22",
+    border: `1px solid ${isDark ? "#435260" : "#9FB0BE"}`,
+    color: isDark ? "#EDF2F5" : "#15222B",
     fontSize: "12px",
     fontFamily: "var(--font-mono), JetBrains Mono, monospace",
   };
@@ -140,27 +140,27 @@ export function AnalyticsDashboard({
     <div className="space-y-6">
       {/* KPI Row */}
       <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
-        <div className="clinical-card p-6">
-          <p className="text-xs font-medium text-ink-muted">Total Visits</p>
+        <div className="clinical-card kpi-stripe-petrol p-6">
+          <p className="text-xs font-semibold text-ink-muted">Total Visits</p>
           <p className="font-clinical-mono mt-2 text-3xl font-semibold text-ink">
             {data.kpis.total_records.toLocaleString()}
           </p>
         </div>
-        <div className="clinical-card p-6">
-          <p className="text-xs font-medium text-ink-muted">Waiting Now</p>
+        <div className="clinical-card kpi-stripe-sage p-6">
+          <p className="text-xs font-semibold text-ink-muted">Waiting Now</p>
           <p className="font-clinical-mono mt-2 text-3xl font-semibold text-accent">
             {data.kpis.active_queue}
           </p>
         </div>
-        <div className="clinical-card p-6">
-          <p className="text-xs font-medium text-ink-muted">Avg Wait</p>
+        <div className="clinical-card kpi-stripe-amber p-6">
+          <p className="text-xs font-semibold text-ink-muted">Avg Wait</p>
           <p className="font-clinical-mono mt-2 text-3xl font-semibold text-status-warn-fg">
             {data.kpis.avg_wait_mins}
             <span className="ml-1 text-sm font-normal text-ink-muted">m</span>
           </p>
         </div>
-        <div className="clinical-card p-6">
-          <p className="text-xs font-medium text-ink-muted">Doctors</p>
+        <div className="clinical-card kpi-stripe-slate p-6">
+          <p className="text-xs font-semibold text-ink-muted">Doctors</p>
           <p className="font-clinical-mono mt-2 text-3xl font-semibold text-ink">
             {data.kpis.total_doctors}
           </p>
@@ -168,7 +168,7 @@ export function AnalyticsDashboard({
       </div>
 
       {/* Recharts Bar Chart (Theme-Aware) */}
-      <div className="clinical-card p-6">
+      <div className="clinical-card p-4 sm:p-6">
         <div className="mb-4 flex items-center justify-between gap-2">
           <h3 className="text-sm font-bold text-ink">
             Average Wait by Department
@@ -177,11 +177,11 @@ export function AnalyticsDashboard({
             minutes
           </span>
         </div>
-        <div className="h-64 w-full">
+        <div className="h-56 w-full sm:h-64">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
               data={data.wait_by_department}
-              margin={{ top: 8, right: 12, left: -12, bottom: 16 }}
+              margin={{ top: 8, right: 8, left: -18, bottom: 20 }}
             >
               <CartesianGrid
                 strokeDasharray="3 3"
@@ -190,7 +190,13 @@ export function AnalyticsDashboard({
               />
               <XAxis
                 dataKey="department"
-                tick={{ fill: axisColor, fontSize: 11 }}
+                tick={{ fill: axisColor, fontSize: 10 }}
+                tickFormatter={(val: string) =>
+                  val.length > 9 ? `${val.slice(0, 8)}…` : val
+                }
+                interval={0}
+                angle={-15}
+                textAnchor="end"
                 axisLine={{ stroke: gridStroke }}
                 tickLine={false}
               />

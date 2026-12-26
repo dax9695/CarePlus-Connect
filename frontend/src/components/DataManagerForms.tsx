@@ -282,14 +282,14 @@ export function DataManagerForms({
             <button
               key={p.id}
               onClick={() => setActiveTab(p.id)}
-              className={`btn-press flex items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors duration-150 ${
+              className={`btn-press flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2.5 text-xs font-semibold transition-colors duration-150 sm:gap-2 sm:px-3 sm:text-sm ${
                 active
                   ? "bg-accent text-accent-fg"
                   : "text-ink-muted hover:bg-subtle hover:text-ink"
               }`}
             >
-              <Icon className="h-4 w-4" />
-              {p.label}
+              <Icon className="h-4 w-4 shrink-0" />
+              <span className="truncate">{p.label}</span>
             </button>
           );
         })}
@@ -554,7 +554,7 @@ export function DataManagerForms({
                 {labBiomarkers.map((bm, i) => (
                   <div
                     key={bm.name}
-                    className="flex items-center justify-between gap-2"
+                    className="flex flex-wrap items-center justify-between gap-2"
                   >
                     <span className="text-sm font-medium text-ink">
                       {bm.name}

@@ -303,10 +303,8 @@ function BookAppointmentContent() {
 
   return (
     <div className="min-h-screen bg-canvas text-ink">
-      <header
-        className="sticky top-0 z-30 border-b border-line backdrop-blur-md"
-        style={{ backgroundColor: "var(--header-bg)" }}
-      >
+      <header className="sticky top-0 z-30 border-b border-line bg-surface shadow-[0_1px_3px_rgba(15,42,54,0.06)]">
+        <div className="h-[3px] w-full bg-accent" />
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <Link href="/" className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent text-accent-fg">
@@ -336,10 +334,11 @@ function BookAppointmentContent() {
             )}
             <Link
               href="/"
-              className="btn-press inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-ink-muted transition-colors duration-150 hover:text-ink"
+              aria-label="Back to home"
+              className="btn-press inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs font-semibold text-ink-muted transition-colors duration-150 hover:text-ink sm:px-3"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              Back
+              <span className="hidden sm:inline">Back</span>
             </Link>
           </div>
         </div>
@@ -751,7 +750,7 @@ function BookAppointmentContent() {
 
             <form
               onSubmit={handleConfirmBooking}
-              className="clinical-card space-y-6 p-6 sm:p-8"
+              className="clinical-card space-y-5 p-4 sm:space-y-6 sm:p-8"
             >
               <div className="grid gap-6 sm:grid-cols-2">
                 <div>

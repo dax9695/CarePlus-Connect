@@ -15,7 +15,7 @@ export function LanguageSelector({ compact = false }: { compact?: boolean }) {
     <div
       role="group"
       aria-label="Language selector"
-      className="inline-flex shrink-0 items-center rounded-lg border border-line bg-subtle p-0.5"
+      className="inline-flex shrink-0 items-center rounded-lg border border-line-strong bg-subtle p-0.5"
     >
       {OPTIONS.map((opt) => {
         const active = lang === opt.code;
@@ -27,7 +27,7 @@ export function LanguageSelector({ compact = false }: { compact?: boolean }) {
             aria-pressed={active}
             className={`rounded-md px-2 py-1 text-[11px] font-semibold transition-colors duration-150 sm:px-2.5 ${
               active
-                ? "bg-surface text-ink shadow-[0_1px_2px_rgba(0,0,0,0.06)] ring-1 ring-line"
+                ? "border border-line bg-surface text-accent shadow-sm"
                 : "text-ink-muted hover:text-ink"
             }`}
           >

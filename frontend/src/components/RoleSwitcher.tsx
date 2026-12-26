@@ -17,13 +17,13 @@ export function RoleSwitcher({
     <div
       role="navigation"
       aria-label="Portal view switcher"
-      className="inline-flex shrink-0 items-center rounded-lg border border-line bg-subtle p-0.5"
+      className="inline-flex shrink-0 items-center rounded-lg border border-line-strong bg-subtle p-0.5"
     >
       <Link
         href={patientHref}
-        className={`rounded-md px-2.5 py-1 text-xs font-semibold transition-colors duration-150 sm:px-3 ${
+        className={`rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors duration-150 sm:px-3 ${
           active === "patient"
-            ? "bg-surface text-ink shadow-[0_1px_2px_rgba(0,0,0,0.06)] ring-1 ring-line"
+            ? "bg-accent text-accent-fg shadow-sm"
             : "text-ink-muted hover:text-ink"
         }`}
       >
@@ -31,9 +31,9 @@ export function RoleSwitcher({
       </Link>
       <Link
         href={adminHref}
-        className={`rounded-md px-2.5 py-1 text-xs font-semibold transition-colors duration-150 sm:px-3 ${
+        className={`rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors duration-150 sm:px-3 ${
           active === "admin"
-            ? "bg-surface text-ink shadow-[0_1px_2px_rgba(0,0,0,0.06)] ring-1 ring-line"
+            ? "bg-accent text-accent-fg shadow-sm"
             : "text-ink-muted hover:text-ink"
         }`}
       >

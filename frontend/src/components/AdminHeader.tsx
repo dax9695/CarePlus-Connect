@@ -13,10 +13,8 @@ interface AdminHeaderProps {
 
 export function AdminHeader({ apiOnline, totalRecords }: AdminHeaderProps) {
   return (
-    <header
-      className="sticky top-0 z-40 border-b border-line backdrop-blur-md"
-      style={{ backgroundColor: "var(--header-bg)" }}
-    >
+    <header className="sticky top-0 z-40 border-b border-line bg-surface shadow-[0_1px_3px_rgba(15,42,54,0.06)]">
+      <div className="h-[3px] w-full bg-accent" />
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <Link href="/admin" className="flex shrink-0 items-center gap-2.5">
           <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent text-accent-fg">
@@ -47,6 +45,9 @@ export function AdminHeader({ apiOnline, totalRecords }: AdminHeaderProps) {
         </div>
 
         <div className="flex items-center gap-2">
+          <div className="flex sm:hidden">
+            <LanguageSelector compact />
+          </div>
           <div className="hidden sm:flex">
             <LanguageSelector />
           </div>

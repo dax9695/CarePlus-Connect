@@ -205,27 +205,27 @@ export default function AdminDashboardPage() {
         />
       )}
 
-      {/* Calm Enterprise Admin Sidebar */}
+      {/* Anchored Deep Petrol Admin Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-line bg-surface p-4 transition-transform lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-sidebar-border bg-sidebar-bg p-4 text-sidebar-fg transition-transform lg:static lg:translate-x-0 ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
         <div className="mb-6 flex items-center justify-between px-2">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent text-accent-fg">
-              <ShieldCheck className="h-4 w-4" strokeWidth={2.25} />
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#68D3B8] text-[#0B2B2D]">
+              <ShieldCheck className="h-4 w-4" strokeWidth={2.35} />
             </div>
             <div>
-              <p className="text-sm font-bold text-ink">CarePlus Connect</p>
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+              <p className="text-sm font-bold text-white">CarePlus Connect</p>
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-sidebar-muted">
                 Admin &amp; DB
               </p>
             </div>
           </div>
           <button
             onClick={() => setSidebarOpen(false)}
-            className="rounded-lg p-1 text-ink-muted hover:bg-subtle lg:hidden"
+            className="rounded-lg p-1 text-sidebar-muted hover:bg-sidebar-hover lg:hidden"
           >
             <X className="h-5 w-5" />
           </button>
@@ -244,8 +244,8 @@ export default function AdminDashboardPage() {
                 }}
                 className={`btn-press flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors duration-150 ${
                   active
-                    ? "bg-accent-soft font-semibold text-accent-soft-fg"
-                    : "text-ink-muted hover:bg-subtle hover:text-ink"
+                    ? "bg-sidebar-active font-semibold text-sidebar-active-fg shadow-sm"
+                    : "text-sidebar-muted hover:bg-sidebar-hover hover:text-white"
                 }`}
               >
                 <Icon className="h-4 w-4 shrink-0" strokeWidth={1.85} />
@@ -257,7 +257,7 @@ export default function AdminDashboardPage() {
 
         <button
           onClick={handleLogout}
-          className="btn-press mt-4 flex items-center gap-3 rounded-lg border border-line bg-subtle px-3 py-2.5 text-sm font-medium text-ink-muted transition-colors duration-150 hover:border-status-err-line hover:bg-status-err hover:text-status-err-fg"
+          className="btn-press mt-4 flex items-center gap-3 rounded-lg border border-sidebar-border bg-white/5 px-3 py-2.5 text-sm font-medium text-sidebar-muted transition-colors duration-150 hover:bg-white/10 hover:text-white"
         >
           <LogOut className="h-4 w-4" />
           Sign Out
@@ -266,10 +266,7 @@ export default function AdminDashboardPage() {
 
       {/* Main Content */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header
-          className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-line px-4 py-3 backdrop-blur-md sm:px-6"
-          style={{ backgroundColor: "var(--header-bg)" }}
-        >
+        <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-line bg-surface px-4 py-3 shadow-[0_1px_2px_rgba(15,42,54,0.05)] sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <button
               onClick={() => setSidebarOpen(true)}
@@ -296,14 +293,14 @@ export default function AdminDashboardPage() {
                 adminHref="/admin/dashboard"
               />
             </div>
-            <div className="hidden sm:flex">
+            <div className="flex">
               <LanguageSelector compact />
             </div>
             <ThemeToggle />
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 p-4 sm:p-6">
+        <main className="mx-auto w-full max-w-6xl flex-1 space-y-5 p-4 pb-24 sm:space-y-6 sm:p-6 lg:pb-8">
           {toast && (
             <div
               className={`animate-fade-in rounded-lg px-4 py-3 text-sm font-medium ${
@@ -318,16 +315,16 @@ export default function AdminDashboardPage() {
             <div className="animate-fade-up space-y-6">
               <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
                 {[
-                  { label: "Total Users", val: overview.counts.users },
-                  { label: "Patients", val: overview.counts.patients },
-                  { label: "Doctors", val: overview.counts.doctors },
-                  { label: "Departments", val: overview.counts.departments },
-                  { label: "Today's Appts", val: overview.counts.appointments_today },
-                  { label: "Waiting Now", val: overview.counts.waiting_today },
-                  { label: "Consultations", val: overview.counts.consultations },
+                  { label: "Total Users", val: overview.counts.users, stripe: "kpi-stripe-petrol" },
+                  { label: "Patients", val: overview.counts.patients, stripe: "kpi-stripe-sage" },
+                  { label: "Doctors", val: overview.counts.doctors, stripe: "kpi-stripe-slate" },
+                  { label: "Departments", val: overview.counts.departments, stripe: "kpi-stripe-petrol" },
+                  { label: "Today's Appts", val: overview.counts.appointments_today, stripe: "kpi-stripe-amber" },
+                  { label: "Waiting Now", val: overview.counts.waiting_today, stripe: "kpi-stripe-clay" },
+                  { label: "Consultations", val: overview.counts.consultations, stripe: "kpi-stripe-sage" },
                 ].map((k) => (
-                  <div key={k.label} className="clinical-card p-6">
-                    <p className="text-xs font-medium text-ink-muted">{k.label}</p>
+                  <div key={k.label} className={`clinical-card ${k.stripe} p-6`}>
+                    <p className="text-xs font-semibold text-ink-muted">{k.label}</p>
                     <p className="font-clinical-mono mt-2 text-3xl font-semibold text-ink">
                       {k.val}
                     </p>
@@ -375,7 +372,28 @@ export default function AdminDashboardPage() {
                   + Register Patient
                 </button>
               </form>
-              <div className="clinical-card overflow-x-auto p-6">
+              <div className="clinical-card p-4 sm:p-6">
+                {/* Mobile Card List */}
+                <div className="space-y-3 md:hidden">
+                  {patients.map((p) => (
+                    <div key={p.id} className="rounded-xl border border-line bg-subtle p-4">
+                      <div className="flex items-start justify-between gap-2">
+                        <p className="text-sm font-semibold text-ink">{p.name}</p>
+                        <span className="pill-info font-clinical-mono shrink-0 rounded-md px-2 py-0.5 text-[11px] font-semibold">
+                          {p.patient_code}
+                        </span>
+                      </div>
+                      <p className="mt-1 break-all text-xs text-ink-muted">{p.email}</p>
+                      <p className="font-clinical-mono mt-1 text-xs text-ink-muted">{p.phone}</p>
+                      {p.allergies && (
+                        <p className="pill-warn mt-2 inline-block rounded-md px-2 py-0.5 text-[11px] font-medium">
+                          Allergy: {p.allergies}
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+                <div className="hidden overflow-x-auto md:block">
                 <table className="w-full min-w-[600px] text-left text-xs">
                   <thead>
                     <tr className="border-b border-line text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
@@ -406,6 +424,7 @@ export default function AdminDashboardPage() {
                     ))}
                   </tbody>
                 </table>
+                </div>
               </div>
             </div>
           )}
@@ -455,7 +474,28 @@ export default function AdminDashboardPage() {
                   + Add Doctor
                 </button>
               </form>
-              <div className="clinical-card overflow-x-auto p-6">
+              <div className="clinical-card p-4 sm:p-6">
+                {/* Mobile Card List */}
+                <div className="space-y-3 md:hidden">
+                  {doctors.map((d) => (
+                    <div key={d.id} className="rounded-xl border border-line bg-subtle p-4">
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <p className="text-sm font-semibold text-ink">{d.name}</p>
+                          <p className="text-xs text-ink-muted">{d.department} · {d.room_number}</p>
+                        </div>
+                        <span className="pill-ok shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold">
+                          {d.status}
+                        </span>
+                      </div>
+                      <p className="font-clinical-mono mt-2 text-[11px] font-semibold text-accent">
+                        {d.doctor_code}
+                      </p>
+                      <p className="mt-0.5 break-all text-xs text-ink-muted">{d.email}</p>
+                    </div>
+                  ))}
+                </div>
+                <div className="hidden overflow-x-auto md:block">
                 <table className="w-full min-w-[650px] text-left text-xs">
                   <thead>
                     <tr className="border-b border-line text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
@@ -492,6 +532,7 @@ export default function AdminDashboardPage() {
                     ))}
                   </tbody>
                 </table>
+                </div>
               </div>
             </div>
           )}
@@ -541,7 +582,42 @@ export default function AdminDashboardPage() {
           )}
 
           {section === "appointments" && (
-            <div className="clinical-card animate-fade-up overflow-x-auto p-6">
+            <div className="clinical-card animate-fade-up p-4 sm:p-6">
+              <div className="space-y-3 md:hidden">
+                {appointments.map((a) => (
+                  <div key={a.id} className="rounded-xl border border-line bg-subtle p-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="pill-info font-clinical-mono rounded-md px-2 py-0.5 text-xs font-semibold">
+                        {a.token_label}
+                      </span>
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                          a.status === "Completed"
+                            ? "pill-ok"
+                            : a.status === "Waiting"
+                            ? "pill-warn"
+                            : a.status === "Cancelled"
+                            ? "pill-err"
+                            : "pill-info"
+                        }`}
+                      >
+                        {a.status}
+                      </span>
+                    </div>
+                    <p className="mt-2 text-sm font-semibold text-ink">
+                      {a.patient_name}{" "}
+                      <span className="font-clinical-mono text-xs text-ink-muted">
+                        ({a.patient_code})
+                      </span>
+                    </p>
+                    <p className="mt-0.5 text-xs text-ink-muted">{a.doctor_name}</p>
+                    <p className="font-clinical-mono mt-1 text-[11px] text-ink-muted">
+                      {a.date} · {a.time}
+                    </p>
+                  </div>
+                ))}
+              </div>
+              <div className="hidden overflow-x-auto md:block">
               <table className="w-full min-w-[650px] text-left text-xs">
                 <thead>
                   <tr className="border-b border-line text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
@@ -589,11 +665,43 @@ export default function AdminDashboardPage() {
                   ))}
                 </tbody>
               </table>
+              </div>
             </div>
           )}
 
           {section === "users" && (
-            <div className="clinical-card animate-fade-up overflow-x-auto p-6">
+            <div className="clinical-card animate-fade-up p-4 sm:p-6">
+              <div className="space-y-3 md:hidden">
+                {users.map((u) => (
+                  <div key={u.id} className="rounded-xl border border-line bg-subtle p-4">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold text-ink">{u.name}</p>
+                        <p className="break-all text-xs text-ink-muted">{u.email}</p>
+                      </div>
+                      <span
+                        className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                          u.status === "active" ? "pill-ok" : "pill-err"
+                        }`}
+                      >
+                        {u.status}
+                      </span>
+                    </div>
+                    <div className="mt-3 flex items-center justify-between gap-2">
+                      <span className="pill-info rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide">
+                        {u.role}
+                      </span>
+                      <button
+                        onClick={() => toggleUserStatus(u)}
+                        className="btn-press rounded-lg border border-line-strong bg-surface px-3 py-1.5 text-xs font-semibold text-ink"
+                      >
+                        {u.status === "active" ? "Deactivate" : "Activate"}
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className="hidden overflow-x-auto md:block">
               <table className="w-full min-w-[620px] text-left text-xs">
                 <thead>
                   <tr className="border-b border-line text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
@@ -637,6 +745,7 @@ export default function AdminDashboardPage() {
                   ))}
                 </tbody>
               </table>
+              </div>
             </div>
           )}
 
@@ -655,7 +764,26 @@ export default function AdminDashboardPage() {
           )}
 
           {section === "audit" && (
-            <div className="clinical-card animate-fade-up overflow-x-auto p-6">
+            <div className="clinical-card animate-fade-up p-4 sm:p-6">
+              <div className="space-y-3 md:hidden">
+                {auditLogs.map((l) => (
+                  <div key={l.id} className="rounded-xl border border-line bg-subtle p-3.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="pill-warn rounded-md px-2 py-0.5 text-[10px] font-semibold">
+                        {l.action}
+                      </span>
+                      <span className="font-clinical-mono text-[10px] text-ink-muted">
+                        {l.created_at.slice(0, 16).replace("T", " ")}
+                      </span>
+                    </div>
+                    <p className="font-clinical-mono mt-1.5 text-xs font-medium text-ink">
+                      {l.entity_type} #{l.entity_id || "—"}
+                    </p>
+                    <p className="mt-0.5 text-xs text-ink-muted">{l.details || "—"}</p>
+                  </div>
+                ))}
+              </div>
+              <div className="hidden overflow-x-auto md:block">
               <table className="w-full min-w-[650px] text-left text-xs">
                 <thead>
                   <tr className="border-b border-line text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
@@ -686,10 +814,43 @@ export default function AdminDashboardPage() {
                   ))}
                 </tbody>
               </table>
+              </div>
             </div>
           )}
         </main>
       </div>
+
+      {/* Mobile Bottom App Navigation Bar */}
+      <nav
+        aria-label="Admin mobile navigation"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface px-2 pb-[env(safe-area-inset-bottom)] pt-1.5 shadow-[0_-4px_16px_-8px_rgba(15,42,54,0.12)] lg:hidden"
+      >
+        <div className="grid grid-cols-5 gap-1">
+          {[
+            { id: "dashboard" as Section, label: "Home", icon: LayoutDashboard },
+            { id: "patients" as Section, label: "Patients", icon: Users },
+            { id: "doctors" as Section, label: "Doctors", icon: Stethoscope },
+            { id: "appointments" as Section, label: "Appts", icon: Calendar },
+            { id: "tools" as Section, label: "Tools", icon: FileUp },
+          ].map((item) => {
+            const Icon = item.icon;
+            const active = section === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setSection(item.id)}
+                className={`flex flex-col items-center justify-center gap-0.5 rounded-lg py-2 text-[10px] font-semibold transition-colors ${
+                  active ? "bg-accent-soft text-accent-soft-fg" : "text-ink-muted"
+                }`}
+              >
+                <Icon className="h-4 w-4" />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
     </div>
   );
 }

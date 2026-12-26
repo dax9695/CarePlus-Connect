@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { Inter, JetBrains_Mono } from "next/font/google";
 import { AppPreferencesProvider } from "@/components/AppPreferences";
 import "./globals.css";
 
-const plusJakarta = Plus_Jakarta_Sans({
+const inter = Inter({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700", "800"],
   variable: "--font-sans",
@@ -51,13 +51,13 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`light ${plusJakarta.variable} ${jetbrainsMono.variable}`}
+      className={`light ${inter.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className="min-h-screen bg-canvas font-sans text-ink antialiased">
+      <body className="min-h-screen bg-canvas font-sans text-ink">
         <AppPreferencesProvider>{children}</AppPreferencesProvider>
       </body>
     </html>

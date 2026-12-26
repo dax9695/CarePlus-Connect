@@ -224,27 +224,27 @@ export default function DoctorDashboardPage() {
         />
       )}
 
-      {/* Clinical Sidebar */}
+      {/* Anchored Deep Petrol Clinical Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex h-[100dvh] w-64 max-w-[82vw] flex-col border-r border-line bg-surface p-4 transition-transform lg:static lg:h-auto lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 flex h-[100dvh] w-64 max-w-[82vw] flex-col border-r border-sidebar-border bg-sidebar-bg p-4 text-sidebar-fg transition-transform lg:static lg:h-auto lg:translate-x-0 ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
         <div className="mb-6 flex items-center justify-between px-2">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent text-accent-fg">
-              <HeartPulse className="h-4 w-4" strokeWidth={2.25} />
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#68D3B8] text-[#0B2B2D]">
+              <HeartPulse className="h-4 w-4" strokeWidth={2.35} />
             </div>
             <div>
-              <p className="text-sm font-bold text-ink">CarePlus Connect</p>
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+              <p className="text-sm font-bold text-white">CarePlus Connect</p>
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-sidebar-muted">
                 Clinical Cockpit
               </p>
             </div>
           </div>
           <button
             onClick={() => setSidebarOpen(false)}
-            className="rounded-lg p-1 text-ink-muted hover:bg-subtle lg:hidden"
+            className="rounded-lg p-1 text-sidebar-muted hover:bg-sidebar-hover lg:hidden"
           >
             <X className="h-5 w-5" />
           </button>
@@ -271,8 +271,8 @@ export default function DoctorDashboardPage() {
                 }}
                 className={`btn-press flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors duration-150 ${
                   active
-                    ? "bg-accent-soft font-semibold text-accent-soft-fg"
-                    : "text-ink-muted hover:bg-subtle hover:text-ink"
+                    ? "bg-sidebar-active font-semibold text-sidebar-active-fg shadow-sm"
+                    : "text-sidebar-muted hover:bg-sidebar-hover hover:text-white"
                 }`}
               >
                 <Icon className="h-4 w-4 shrink-0" strokeWidth={1.85} />
@@ -280,7 +280,7 @@ export default function DoctorDashboardPage() {
                 {typeof badgeCount === "number" && badgeCount > 0 && (
                   <span
                     className={`font-clinical-mono ml-auto rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                      active ? "bg-surface text-accent-soft-fg" : "bg-subtle text-ink-muted"
+                      active ? "bg-white/20 text-white" : "bg-white/10 text-sidebar-fg"
                     }`}
                   >
                     {badgeCount}
@@ -291,26 +291,26 @@ export default function DoctorDashboardPage() {
           })}
         </nav>
 
-        <div className="mt-4 rounded-xl border border-line bg-subtle p-3">
+        <div className="mt-4 rounded-xl border border-sidebar-border bg-white/5 p-3">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent font-clinical-mono text-xs font-semibold text-accent-fg">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#68D3B8] font-clinical-mono text-xs font-bold text-[#0B2B2D]">
               {(dash?.doctor?.name || user?.name || "DR")
                 .replace("Dr. ", "")
                 .slice(0, 2)
                 .toUpperCase()}
             </div>
             <div className="min-w-0">
-              <p className="truncate text-xs font-semibold text-ink">
+              <p className="truncate text-xs font-semibold text-white">
                 {dash?.doctor?.name || user?.name}
               </p>
-              <p className="truncate text-[10px] text-ink-muted">
+              <p className="truncate text-[10px] text-sidebar-muted">
                 {dash?.doctor?.room_number || "OPD Block A"}
               </p>
             </div>
           </div>
           <button
             onClick={handleLogout}
-            className="btn-press mt-3 flex w-full items-center justify-center gap-2 rounded-lg border border-line bg-surface py-2 text-xs font-semibold text-ink-muted transition-colors duration-150 hover:border-status-err-line hover:bg-status-err hover:text-status-err-fg"
+            className="btn-press mt-3 flex w-full items-center justify-center gap-2 rounded-lg border border-sidebar-border bg-white/5 py-2 text-xs font-semibold text-sidebar-muted transition-colors duration-150 hover:bg-white/10 hover:text-white"
           >
             <LogOut className="h-3.5 w-3.5" />
             Sign Out
@@ -320,10 +320,7 @@ export default function DoctorDashboardPage() {
 
       {/* Main Clinical Canvas */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header
-          className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-2.5 border-b border-line px-4 py-3 backdrop-blur-md sm:px-6"
-          style={{ backgroundColor: "var(--header-bg)" }}
-        >
+        <header className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-2.5 border-b border-line bg-surface px-4 py-3 shadow-[0_1px_2px_rgba(15,42,54,0.05)] sm:px-6">
           <div className="flex min-w-0 flex-1 items-center gap-3">
             <button
               onClick={() => setSidebarOpen(true)}
@@ -356,6 +353,9 @@ export default function DoctorDashboardPage() {
           </div>
 
           <div className="flex w-full items-center justify-end gap-2 sm:w-auto">
+            <div className="flex md:hidden">
+              <LanguageSelector compact />
+            </div>
             <div className="hidden md:flex">
               <LanguageSelector compact />
             </div>
@@ -393,21 +393,28 @@ export default function DoctorDashboardPage() {
 
           {section === "dashboard" && (
             <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-5">
-              {kpis.map((k) => {
+              {kpis.map((k, idx) => {
                 const Icon = k.icon;
+                const stripes = [
+                  "kpi-stripe-petrol",
+                  "kpi-stripe-amber",
+                  "kpi-stripe-slate",
+                  "kpi-stripe-sage",
+                  "kpi-stripe-clay",
+                ];
                 return (
-                  <div key={k.label} className="clinical-card p-5 sm:p-6">
+                  <div key={k.label} className={`clinical-card ${stripes[idx % stripes.length]} p-5 sm:p-6`}>
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <p className="truncate text-xs font-medium text-ink-muted">
+                        <p className="truncate text-xs font-semibold text-ink-muted">
                           {k.label}
                         </p>
                         <p className="font-clinical-mono mt-2 text-2xl font-semibold text-ink sm:text-3xl">
                           {k.val}
                         </p>
                       </div>
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent-soft-fg">
-                        <Icon className="h-4 w-4" strokeWidth={1.85} />
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-status-info-line bg-status-info text-status-info-fg">
+                        <Icon className="h-4 w-4" strokeWidth={1.9} />
                       </div>
                     </div>
                   </div>
