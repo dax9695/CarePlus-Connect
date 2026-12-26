@@ -12,73 +12,73 @@
 :root {
   color-scheme: light;
 
-  /* Clearly layered surfaces — zero white-on-white flattening */
-  --bg: #e8eef2;             /* Cool Clinical Mist canvas */
-  --bg-band: #dce5ec;        /* Deeper alternating section band */
-  --surface: #ffffff;        /* Crisp elevated cards */
-  --surface-subtle: #eff3f6; /* Nested panels, table headers, switchers */
-  --surface-hover: #e2e9ee;  /* Subtle hover tint */
+  /* Zero-glare Soft Coastal Sage-Linen Light Mode (NO pure #FFFFFF anywhere!) */
+  --bg: #d7e1e5;             /* Calm Muted Sage-Slate canvas — eliminates eye glare */
+  --bg-band: #c9d5db;        /* Deeper coastal slate alternating section band */
+  --surface: #edf2f3;        /* Soft Matte Linen cards (cuts brightness sharply) */
+  --surface-subtle: #e0e8ec; /* Nested panels, table headers, switchers, inputs */
+  --surface-hover: #d3dee3;  /* Tactile hover tint */
 
-  /* Clearly visible 1px borders */
-  --border: #c3cfd8;
-  --border-strong: #9fb0be;
+  /* Crisp, unmistakable visible borders on EVERY box */
+  --border: #91a7b3;
+  --border-strong: #6c8593;
 
   /* Confident Ocean Petrol brand accent */
   --accent: #0f5666;
-  --accent-hover: #0b414d;
-  --accent-fg: #ffffff;
-  --accent-soft: #d9ece8;
-  --accent-soft-fg: #0e4f44;
+  --accent-hover: #0a414d;
+  --accent-fg: #f0f5f6;
+  --accent-soft: #cde4df;
+  --accent-soft-fg: #0b4a3e;
 
-  /* Anchored Deep Petrol sidebar (like modern European clinical portals) */
+  /* Anchored Deep Petrol sidebar */
   --sidebar-bg: #103844;
-  --sidebar-fg: #f0f5f7;
+  --sidebar-fg: #eaf1f3;
   --sidebar-muted: #a6bcc4;
-  --sidebar-hover: rgba(255, 255, 255, 0.08);
-  --sidebar-border: #1e4f5e;
-  --sidebar-active: #1e6b75;
-  --sidebar-active-fg: #ffffff;
+  --sidebar-hover: rgba(255, 255, 255, 0.09);
+  --sidebar-border: #205262;
+  --sidebar-active: #1c6b75;
+  --sidebar-active-fg: #f2f7f8;
 
   /* Editorial Hero & Dark Anchor Band */
   --hero-bg: #0f3a46;
   --hero-surface: #164957;
   --hero-border: #256173;
-  --hero-fg: #f4f8f9;
+  --hero-fg: #eff5f7;
   --hero-muted: #b9ced5;
   --hero-accent: #68d3b8;
 
-  /* Crisp high-readability charcoal ink */
-  --text: #15222b;
-  --text-muted: #4b5b67;
-  --text-subtle: #6a7a86;
+  /* Deep calm slate ink — crisp readability, zero harsh pure black */
+  --text: #14232c;
+  --text-muted: #3c505d;
+  --text-subtle: #586d7b;
 
-  /* Distinct Semantic Status Pills (Tactile & Crisp) */
-  --status-ok-bg: #dcf0e6;
-  --status-ok-fg: #145338;
-  --status-ok-border: #a6d5be;
+  /* Rich, Eye-Soothing Semantic Status Pills with Clear Borders */
+  --status-ok-bg: #cde6d9;
+  --status-ok-fg: #114c33;
+  --status-ok-border: #7eb89c;
 
-  --status-warn-bg: #fcecd2;
-  --status-warn-fg: #87470e;
-  --status-warn-border: #e6c38d;
+  --status-warn-bg: #f4e1c2;
+  --status-warn-fg: #7a3e0b;
+  --status-warn-border: #cfa262;
 
-  --status-err-bg: #fae1df;
-  --status-err-fg: #922323;
-  --status-err-border: #e3b0ac;
+  --status-err-bg: #f3d2cf;
+  --status-err-fg: #871f1f;
+  --status-err-border: #d18e89;
 
-  --status-info-bg: #dcebf0;
-  --status-info-fg: #0f4c5c;
-  --status-info-border: #a9ccd6;
+  --status-info-bg: #cde1e8;
+  --status-info-fg: #0d4554;
+  --status-info-border: #82b2c0;
 
-  --chart-grid: #c9d4dd;
-  --chart-axis: #4b5b67;
-  --chart-tooltip-bg: #ffffff;
-  --chart-tooltip-border: #9fb0be;
-  --chart-tooltip-text: #15222b;
+  --chart-grid: #9eb3bf;
+  --chart-axis: #3c505d;
+  --chart-tooltip-bg: #edf2f3;
+  --chart-tooltip-border: #6c8593;
+  --chart-tooltip-text: #14232c;
 
-  --header-bg: #ffffff;
-  --shadow-card: 0 1px 2px rgba(15, 42, 54, 0.06), 0 4px 12px -4px rgba(15, 42, 54, 0.08);
-  --shadow-card-hover: 0 4px 14px -4px rgba(15, 42, 54, 0.14), 0 1px 3px rgba(15, 42, 54, 0.08);
-  --shadow-elevated: 0 16px 36px -10px rgba(15, 42, 54, 0.2);
+  --header-bg: #e3ebee;
+  --shadow-card: 0 1px 2px rgba(15, 42, 54, 0.08), 0 4px 12px -4px rgba(15, 42, 54, 0.12);
+  --shadow-card-hover: 0 6px 16px -4px rgba(15, 42, 54, 0.16), 0 2px 4px rgba(15, 42, 54, 0.09);
+  --shadow-elevated: 0 16px 36px -10px rgba(15, 42, 54, 0.24);
 }
 
 html.dark {
@@ -165,17 +165,24 @@ aside,
   transition: background-color 180ms ease, border-color 180ms ease, color 150ms ease, box-shadow 180ms ease;
 }
 
-/* Crisp Enterprise Card Primitives */
+/* Soft Matte Header/Footer tint in Light Mode (zero glaring white) */
+header.bg-surface,
+footer.bg-surface,
+nav.bg-surface {
+  background-color: var(--header-bg) !important;
+}
+
+/* Crisp Enterprise Card Primitives — clear visible borders on EVERY box */
 .clinical-card {
   background-color: var(--surface);
-  border: 1px solid var(--border);
+  border: 1.25px solid var(--border);
   border-radius: 0.875rem;
   box-shadow: var(--shadow-card);
 }
 
 .clinical-card-interactive {
   background-color: var(--surface);
-  border: 1px solid var(--border);
+  border: 1.25px solid var(--border);
   border-radius: 0.875rem;
   box-shadow: var(--shadow-card);
   transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
@@ -189,7 +196,7 @@ aside,
 
 .clinical-panel-subtle {
   background-color: var(--surface-subtle);
-  border: 1px solid var(--border);
+  border: 1.25px solid var(--border);
   border-radius: 0.625rem;
 }
 
@@ -239,11 +246,11 @@ html.dark .hero-panel {
   background-size: 36px 36px;
 }
 
-/* Specialty category icon tints (Apple Health inspired — calm, never neon) */
+/* Specialty category icon tints (muted, zero-glare, crisp borders) */
 .tile-cardiac {
-  background-color: #fbe6e4;
-  color: #a12c2c;
-  border: 1px solid #e7bab6;
+  background-color: #f3d2cf;
+  color: #8d2424;
+  border: 1.25px solid #d49691;
 }
 html.dark .tile-cardiac {
   background-color: #341d1e;
@@ -252,9 +259,9 @@ html.dark .tile-cardiac {
 }
 
 .tile-neuro {
-  background-color: #e4ebf8;
-  color: #264d8c;
-  border: 1px solid #b8c9e6;
+  background-color: #d3e0f2;
+  color: #1f447d;
+  border: 1.25px solid #8eaed8;
 }
 html.dark .tile-neuro {
   background-color: #1b2638;
@@ -263,9 +270,9 @@ html.dark .tile-neuro {
 }
 
 .tile-gastro {
-  background-color: #dff0e8;
-  color: #1b6147;
-  border: 1px solid #adcfb9;
+  background-color: #cde6d9;
+  color: #16543c;
+  border: 1.25px solid #82b89d;
 }
 html.dark .tile-gastro {
   background-color: #162e24;
@@ -274,9 +281,9 @@ html.dark .tile-gastro {
 }
 
 .tile-ortho {
-  background-color: #fbedd5;
-  color: #964e12;
-  border: 1px solid #e5c696;
+  background-color: #f3dfbd;
+  color: #85440e;
+  border: 1.25px solid #d1aa6d;
 }
 html.dark .tile-ortho {
   background-color: #322414;
@@ -285,9 +292,9 @@ html.dark .tile-ortho {
 }
 
 .tile-onco {
-  background-color: #eee6f6;
-  color: #5a3485;
-  border: 1px solid #cfc0e0;
+  background-color: #e1d6ee;
+  color: #4f2c75;
+  border: 1.25px solid #b39acb;
 }
 html.dark .tile-onco {
   background-color: #281e34;
@@ -318,14 +325,20 @@ html.dark .kpi-stripe-clay   { border-top-color: #f48d88; }
   font-variant-numeric: tabular-nums;
 }
 
-/* Inputs, Selects & Textareas — unmistakable edges */
+/* Inputs, Selects & Textareas — soft matte surface, unmistakable borders */
 input,
 select,
 textarea {
-  background-color: var(--surface);
+  background-color: var(--surface-subtle);
   color: var(--text);
   border-color: var(--border-strong);
   transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+
+html.dark input,
+html.dark select,
+html.dark textarea {
+  background-color: var(--surface);
 }
 
 input:focus,

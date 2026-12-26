@@ -125,13 +125,13 @@ export function AnalyticsDashboard({
   if (!data) return null;
 
   const barColors = isDark ? DARK_BARS : LIGHT_BARS;
-  const gridStroke = isDark ? "#29343E" : "#C9D4DD";
-  const axisColor = isDark ? "#98A6B3" : "#4B5B67";
+  const gridStroke = isDark ? "#29343E" : "#9EB3BF";
+  const axisColor = isDark ? "#98A6B3" : "#3C505D";
   const tooltipStyle = {
-    backgroundColor: isDark ? "#171E24" : "#FFFFFF",
+    backgroundColor: isDark ? "#171E24" : "#EDF2F3",
     borderRadius: "8px",
-    border: `1px solid ${isDark ? "#435260" : "#9FB0BE"}`,
-    color: isDark ? "#EDF2F5" : "#15222B",
+    border: `1.25px solid ${isDark ? "#435260" : "#6C8593"}`,
+    color: isDark ? "#EDF2F5" : "#14232C",
     fontSize: "12px",
     fontFamily: "var(--font-mono), JetBrains Mono, monospace",
   };
