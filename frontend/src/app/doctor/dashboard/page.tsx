@@ -263,7 +263,7 @@ export default function DoctorDashboardPage() {
 
       {/* Real-World Clinical Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-white/10 bg-[#0A1322] p-4 transition-transform lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 flex h-[100dvh] w-64 max-w-[82vw] flex-col border-r border-white/10 bg-[#0A1322] p-4 transition-transform lg:static lg:h-auto lg:translate-x-0 ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -366,25 +366,26 @@ export default function DoctorDashboardPage() {
       {/* Main Clinical Canvas */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Crisp Top Header Bar */}
-        <header className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-[#0B1322]/95 px-4 py-3.5 sm:px-6">
-          <div className="flex items-center gap-3">
+        <header className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-2.5 border-b border-white/10 bg-[#0B1322]/95 px-3 py-3 sm:gap-3 sm:px-6 sm:py-3.5">
+          <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
             <button
               onClick={() => setSidebarOpen(true)}
-              className="rounded-lg p-1.5 text-slate-300 hover:bg-white/10 lg:hidden"
+              aria-label="Open menu"
+              className="shrink-0 rounded-lg p-2 text-slate-300 hover:bg-white/10 lg:hidden"
             >
               <Menu className="h-5 w-5" />
             </button>
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h2 className="text-base font-extrabold text-white sm:text-lg">
+                <h2 className="truncate text-sm font-extrabold text-white sm:text-lg">
                   {dash?.doctor?.name || user?.name}
                 </h2>
-                <span className="hidden items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300 sm:inline-flex">
+                <span className="hidden shrink-0 items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300 sm:inline-flex">
                   <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
                   On Duty · Live
                 </span>
               </div>
-              <p className="text-xs text-slate-400">
+              <p className="truncate text-[11px] text-slate-400 sm:text-xs">
                 {dash?.doctor?.department} · {dash?.doctor?.room_number} ·{" "}
                 {new Date().toLocaleDateString("en-IN", {
                   weekday: "short",
@@ -412,7 +413,7 @@ export default function DoctorDashboardPage() {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 p-4 sm:p-6">
+        <main className="mx-auto w-full max-w-7xl flex-1 space-y-5 p-3 pb-24 sm:space-y-6 sm:p-6 lg:pb-8">
           {toast && (
             <div
               className={`animate-scale-in flex items-center gap-2 rounded-2xl border px-4 py-3 text-sm font-semibold ${
@@ -432,55 +433,58 @@ export default function DoctorDashboardPage() {
 
           {/* Editorial Clinical Welcome Banner + 5 Rich 3D KPI Cards */}
           {section === "dashboard" && (
-            <div className="space-y-5">
-              <div className="card-3d animate-fade-up relative overflow-hidden rounded-3xl">
+            <div className="space-y-4 sm:space-y-5">
+              <div className="card-3d animate-fade-up relative min-h-[164px] overflow-hidden rounded-2xl sm:min-h-[192px] sm:rounded-3xl">
                 <img
                   src="/images/portal-doctor.jpg"
-                  alt="Zydus specialist doctor in modern clinic"
-                  className="h-40 w-full object-cover object-center sm:h-48"
+                  alt="CarePlus specialist doctor in modern clinic"
+                  decoding="async"
+                  className="absolute inset-0 h-full w-full object-cover object-center"
                 />
-                <div className="absolute inset-0 bg-gradient-to-r from-[#081526]/95 via-[#081526]/70 to-transparent" />
-                <div className="absolute inset-y-0 left-0 flex flex-col justify-center p-6 sm:p-8">
-                  <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-rose-500/25 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-rose-200 backdrop-blur-sm">
+                <div className="absolute inset-0 bg-gradient-to-r from-[#081526]/95 via-[#081526]/82 to-[#081526]/35 sm:via-[#081526]/70 sm:to-transparent" />
+                <div className="relative flex flex-col justify-center p-4 sm:p-8">
+                  <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-rose-500/25 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-rose-200">
                     <HeartPulse className="h-3 w-3" />
                     {dash?.doctor?.department || "Outpatient Clinic"}
                   </span>
-                  <h3 className="mt-2 text-2xl font-extrabold text-white">
+                  <h3 className="mt-2 text-lg font-extrabold leading-snug text-white sm:text-2xl">
                     Ready for Today&apos;s OPD, {dash?.doctor?.name || user?.name}
                   </h3>
-                  <p className="mt-1 max-w-lg text-xs text-slate-200 sm:text-sm">
+                  <p className="mt-1 max-w-lg text-xs leading-relaxed text-slate-200 sm:text-sm">
                     Call next patient safely with zero duplicate consultations, review authorized histories, and issue instant digital prescriptions.
                   </p>
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
+              <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
               {kpis.map((k, idx) => {
                 const Icon = k.icon;
                 return (
                   <div
                     key={k.label}
-                    style={{ animationDelay: `${idx * 60}ms` }}
-                    className="card-3d animate-scale-in relative overflow-hidden rounded-2xl p-5"
+                    style={{ animationDelay: `${idx * 40}ms` }}
+                    className={`card-3d animate-scale-in relative overflow-hidden rounded-2xl p-3.5 sm:p-5 ${
+                      idx === 0 ? "col-span-2 sm:col-span-1" : ""
+                    }`}
                   >
                     <div
                       className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${k.bar}`}
                     />
                     <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                      <div className="min-w-0">
+                        <p className="truncate text-[10px] font-semibold uppercase tracking-wide text-slate-400 sm:text-[11px]">
                           {k.label}
                         </p>
                         <p
-                          className={`tabular-nums mt-2 text-3xl font-extrabold ${k.text}`}
+                          className={`tabular-nums mt-1.5 text-2xl font-extrabold sm:mt-2 sm:text-3xl ${k.text}`}
                         >
                           {k.val}
                         </p>
                       </div>
                       <div
-                        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${k.iconBg} text-white shadow-md`}
+                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br sm:h-10 sm:w-10 ${k.iconBg} text-white shadow-md`}
                       >
-                        <Icon className="h-5 w-5" />
+                        <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
                       </div>
                     </div>
                   </div>
@@ -514,12 +518,12 @@ export default function DoctorDashboardPage() {
                     </p>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
                     {section === "queue" && (
                       <select
                         value={statusFilter}
                         onChange={(e) => setStatusFilter(e.target.value)}
-                        className="rounded-xl border px-3 py-2 text-xs font-semibold"
+                        className="w-full rounded-xl border px-3 py-2 text-xs font-semibold sm:w-auto"
                       >
                         <option value="All">All Statuses</option>
                         <option value="Waiting">Waiting</option>
@@ -529,19 +533,152 @@ export default function DoctorDashboardPage() {
                         <option value="Cancelled">Cancelled</option>
                       </select>
                     )}
-                    <div className="relative">
+                    <div className="relative w-full sm:w-auto">
                       <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
                       <input
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         placeholder="Search patient / token..."
-                        className="w-48 rounded-xl border py-2 pl-8 pr-3 text-xs sm:w-56"
+                        className="w-full rounded-xl border py-2 pl-8 pr-3 text-xs sm:w-56"
                       />
                     </div>
                   </div>
                 </div>
 
-                <div className="overflow-x-auto">
+                {/* Mobile Card List (Zero Horizontal Scroll on Phones!) */}
+                <div className="space-y-3 md:hidden">
+                  {filteredQueue.map((row) => (
+                    <div
+                      key={row.appointment_id}
+                      className={`rounded-2xl border p-3.5 ${
+                        row.status === "Consulting"
+                          ? "border-sky-400/40 bg-sky-500/10"
+                          : "border-white/10 bg-[#141920]/70"
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <span
+                            className={`tabular-nums inline-flex rounded-lg px-2.5 py-1 text-xs font-extrabold ${
+                              row.status === "Consulting"
+                                ? "bg-gradient-to-r from-rose-500 to-orange-500 text-white"
+                                : "bg-sky-500/15 text-sky-300"
+                            }`}
+                          >
+                            {row.token_label}
+                          </span>
+                          <span className="tabular-nums text-[11px] font-semibold text-slate-300">
+                            {row.appointment_time}
+                          </span>
+                        </div>
+                        <span
+                          className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold ring-1 ring-inset ${
+                            STATUS_STYLE[row.status] ||
+                            "bg-white/10 text-white ring-white/20"
+                          }`}
+                        >
+                          {row.status}
+                        </span>
+                      </div>
+
+                      <div className="mt-2.5">
+                        <button
+                          onClick={() => openPatientDetail(row.patient_db_id)}
+                          className="text-left text-sm font-extrabold text-white transition hover:text-sky-300"
+                        >
+                          {row.patient_name}
+                        </button>
+                        <p className="tabular-nums mt-0.5 text-[11px] text-slate-400">
+                          {row.patient_code} · {row.age ?? "—"}y · {row.gender} · Wait:{" "}
+                          <span className="font-bold text-amber-300">
+                            {row.waiting_duration_mins}m
+                          </span>
+                        </p>
+                        {row.reason && (
+                          <p className="mt-1 text-[11px] text-slate-300">
+                            Reason: {row.reason}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        {row.status === "Waiting" && (
+                          <button
+                            onClick={() =>
+                              runQueueAction(
+                                () => portalApi.startConsult(row.appointment_id),
+                                "Consultation started."
+                              )
+                            }
+                            className="btn-press inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-sky-500/20 px-3 py-2 text-xs font-bold text-sky-300"
+                          >
+                            <Play className="h-3.5 w-3.5" />
+                            Start
+                          </button>
+                        )}
+                        {row.status === "Consulting" && (
+                          <button
+                            onClick={() => setConsultAppt(row)}
+                            className="btn-press inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-3 py-2 text-xs font-bold text-white"
+                          >
+                            Consult & Rx
+                          </button>
+                        )}
+                        {row.status === "Consulting" && (
+                          <button
+                            onClick={() =>
+                              runQueueAction(
+                                () => portalApi.completeConsult(row.appointment_id),
+                                "Marked completed."
+                              )
+                            }
+                            className="btn-press inline-flex items-center justify-center gap-1 rounded-xl bg-teal-500/20 px-3 py-2 text-xs font-bold text-teal-300"
+                          >
+                            <CheckCircle2 className="h-3.5 w-3.5" />
+                            Done
+                          </button>
+                        )}
+                        {row.status === "Waiting" && (
+                          <button
+                            onClick={() =>
+                              runQueueAction(
+                                () => portalApi.skipPatient(row.appointment_id),
+                                "Patient moved to end of queue."
+                              )
+                            }
+                            className="btn-press inline-flex items-center justify-center gap-1 rounded-xl bg-amber-500/20 px-3 py-2 text-xs font-bold text-amber-300"
+                          >
+                            <SkipForward className="h-3.5 w-3.5" />
+                            Skip
+                          </button>
+                        )}
+                        {row.status !== "Completed" &&
+                          row.status !== "Cancelled" && (
+                            <button
+                              onClick={() =>
+                                runQueueAction(
+                                  () => portalApi.doctorCancelAppt(row.appointment_id),
+                                  "Appointment cancelled."
+                                )
+                              }
+                              aria-label="Cancel appointment"
+                              className="btn-press inline-flex items-center justify-center rounded-xl bg-rose-500/20 px-3 py-2 text-xs font-bold text-rose-300"
+                            >
+                              <XCircle className="h-3.5 w-3.5" />
+                            </button>
+                          )}
+                      </div>
+                    </div>
+                  ))}
+                  {filteredQueue.length === 0 && (
+                    <div className="py-10 text-center text-sm text-slate-400">
+                      No patients match this queue filter.
+                    </div>
+                  )}
+                </div>
+
+                {/* Desktop / Tablet Full Data Table */}
+                <div className="hidden overflow-x-auto md:block">
                   <table className="w-full min-w-[700px] text-left text-xs">
                     <thead>
                       <tr className="border-b border-white/10 text-[11px] uppercase tracking-wider text-slate-400">
@@ -885,8 +1022,8 @@ export default function DoctorDashboardPage() {
 
       {/* Patient Detail Drawer */}
       {selectedPatient && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 animate-fade-in">
-          <div className="card-3d max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-3xl p-6 animate-scale-in">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-0 animate-fade-in sm:items-center sm:p-4">
+          <div className="card-3d max-h-[88dvh] w-full max-w-2xl overflow-y-auto rounded-t-3xl p-4 animate-scale-in sm:rounded-3xl sm:p-6">
             <div className="flex items-start justify-between">
               <div>
                 <p className="tabular-nums text-xs font-bold text-rose-400">
@@ -943,10 +1080,10 @@ export default function DoctorDashboardPage() {
 
       {/* Consultation & Prescription Modal */}
       {consultAppt && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 animate-fade-in">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-0 animate-fade-in sm:items-center sm:p-4">
           <form
             onSubmit={submitConsultation}
-            className="card-3d max-h-[90vh] w-full max-w-2xl space-y-4 overflow-y-auto rounded-3xl p-6 animate-scale-in"
+            className="card-3d max-h-[90dvh] w-full max-w-2xl space-y-4 overflow-y-auto rounded-t-3xl p-4 animate-scale-in sm:rounded-3xl sm:p-6"
           >
             <div className="flex items-start justify-between">
               <div>
@@ -987,11 +1124,11 @@ export default function DoctorDashboardPage() {
                 </button>
               </div>
               {medicines.map((m, i) => (
-                <div key={i} className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                  <input placeholder="Medicine" value={m.medicine_name} onChange={(e) => setMedicines(medicines.map((x, idx) => (idx === i ? { ...x, medicine_name: e.target.value } : x)))} className="rounded-lg border px-2.5 py-1.5 text-xs" />
-                  <input placeholder="Dosage" value={m.dosage} onChange={(e) => setMedicines(medicines.map((x, idx) => (idx === i ? { ...x, dosage: e.target.value } : x)))} className="rounded-lg border px-2.5 py-1.5 text-xs" />
-                  <input placeholder="Frequency" value={m.frequency} onChange={(e) => setMedicines(medicines.map((x, idx) => (idx === i ? { ...x, frequency: e.target.value } : x)))} className="rounded-lg border px-2.5 py-1.5 text-xs" />
-                  <input placeholder="Duration" value={m.duration} onChange={(e) => setMedicines(medicines.map((x, idx) => (idx === i ? { ...x, duration: e.target.value } : x)))} className="rounded-lg border px-2.5 py-1.5 text-xs" />
+                <div key={i} className="grid grid-cols-1 gap-2 sm:grid-cols-4">
+                  <input placeholder="Medicine" value={m.medicine_name} onChange={(e) => setMedicines(medicines.map((x, idx) => (idx === i ? { ...x, medicine_name: e.target.value } : x)))} className="rounded-lg border px-3 py-2 text-xs" />
+                  <input placeholder="Dosage" value={m.dosage} onChange={(e) => setMedicines(medicines.map((x, idx) => (idx === i ? { ...x, dosage: e.target.value } : x)))} className="rounded-lg border px-3 py-2 text-xs" />
+                  <input placeholder="Frequency" value={m.frequency} onChange={(e) => setMedicines(medicines.map((x, idx) => (idx === i ? { ...x, frequency: e.target.value } : x)))} className="rounded-lg border px-3 py-2 text-xs" />
+                  <input placeholder="Duration" value={m.duration} onChange={(e) => setMedicines(medicines.map((x, idx) => (idx === i ? { ...x, duration: e.target.value } : x)))} className="rounded-lg border px-3 py-2 text-xs" />
                 </div>
               ))}
             </div>
@@ -1005,6 +1142,40 @@ export default function DoctorDashboardPage() {
           </form>
         </div>
       )}
+
+      {/* Mobile Bottom App Navigation Bar (Easy Thumb Access) */}
+      <nav
+        aria-label="Doctor mobile navigation"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-[#0A1322]/98 px-2 pb-[env(safe-area-inset-bottom)] pt-1.5 lg:hidden"
+      >
+        <div className="grid grid-cols-5 gap-1">
+          {[
+            { id: "dashboard" as Section, label: "Home", icon: LayoutDashboard },
+            { id: "queue" as Section, label: "Queue", icon: Clock },
+            { id: "waiting" as Section, label: "Waiting", icon: Users },
+            { id: "patients" as Section, label: "Charts", icon: ClipboardList },
+            { id: "prescriptions" as Section, label: "Rx", icon: Pill },
+          ].map((item) => {
+            const Icon = item.icon;
+            const active = section === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setSection(item.id)}
+                className={`flex flex-col items-center justify-center gap-0.5 rounded-xl py-2 text-[10px] font-bold transition ${
+                  active
+                    ? "bg-sky-500/20 text-sky-300"
+                    : "text-slate-400 hover:text-white"
+                }`}
+              >
+                <Icon className="h-4 w-4" />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
     </div>
   );
 }

@@ -433,6 +433,12 @@ html.light footer {
   border-color: rgba(15, 23, 42, 0.08) !important;
 }
 
+html.light nav[aria-label="Doctor mobile navigation"] {
+  background-color: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  box-shadow: 0 -4px 20px -12px rgba(15, 23, 42, 0.14);
+}
+
 /* Light surfaces replacing hardcoded dark card backgrounds */
 html.light .bg-\[\#1A2029\],
 html.light .bg-\[\#161C24\]\/90 {
