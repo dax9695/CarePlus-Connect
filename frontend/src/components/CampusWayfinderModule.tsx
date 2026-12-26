@@ -10,7 +10,7 @@ import {
 import { useAppPreferences } from "./AppPreferences";
 
 export function CampusWayfinderModule() {
-  const { theme } = useAppPreferences();
+  const { theme, t } = useAppPreferences();
   const isDark = theme === "dark";
 
   const [fromId, setFromId] = useState<string>("entrance");
@@ -99,7 +99,7 @@ export function CampusWayfinderModule() {
         <div className="grid gap-4 sm:grid-cols-12 sm:items-end">
           <div className="sm:col-span-4">
             <label className="mb-1.5 block text-xs font-semibold text-ink">
-              From
+              {t.modules.from}
             </label>
             <select
               value={fromId}
@@ -116,7 +116,7 @@ export function CampusWayfinderModule() {
 
           <div className="sm:col-span-4">
             <label className="mb-1.5 block text-xs font-semibold text-ink">
-              To
+              {t.modules.to}
             </label>
             <select
               value={toId}
@@ -142,7 +142,7 @@ export function CampusWayfinderModule() {
               }`}
             >
               <Accessibility className="h-4 w-4" />
-              Wheelchair Route {wheelchair ? "ON" : "OFF"}
+              {wheelchair ? t.modules.wheelchairOn : t.modules.wheelchairOff}
             </button>
           </div>
         </div>
@@ -150,7 +150,7 @@ export function CampusWayfinderModule() {
 
       <div className="clinical-card p-6">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
-          <span>Tap any point on the map to set your destination</span>
+          <span>{t.modules.tapMapHint}</span>
           <div className="font-clinical-mono flex items-center gap-4 font-semibold text-ink">
             <span className="flex items-center gap-1.5">
               <Clock className="h-3.5 w-3.5 text-accent" />

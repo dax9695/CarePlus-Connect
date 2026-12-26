@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
+import { useAppPreferences } from "./AppPreferences";
 import { LanguageSelector } from "./LanguageSelector";
 import { RoleSwitcher } from "./RoleSwitcher";
 import { ThemeToggle } from "./ThemeToggle";
@@ -12,6 +13,8 @@ interface AdminHeaderProps {
 }
 
 export function AdminHeader({ apiOnline, totalRecords }: AdminHeaderProps) {
+  const { t } = useAppPreferences();
+
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-surface shadow-[0_1px_3px_rgba(15,42,54,0.06)]">
       <div className="h-[3px] w-full bg-accent" />
@@ -31,9 +34,9 @@ export function AdminHeader({ apiOnline, totalRecords }: AdminHeaderProps) {
                 }`}
               />
               <span className="tabular-nums">
-                {apiOnline ? "Database Live" : "Offline"}
+                {apiOnline ? t.brand.dbLive : t.brand.offline}
                 {typeof totalRecords === "number"
-                  ? ` · ${totalRecords.toLocaleString()} records`
+                  ? ` · ${totalRecords.toLocaleString()}`
                   : ""}
               </span>
             </div>

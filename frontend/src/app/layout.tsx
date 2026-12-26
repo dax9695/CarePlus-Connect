@@ -1,5 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import {
+  Inter,
+  JetBrains_Mono,
+  Noto_Sans_Devanagari,
+  Noto_Sans_Gujarati,
+} from "next/font/google";
 import { AppPreferencesProvider } from "@/components/AppPreferences";
 import "./globals.css";
 
@@ -7,6 +12,20 @@ const inter = Inter({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700", "800"],
   variable: "--font-sans",
+  display: "swap",
+});
+
+const notoGujarati = Noto_Sans_Gujarati({
+  subsets: ["gujarati"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-gujarati",
+  display: "swap",
+});
+
+const notoDevanagari = Noto_Sans_Devanagari({
+  subsets: ["devanagari"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-devanagari",
   display: "swap",
 });
 
@@ -37,6 +56,10 @@ const themeInitScript = `
     var root = document.documentElement;
     root.classList.toggle('dark', mode === 'dark');
     root.classList.toggle('light', mode === 'light');
+    var lang = localStorage.getItem('zydus_lang');
+    if (lang === 'en' || lang === 'gu' || lang === 'hi') {
+      root.lang = lang;
+    }
   } catch (e) {
     document.documentElement.classList.add('light');
   }
@@ -51,7 +74,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`light ${inter.variable} ${jetbrainsMono.variable}`}
+      className={`light ${inter.variable} ${notoGujarati.variable} ${notoDevanagari.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
       <head>

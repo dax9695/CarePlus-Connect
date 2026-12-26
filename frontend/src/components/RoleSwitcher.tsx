@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useAppPreferences } from "./AppPreferences";
 
 interface RoleSwitcherProps {
   active: "patient" | "admin";
@@ -13,6 +14,8 @@ export function RoleSwitcher({
   patientHref = "/patient/dashboard",
   adminHref = "/admin/dashboard",
 }: RoleSwitcherProps) {
+  const { t } = useAppPreferences();
+
   return (
     <div
       role="navigation"
@@ -27,7 +30,7 @@ export function RoleSwitcher({
             : "text-ink-muted hover:text-ink"
         }`}
       >
-        Patient View
+        {t.nav.patientView}
       </Link>
       <Link
         href={adminHref}
@@ -37,8 +40,8 @@ export function RoleSwitcher({
             : "text-ink-muted hover:text-ink"
         }`}
       >
-        <span className="hidden sm:inline">Admin &amp; DB View</span>
-        <span className="sm:hidden">Admin</span>
+        <span className="hidden sm:inline">{t.nav.adminDbView}</span>
+        <span className="sm:hidden">{t.nav.adminShort}</span>
       </Link>
     </div>
   );

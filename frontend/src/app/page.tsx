@@ -24,11 +24,16 @@ import {
   Stethoscope,
   X,
 } from "lucide-react";
+import { useAppPreferences } from "@/components/AppPreferences";
 import { LanguageSelector } from "@/components/LanguageSelector";
 import { RoleSwitcher } from "@/components/RoleSwitcher";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
+type SpecialtyKey = "cardiac" | "neuro" | "gastro" | "ortho" | "onco";
+type ServiceKey = "queue" | "consult" | "labs";
+
 interface SpecialtyInfo {
+  key: SpecialtyKey;
   name: string;
   desc: string;
   icon: typeof HeartPulse;
@@ -42,6 +47,7 @@ interface SpecialtyInfo {
 }
 
 interface ServiceInfo {
+  key: ServiceKey;
   title: string;
   tag: string;
   desc: string;
@@ -56,6 +62,7 @@ interface ServiceInfo {
 
 const SPECIALTIES: SpecialtyInfo[] = [
   {
+    key: "cardiac",
     name: "Cardiac Sciences",
     desc: "Preventive cardiology, 2D Echo, ECG & interventional heart care.",
     icon: HeartPulse,
@@ -83,6 +90,7 @@ const SPECIALTIES: SpecialtyInfo[] = [
     ],
   },
   {
+    key: "neuro",
     name: "Neurology",
     desc: "Brain, spine, stroke recovery & headache specialist clinics.",
     icon: Brain,
@@ -110,6 +118,7 @@ const SPECIALTIES: SpecialtyInfo[] = [
     ],
   },
   {
+    key: "gastro",
     name: "Gastroenterology",
     desc: "Digestive health, liver wellness & endoscopic diagnostics.",
     icon: Stethoscope,
@@ -137,6 +146,7 @@ const SPECIALTIES: SpecialtyInfo[] = [
     ],
   },
   {
+    key: "ortho",
     name: "Orthopedics",
     desc: "Joint replacement, sports injury & spine rehabilitation.",
     icon: Bone,
@@ -164,6 +174,7 @@ const SPECIALTIES: SpecialtyInfo[] = [
     ],
   },
   {
+    key: "onco",
     name: "Oncology",
     desc: "Dedicated Cancer Wing with compassionate multidisciplinary care.",
     icon: Ribbon,
@@ -194,6 +205,7 @@ const SPECIALTIES: SpecialtyInfo[] = [
 
 const SERVICES: ServiceInfo[] = [
   {
+    key: "queue",
     title: "Live OPD Queue Visibility",
     tag: "Patient App",
     desc: "Know your exact token position, patients ahead, and estimated call time — with optional alerts 15 minutes before your turn.",
@@ -216,6 +228,7 @@ const SERVICES: ServiceInfo[] = [
     ctaHref: "/login?role=patient",
   },
   {
+    key: "consult",
     title: "Digital Clinical Consultations",
     tag: "Doctor Cockpit",
     desc: "Doctors review allergies, past visits, and lab results in one calm workspace and issue clear digital prescriptions.",
@@ -238,6 +251,7 @@ const SERVICES: ServiceInfo[] = [
     ctaHref: "/login?role=doctor",
   },
   {
+    key: "labs",
     title: "Multilingual AI Lab Guides",
     tag: "EN · ગુ · हि",
     desc: "Understand every biomarker calmly in English, ગુજરાતી, or हिंदी with clear next steps and specialist questions.",
@@ -283,6 +297,7 @@ const STEPS = [
 ];
 
 export default function HomePage() {
+  const { t } = useAppPreferences();
   const [activeSpecialty, setActiveSpecialty] = useState<SpecialtyInfo | null>(null);
   const [activeService, setActiveService] = useState<ServiceInfo | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -314,7 +329,7 @@ export default function HomePage() {
                 CarePlus <span className="text-accent">Connect</span>
               </p>
               <p className="text-[11px] font-medium text-ink-muted">
-                Zydus Hospitals · Ahmedabad
+                {t.brand.location}
               </p>
             </div>
           </Link>
@@ -349,7 +364,7 @@ export default function HomePage() {
           <div className="animate-fade-in border-t border-line bg-surface px-4 py-4 md:hidden">
             <div className="flex flex-col gap-3">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-ink-muted">Portal</span>
+                <span className="text-xs font-semibold text-ink-muted">{t.nav.portal}</span>
                 <RoleSwitcher
                   active="patient"
                   patientHref="/login?role=patient"
@@ -357,7 +372,7 @@ export default function HomePage() {
                 />
               </div>
               <div className="flex items-center justify-between gap-2 sm:hidden">
-                <span className="text-xs font-semibold text-ink-muted">Language</span>
+                <span className="text-xs font-semibold text-ink-muted">{t.nav.language}</span>
                 <LanguageSelector />
               </div>
               <div className="grid grid-cols-2 gap-2 pt-1">
@@ -367,14 +382,14 @@ export default function HomePage() {
                   className="btn-press inline-flex items-center justify-center gap-1.5 rounded-lg bg-accent px-3 py-2.5 text-xs font-semibold text-accent-fg"
                 >
                   <CalendarCheck className="h-3.5 w-3.5" />
-                  Book Visit
+                  {t.nav.bookVisit}
                 </Link>
                 <Link
                   href="/login?role=patient"
                   onClick={() => setMobileMenuOpen(false)}
                   className="btn-press inline-flex items-center justify-center rounded-lg border border-line-strong bg-subtle px-3 py-2.5 text-xs font-semibold text-ink"
                 >
-                  Sign In
+                  {t.nav.signIn}
                 </Link>
               </div>
             </div>
@@ -390,18 +405,18 @@ export default function HomePage() {
               <div className="space-y-5 sm:space-y-6 lg:col-span-6">
                 <span className="inline-flex items-center gap-2 rounded-full border border-[#68D3B8]/55 bg-[#68D3B8]/20 px-3 py-1 text-[11px] font-semibold text-[#C8FAF0] sm:text-xs">
                   <span className="h-2 w-2 rounded-full bg-[#68D3B8]" />
-                  24×7 Emergency &amp; Live OPD Queue
+                  {t.home.badge}
                 </span>
 
                 <h1 className="text-[28px] font-bold leading-[1.16] text-white sm:text-[42px]">
-                  Compassionate care,{" "}
+                  {t.home.heroTitleStart}{" "}
                   <span className="text-[#7FE5C9]">
-                    structured around your time.
+                    {t.home.heroTitleHighlight}
                   </span>
                 </h1>
 
                 <p className="max-w-lg text-sm leading-relaxed text-[#DCE9ED] sm:text-[15px]">
-                  Book OPD specialists online, monitor your live token position from home, and read plain-language lab summaries in English, ગુજરાતી, or हिंदी.
+                  {t.home.heroSubtitle}
                 </p>
 
                 <div className="flex flex-col items-stretch gap-2.5 pt-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
@@ -410,14 +425,14 @@ export default function HomePage() {
                     className="btn-press inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#68D3B8] px-5 py-3 text-sm font-bold text-[#0A292B] shadow-sm transition-colors duration-150 hover:bg-[#82E2CA] sm:w-auto"
                   >
                     <CalendarCheck className="h-4 w-4" />
-                    Book Appointment
+                    {t.home.bookAppointment}
                     <ArrowRight className="h-4 w-4" />
                   </Link>
                   <Link
                     href="/login?role=patient"
                     className="btn-press inline-flex w-full items-center justify-center gap-2 rounded-lg border border-white/35 bg-white/15 px-5 py-3 text-sm font-semibold text-white transition-colors duration-150 hover:bg-white/25 sm:w-auto"
                   >
-                    Sign In to Portal
+                    {t.home.signInPortal}
                   </Link>
                 </div>
 
@@ -426,19 +441,19 @@ export default function HomePage() {
                     <p className="font-clinical-mono text-xl font-semibold text-white sm:text-2xl">
                       15+
                     </p>
-                    <p className="mt-0.5 text-[11px] text-[#C8DDE4] sm:text-xs">Specialists</p>
+                    <p className="mt-0.5 text-[11px] text-[#C8DDE4] sm:text-xs">{t.home.statSpecialists}</p>
                   </div>
                   <div>
                     <p className="font-clinical-mono text-xl font-semibold text-white sm:text-2xl">
                       24×7
                     </p>
-                    <p className="mt-0.5 text-[11px] text-[#C8DDE4] sm:text-xs">Emergency &amp; Lab</p>
+                    <p className="mt-0.5 text-[11px] text-[#C8DDE4] sm:text-xs">{t.home.statEmergency}</p>
                   </div>
                   <div>
                     <p className="font-clinical-mono text-xl font-semibold text-[#7FE5C9] sm:text-2xl">
                       3 Lang
                     </p>
-                    <p className="mt-0.5 text-[11px] text-[#C8DDE4] sm:text-xs">EN · ગુ · हि AI</p>
+                    <p className="mt-0.5 text-[11px] text-[#C8DDE4] sm:text-xs">{t.home.statLanguages}</p>
                   </div>
                 </div>
               </div>
@@ -459,14 +474,14 @@ export default function HomePage() {
                       <ShieldCheck className="h-5 w-5" />
                     </div>
                     <div>
-                      <p className="text-xs font-bold text-ink">OPD Open Now</p>
+                      <p className="text-xs font-bold text-ink">{t.home.opdOpen}</p>
                       <p className="text-[11px] text-ink-muted">
-                        Real-time token sync active
+                        {t.home.tokenSync}
                       </p>
                     </div>
                   </div>
                   <span className="pill-ok rounded-full px-2.5 py-0.5 font-clinical-mono text-[11px] font-semibold">
-                    LIVE
+                    {t.brand.live}
                   </span>
                 </div>
               </div>
@@ -479,20 +494,21 @@ export default function HomePage() {
           <div className="mb-8 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
             <div>
               <p className="text-xs font-bold uppercase tracking-wider text-accent">
-                Centers of Excellence
+                {t.home.specialtiesTag}
               </p>
               <h2 className="mt-1 text-2xl font-bold tracking-tight text-ink sm:text-[28px]">
-                Medical Specialties
+                {t.home.specialtiesTitle}
               </h2>
             </div>
             <p className="max-w-md text-xs text-ink-muted sm:text-sm">
-              Select a department to review conditions treated, diagnostics, timings, and specialist physicians.
+              {t.home.specialtiesSubtitle}
             </p>
           </div>
 
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
             {SPECIALTIES.map((sp) => {
               const Icon = sp.icon;
+              const loc = t.specialties[sp.key];
               return (
                 <button
                   type="button"
@@ -507,14 +523,14 @@ export default function HomePage() {
                       <Icon className="h-5 w-5" strokeWidth={2} />
                     </div>
                     <h3 className="mt-4 text-sm font-bold text-ink">
-                      {sp.name}
+                      {loc.name}
                     </h3>
                     <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">
-                      {sp.desc}
+                      {loc.desc}
                     </p>
                   </div>
                   <span className="mt-5 inline-flex items-center gap-1 text-xs font-bold text-accent">
-                    Explore
+                    {t.home.explore}
                     <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
                   </span>
                 </button>
@@ -529,20 +545,21 @@ export default function HomePage() {
             <div className="mb-8 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
               <div>
                 <p className="text-xs font-bold uppercase tracking-wider text-accent">
-                  Outpatient Experience
+                  {t.home.servicesTag}
                 </p>
                 <h2 className="mt-1 text-2xl font-bold tracking-tight text-ink sm:text-[28px]">
-                  Built for calm, transparent visits
+                  {t.home.servicesTitle}
                 </h2>
               </div>
               <p className="max-w-md text-xs text-ink-muted sm:text-sm">
-                Inspect how CarePlus connects patients, doctors, and diagnostic labs.
+                {t.home.servicesSubtitle}
               </p>
             </div>
 
             <div className="grid gap-6 md:grid-cols-3">
               {SERVICES.map((svc) => {
                 const Icon = svc.icon;
+                const loc = t.services[svc.key];
                 return (
                   <button
                     type="button"
@@ -553,13 +570,13 @@ export default function HomePage() {
                     <div className="relative h-44 w-full overflow-hidden border-b border-line bg-subtle">
                       <img
                         src={svc.image}
-                        alt={svc.title}
+                        alt={loc.title}
                         loading="lazy"
                         decoding="async"
                         className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                       />
                       <span className="absolute left-3 top-3 rounded-full border border-line bg-surface/95 px-2.5 py-0.5 text-[11px] font-bold text-accent shadow-sm">
-                        {svc.tag}
+                        {loc.tag}
                       </span>
                     </div>
                     <div className="flex flex-1 flex-col justify-between p-6">
@@ -568,14 +585,14 @@ export default function HomePage() {
                           <Icon className="h-4 w-4" strokeWidth={2} />
                         </div>
                         <h3 className="text-base font-bold text-ink">
-                          {svc.title}
+                          {loc.title}
                         </h3>
                         <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-                          {svc.desc}
+                          {loc.desc}
                         </p>
                       </div>
                       <span className="mt-5 inline-flex items-center gap-1.5 border-t border-line pt-4 text-xs font-bold text-accent">
-                        See how it works
+                        {t.home.howItWorks}
                         <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
                       </span>
                     </div>
@@ -591,16 +608,16 @@ export default function HomePage() {
           <div className="hero-panel rounded-2xl p-6 sm:p-10">
             <div className="mb-8">
               <p className="text-xs font-bold uppercase tracking-wider text-[#78DEC5]">
-                Simple 3-Step Journey
+                {t.home.stepsTag}
               </p>
               <h2 className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-[28px]">
-                How CarePlus Connect works
+                {t.home.stepsTitle}
               </h2>
             </div>
 
             <div className="grid gap-5 md:grid-cols-3">
-              {STEPS.map((st) => {
-                const Icon = st.icon;
+              {t.steps.map((st, idx) => {
+                const Icon = STEPS[idx].icon;
                 return (
                   <div
                     key={st.num}
@@ -632,14 +649,14 @@ export default function HomePage() {
           <div className="flex flex-col items-start justify-between gap-6 rounded-2xl border border-status-err-line bg-status-err p-6 shadow-sm sm:flex-row sm:items-center sm:p-8">
             <div className="space-y-1.5">
               <span className="inline-flex rounded-full bg-[#922323] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white dark:bg-[#B83B3B]">
-                24×7 Emergency Helpline
+                {t.home.emergencyTag}
               </span>
               <h2 className="text-xl font-bold tracking-tight text-status-err-fg sm:text-2xl">
-                Need urgent care or campus directions?
+                {t.home.emergencyTitle}
               </h2>
               <p className="flex items-center gap-1.5 text-sm text-ink">
                 <MapPin className="h-4 w-4 shrink-0 text-status-err-fg" />
-                S.G. Highway Main Campus &amp; Cancer Hospital Wing, Ahmedabad
+                {t.home.emergencyAddress}
               </p>
             </div>
             <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:flex-wrap sm:gap-3">
@@ -654,7 +671,7 @@ export default function HomePage() {
                 href="/book"
                 className="btn-press inline-flex w-full items-center justify-center gap-2 rounded-lg border border-line-strong bg-surface px-5 py-3 text-sm font-semibold text-ink transition-colors duration-150 hover:bg-subtle sm:w-auto sm:py-2.5"
               >
-                Book OPD Visit
+                {t.home.bookOpdVisit}
               </Link>
             </div>
           </div>
@@ -671,20 +688,20 @@ export default function HomePage() {
             <div>
               <p className="text-sm font-bold text-ink">CarePlus Connect</p>
               <p className="text-xs text-ink-muted">
-                © 2026 Zydus Hospitals, Ahmedabad
+                {t.brand.rights}
               </p>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-6 text-xs font-semibold text-ink-muted">
             <Link href="/login?role=patient" className="transition-colors hover:text-accent">
-              Patient Portal
+              {t.nav.patientPortal}
             </Link>
             <Link href="/login?role=doctor" className="transition-colors hover:text-accent">
-              Doctor Portal
+              {t.nav.doctorPortal}
             </Link>
             <Link href="/login?role=admin" className="transition-colors hover:text-accent">
-              Admin &amp; DB View
+              {t.nav.adminDbView}
             </Link>
           </div>
         </div>
@@ -709,10 +726,10 @@ export default function HomePage() {
                 </div>
                 <div>
                   <p className="text-[11px] font-bold uppercase tracking-wider text-accent">
-                    Department Overview
+                    {t.home.deptOverview}
                   </p>
                   <h3 className="text-xl font-bold text-ink">
-                    {activeSpecialty.name}
+                    {t.specialties[activeSpecialty.key].name}
                   </h3>
                 </div>
               </div>
@@ -743,7 +760,7 @@ export default function HomePage() {
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
               <div className="rounded-xl border border-line bg-subtle p-4">
                 <p className="mb-2.5 text-xs font-bold uppercase tracking-wide text-ink">
-                  Conditions Treated
+                  {t.home.conditionsTreated}
                 </p>
                 <ul className="space-y-2 text-xs text-ink-muted">
                   {activeSpecialty.conditions.map((c) => (
@@ -756,7 +773,7 @@ export default function HomePage() {
               </div>
               <div className="rounded-xl border border-line bg-subtle p-4">
                 <p className="mb-2.5 text-xs font-bold uppercase tracking-wide text-ink">
-                  Diagnostics &amp; Services
+                  {t.home.diagnosticsServices}
                 </p>
                 <ul className="space-y-2 text-xs text-ink-muted">
                   {activeSpecialty.services.map((s) => (
@@ -771,7 +788,7 @@ export default function HomePage() {
 
             <div className="mt-4 rounded-xl border border-line bg-subtle p-4">
               <p className="mb-2.5 text-xs font-bold uppercase tracking-wide text-ink">
-                Specialist Doctors
+                {t.home.specialistDoctors}
               </p>
               <div className="flex flex-wrap gap-2">
                 {activeSpecialty.doctors.map((d) => (
@@ -787,14 +804,14 @@ export default function HomePage() {
                 onClick={() => setActiveSpecialty(null)}
                 className="btn-press rounded-lg border border-line-strong bg-surface px-4 py-2 text-xs font-semibold text-ink hover:bg-subtle"
               >
-                Close
+                {t.home.close}
               </button>
               <Link
                 href={`/book?dept=${encodeURIComponent(activeSpecialty.name)}`}
                 className="btn-press inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-2 text-xs font-semibold text-accent-fg hover:bg-accent-hover"
               >
                 <CalendarCheck className="h-4 w-4" />
-                Book {activeSpecialty.name}
+                {t.home.bookAppointment}
               </Link>
             </div>
           </div>
@@ -827,7 +844,7 @@ export default function HomePage() {
               </button>
               <div className="absolute bottom-4 left-6 right-6">
                 <h3 className="text-xl font-bold text-white">
-                  {activeService.title}
+                  {t.services[activeService.key].title}
                 </h3>
               </div>
             </div>
@@ -839,7 +856,7 @@ export default function HomePage() {
 
               <div className="rounded-xl border border-line bg-subtle p-4">
                 <p className="mb-2.5 text-xs font-bold uppercase tracking-wide text-ink">
-                  What You Get
+                  {t.home.whatYouGet}
                 </p>
                 <ul className="space-y-2 text-sm text-ink-muted">
                   {activeService.highlights.map((h) => (
@@ -853,7 +870,7 @@ export default function HomePage() {
 
               <div className="rounded-xl border border-line bg-subtle p-4">
                 <p className="mb-2.5 text-xs font-bold uppercase tracking-wide text-ink">
-                  How It Works
+                  {t.home.howItWorksHeading}
                 </p>
                 <ol className="space-y-2.5 text-sm text-ink-muted">
                   {activeService.steps.map((s, i) => (
@@ -872,13 +889,13 @@ export default function HomePage() {
                   onClick={() => setActiveService(null)}
                   className="btn-press rounded-lg border border-line-strong bg-surface px-4 py-2 text-xs font-semibold text-ink hover:bg-subtle"
                 >
-                  Close
+                  {t.home.close}
                 </button>
                 <Link
                   href={activeService.ctaHref}
                   className="btn-press inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-2 text-xs font-semibold text-accent-fg hover:bg-accent-hover"
                 >
-                  {activeService.ctaLabel}
+                  {t.services[activeService.key].cta}
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>

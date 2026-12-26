@@ -68,6 +68,8 @@ const config: Config = {
       fontFamily: {
         sans: [
           "var(--font-sans)",
+          "var(--font-gujarati)",
+          "var(--font-devanagari)",
           "Inter",
           "Segoe UI",
           "Noto Sans Gujarati",

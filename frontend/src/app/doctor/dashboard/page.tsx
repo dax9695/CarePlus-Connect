@@ -25,6 +25,7 @@ import {
   X,
   XCircle,
 } from "lucide-react";
+import { useAppPreferences } from "@/components/AppPreferences";
 import { LanguageSelector } from "@/components/LanguageSelector";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { portalApi, type AuthUser } from "@/lib/portal-api";
@@ -59,6 +60,7 @@ const STATUS_STYLE: Record<string, string> = {
 };
 
 export default function DoctorDashboardPage() {
+  const { t } = useAppPreferences();
   const router = useRouter();
   const [user, setUser] = useState<AuthUser | null>(null);
   const [checking, setChecking] = useState(true);
@@ -208,11 +210,11 @@ export default function DoctorDashboardPage() {
   }
 
   const kpis = [
-    { label: "Total Patients", val: dash?.stats?.total_today ?? 0, icon: Users },
-    { label: "Waiting Room", val: dash?.stats?.waiting ?? 0, icon: Clock },
-    { label: "In Consultation", val: dash?.stats?.consulting ?? 0, icon: HeartPulse },
-    { label: "Completed", val: dash?.stats?.completed ?? 0, icon: CheckCircle2 },
-    { label: "Cancelled", val: dash?.stats?.cancelled ?? 0, icon: XCircle },
+    { label: t.doctor.totalPatients, val: dash?.stats?.total_today ?? 0, icon: Users },
+    { label: t.doctor.waitingRoom, val: dash?.stats?.waiting ?? 0, icon: Clock },
+    { label: t.doctor.inConsultation, val: dash?.stats?.consulting ?? 0, icon: HeartPulse },
+    { label: t.doctor.completed, val: dash?.stats?.completed ?? 0, icon: CheckCircle2 },
+    { label: t.doctor.cancelled, val: dash?.stats?.cancelled ?? 0, icon: XCircle },
   ];
 
   return (
@@ -238,7 +240,7 @@ export default function DoctorDashboardPage() {
             <div>
               <p className="text-sm font-bold text-white">CarePlus Connect</p>
               <p className="text-[10px] font-semibold uppercase tracking-wider text-sidebar-muted">
-                Clinical Cockpit
+                {t.nav.clinicalCockpit}
               </p>
             </div>
           </div>
@@ -276,7 +278,7 @@ export default function DoctorDashboardPage() {
                 }`}
               >
                 <Icon className="h-4 w-4 shrink-0" strokeWidth={1.85} />
-                <span className="truncate">{item.label}</span>
+                <span className="truncate">{t.doctor.nav[item.id]}</span>
                 {typeof badgeCount === "number" && badgeCount > 0 && (
                   <span
                     className={`font-clinical-mono ml-auto rounded-full px-2 py-0.5 text-[10px] font-semibold ${
@@ -313,7 +315,7 @@ export default function DoctorDashboardPage() {
             className="btn-press mt-3 flex w-full items-center justify-center gap-2 rounded-lg border border-sidebar-border bg-white/5 py-2 text-xs font-semibold text-sidebar-muted transition-colors duration-150 hover:bg-white/10 hover:text-white"
           >
             <LogOut className="h-3.5 w-3.5" />
-            Sign Out
+            {t.nav.signOut}
           </button>
         </div>
       </aside>
@@ -336,7 +338,7 @@ export default function DoctorDashboardPage() {
                 </h2>
                 <span className="pill-ok hidden shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-semibold sm:inline-flex">
                   <span className="h-1.5 w-1.5 rounded-full bg-current" />
-                  On Duty
+                  {t.doctor.onDuty}
                 </span>
               </div>
               <p className="truncate text-[11px] text-ink-muted">
@@ -370,7 +372,7 @@ export default function DoctorDashboardPage() {
               className="btn-press inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-accent-fg transition-colors duration-150 hover:bg-accent-hover sm:flex-none"
             >
               <PhoneCall className="h-3.5 w-3.5" />
-              Call Next
+              {t.doctor.callNext}
             </button>
           </div>
         </header>
@@ -1114,11 +1116,11 @@ export default function DoctorDashboardPage() {
       >
         <div className="grid grid-cols-5 gap-1">
           {[
-            { id: "dashboard" as Section, label: "Home", icon: LayoutDashboard },
-            { id: "queue" as Section, label: "Queue", icon: Clock },
-            { id: "waiting" as Section, label: "Waiting", icon: Users },
-            { id: "patients" as Section, label: "Charts", icon: ClipboardList },
-            { id: "prescriptions" as Section, label: "Rx", icon: Pill },
+            { id: "dashboard" as Section, label: t.doctor.mobile.home, icon: LayoutDashboard },
+            { id: "queue" as Section, label: t.doctor.mobile.queue, icon: Clock },
+            { id: "waiting" as Section, label: t.doctor.mobile.waiting, icon: Users },
+            { id: "patients" as Section, label: t.doctor.mobile.charts, icon: ClipboardList },
+            { id: "prescriptions" as Section, label: t.doctor.mobile.rx, icon: Pill },
           ].map((item) => {
             const Icon = item.icon;
             const active = section === item.id;

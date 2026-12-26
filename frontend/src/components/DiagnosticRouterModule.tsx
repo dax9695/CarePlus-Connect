@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { api } from "@/lib/api";
 import type { RouteRecommendation } from "@/lib/types";
+import { useAppPreferences } from "./AppPreferences";
 
 const PACKAGE_STATIONS = [
   "Fasting Blood Sample",
@@ -26,6 +27,7 @@ interface DiagnosticRouterModuleProps {
 export function DiagnosticRouterModule({
   refreshSignal,
 }: DiagnosticRouterModuleProps) {
+  const { t } = useAppPreferences();
   const [completed, setCompleted] = useState<string[]>([]);
   const [route, setRoute] = useState<RouteRecommendation | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -64,7 +66,7 @@ export function DiagnosticRouterModule({
             <CheckCircle2 className="h-7 w-7" />
           </div>
           <h2 className="mt-4 text-2xl font-bold text-ink">
-            All 4 Checkups Complete
+            {t.modules.allComplete}
           </h2>
           <p className="mt-2 text-sm text-ink-muted">
             Your Zydus Gold Wellness results will appear in{" "}
@@ -84,7 +86,7 @@ export function DiagnosticRouterModule({
             <div className="space-y-2">
               <div className="pill-ok inline-flex items-center gap-1.5 rounded-full px-3 py-0.5 text-xs font-semibold">
                 <Sparkles className="h-3.5 w-3.5" />
-                Recommended Next Stop (Shortest Wait)
+                {t.modules.recommendedNext}
               </div>
               <h2 className="text-2xl font-bold text-ink sm:text-3xl">
                 {route.recommended_next.station_name}
@@ -106,7 +108,7 @@ export function DiagnosticRouterModule({
               className="btn-press inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-accent px-6 py-3 text-sm font-semibold text-accent-fg transition-colors hover:bg-accent-hover"
             >
               <Check className="h-4 w-4" />
-              Mark Done
+              {t.modules.markDone}
             </button>
           </div>
         )
@@ -125,7 +127,7 @@ export function DiagnosticRouterModule({
               onClick={() => setCompleted([])}
               className="text-xs font-semibold text-accent hover:underline"
             >
-              Reset
+              {t.modules.reset}
             </button>
           )}
         </div>

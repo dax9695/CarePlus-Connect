@@ -32,7 +32,7 @@ const LANGS: Array<{ code: AppLanguage; label: string }> = [
 ];
 
 export function LabExplainerModule({ refreshSignal }: LabExplainerModuleProps) {
-  const { lang, setLang } = useAppPreferences();
+  const { lang, setLang, t } = useAppPreferences();
   const [codeInput, setCodeInput] = useState<string>("");
   const [activeCode, setActiveCode] = useState<string | null>(null);
   const [explanation, setExplanation] = useState<LabExplanation | null>(null);
@@ -116,7 +116,7 @@ export function LabExplainerModule({ refreshSignal }: LabExplainerModuleProps) {
               type="text"
               value={codeInput}
               onChange={(e) => setCodeInput(e.target.value.toUpperCase())}
-              placeholder="Enter Report Code (e.g., ZYD-LAB-2401)"
+              placeholder={t.modules.labPlaceholder}
               className="font-clinical-mono w-full rounded-lg border py-2.5 pl-10 pr-4 text-sm font-medium uppercase placeholder:font-sans placeholder:normal-case"
             />
           </div>
@@ -125,7 +125,7 @@ export function LabExplainerModule({ refreshSignal }: LabExplainerModuleProps) {
             disabled={loading || !codeInput.trim()}
             className="btn-press rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-accent-fg transition-colors duration-150 hover:bg-accent-hover disabled:opacity-50"
           >
-            {loading ? <RefreshCw className="h-4 w-4 animate-spin" /> : "Lookup"}
+            {loading ? <RefreshCw className="h-4 w-4 animate-spin" /> : t.modules.labLookup}
           </button>
         </form>
 
@@ -158,14 +158,14 @@ export function LabExplainerModule({ refreshSignal }: LabExplainerModuleProps) {
             <FileSearch className="h-6 w-6" />
           </div>
           <h2 className="mt-4 text-lg font-bold text-ink">
-            Find Your Lab Report
+            {t.modules.labTitle}
           </h2>
           <p className="mx-auto mt-1.5 max-w-md text-sm text-ink-muted">
-            Enter the exact report code from your receipt or SMS to read a calm, plain-language breakdown in English, ગુજરાતી, or हिंदी.
+            {t.modules.labSub}
           </p>
           <p className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-line bg-subtle px-3 py-1 text-xs text-ink-muted">
             <Lock className="h-3 w-3 text-accent" />
-            Private lookup — only your report is retrieved.
+            {t.modules.labPrivacy}
           </p>
         </div>
       )}

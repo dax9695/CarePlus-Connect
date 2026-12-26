@@ -8,6 +8,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { getTranslations } from "@/lib/i18n";
 
 export type ThemeMode = "light" | "dark";
 export type AppLanguage = "en" | "gu" | "hi";
@@ -18,6 +19,7 @@ interface AppPreferencesValue {
   toggleTheme: () => void;
   lang: AppLanguage;
   setLang: (next: AppLanguage) => void;
+  t: ReturnType<typeof getTranslations>;
 }
 
 const AppPreferencesContext = createContext<AppPreferencesValue>({
@@ -26,6 +28,7 @@ const AppPreferencesContext = createContext<AppPreferencesValue>({
   toggleTheme: () => {},
   lang: "en",
   setLang: () => {},
+  t: getTranslations("en"),
 });
 
 function applyThemeToDom(mode: ThemeMode) {
@@ -33,6 +36,11 @@ function applyThemeToDom(mode: ThemeMode) {
   const root = document.documentElement;
   root.classList.toggle("dark", mode === "dark");
   root.classList.toggle("light", mode === "light");
+}
+
+function applyLangToDom(lang: AppLanguage) {
+  if (typeof document === "undefined") return;
+  document.documentElement.lang = lang;
 }
 
 export function AppPreferencesProvider({ children }: { children: ReactNode }) {
@@ -49,6 +57,7 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
       const savedLang = localStorage.getItem("zydus_lang") as AppLanguage | null;
       if (savedLang === "en" || savedLang === "gu" || savedLang === "hi") {
         setLangState(savedLang);
+        applyLangToDom(savedLang);
       }
     } catch {
       applyThemeToDom("light");
@@ -80,6 +89,7 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
 
   const setLang = useCallback((next: AppLanguage) => {
     setLangState(next);
+    applyLangToDom(next);
     try {
       localStorage.setItem("zydus_lang", next);
     } catch {
@@ -87,9 +97,11 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const t = getTranslations(lang);
+
   return (
     <AppPreferencesContext.Provider
-      value={{ theme, setTheme, toggleTheme, lang, setLang }}
+      value={{ theme, setTheme, toggleTheme, lang, setLang, t }}
     >
       {children}
     </AppPreferencesContext.Provider>

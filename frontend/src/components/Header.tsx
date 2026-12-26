@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Activity } from "lucide-react";
+import { useAppPreferences } from "./AppPreferences";
 import { LanguageSelector } from "./LanguageSelector";
 import { RoleSwitcher } from "./RoleSwitcher";
 import { ThemeToggle } from "./ThemeToggle";
@@ -11,6 +12,8 @@ interface HeaderProps {
 }
 
 export function Header({ apiOnline }: HeaderProps) {
+  const { t } = useAppPreferences();
+
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-surface shadow-[0_1px_3px_rgba(15,42,54,0.06)]">
       <div className="h-[3px] w-full bg-accent" />
@@ -29,7 +32,7 @@ export function Header({ apiOnline }: HeaderProps) {
                   apiOnline ? "bg-[#2A6049] dark:bg-[#68D391]" : "bg-[#9B2C2C] dark:bg-[#FC8181]"
                 }`}
               />
-              <span>{apiOnline ? "Live" : "Offline"} · Ahmedabad</span>
+              <span>{apiOnline ? t.brand.live : t.brand.offline} · {t.brand.shortLoc}</span>
             </div>
           </div>
         </Link>

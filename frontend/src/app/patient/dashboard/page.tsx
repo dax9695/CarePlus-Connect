@@ -19,6 +19,7 @@ import {
   User,
   X,
 } from "lucide-react";
+import { useAppPreferences } from "@/components/AppPreferences";
 import { CampusWayfinderModule } from "@/components/CampusWayfinderModule";
 import { DiagnosticRouterModule } from "@/components/DiagnosticRouterModule";
 import { LabExplainerModule } from "@/components/LabExplainerModule";
@@ -61,6 +62,7 @@ function statusPillClass(status?: string) {
 }
 
 export default function PatientDashboardPage() {
+  const { t } = useAppPreferences();
   const router = useRouter();
   const [user, setUser] = useState<AuthUser | null>(null);
   const [checking, setChecking] = useState(true);
@@ -231,7 +233,7 @@ export default function PatientDashboardPage() {
             <div>
               <p className="text-sm font-bold text-white">CarePlus Connect</p>
               <p className="text-[10px] font-semibold uppercase tracking-wider text-sidebar-muted">
-                Patient Portal
+                {t.nav.patientPortal}
               </p>
             </div>
           </div>
@@ -261,7 +263,7 @@ export default function PatientDashboardPage() {
                 }`}
               >
                 <Icon className="h-4 w-4 shrink-0" strokeWidth={1.85} />
-                <span className="truncate">{item.label}</span>
+                <span className="truncate">{t.patient.nav[item.id]}</span>
                 {item.id === "notifications" && (dash?.unread_notifications || 0) > 0 && (
                   <span className="ml-auto rounded-full bg-[#C94949] px-1.5 py-0.5 font-clinical-mono text-[10px] font-bold text-white">
                     {dash.unread_notifications}
@@ -277,7 +279,7 @@ export default function PatientDashboardPage() {
           className="btn-press mt-4 flex items-center gap-3 rounded-lg border border-sidebar-border bg-white/5 px-3 py-2.5 text-sm font-medium text-sidebar-muted transition-colors duration-150 hover:bg-white/10 hover:text-white"
         >
           <LogOut className="h-4 w-4" />
-          Sign Out
+          {t.nav.signOut}
         </button>
       </aside>
 
@@ -316,7 +318,7 @@ export default function PatientDashboardPage() {
             <ThemeToggle />
             <span className="pill-ok hidden items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold md:inline-flex">
               <span className="h-1.5 w-1.5 rounded-full bg-current" />
-              Live 10s
+              {t.patient.liveSync}
             </span>
           </div>
         </header>
@@ -339,13 +341,13 @@ export default function PatientDashboardPage() {
                 <div className="grid sm:grid-cols-12">
                   <div className="flex flex-col justify-center p-6 sm:col-span-7 sm:p-8">
                     <span className="pill-info inline-flex w-fit rounded-full px-2.5 py-0.5 text-[11px] font-semibold">
-                      Patient Companion
+                      {t.patient.companion}
                     </span>
                     <h3 className="mt-3 text-2xl font-bold tracking-tight text-ink">
-                      Good to see you, {user?.name?.split(" ")[0]}
+                      {t.patient.greeting} {user?.name?.split(" ")[0]}
                     </h3>
                     <p className="mt-1.5 max-w-md text-sm leading-relaxed text-ink-muted">
-                      Track your live OPD queue, schedule appointments, navigate campus blocks, and review AI-explained lab reports.
+                      {t.patient.welcomeDesc}
                     </p>
                   </div>
                   <div className="hidden border-l border-line bg-subtle sm:col-span-5 sm:block">
@@ -360,19 +362,19 @@ export default function PatientDashboardPage() {
 
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-6">
                 <div className="clinical-card kpi-stripe-petrol col-span-2 p-5 sm:col-span-1 sm:p-6">
-                  <p className="text-xs font-semibold text-ink-muted">Patient ID</p>
+                  <p className="text-xs font-semibold text-ink-muted">{t.patient.patientId}</p>
                   <p className="font-clinical-mono mt-2 text-2xl font-semibold text-accent">
                     {dash?.patient?.patient_code || "—"}
                   </p>
                 </div>
                 <div className="clinical-card kpi-stripe-sage p-5 sm:p-6">
-                  <p className="text-xs font-semibold text-ink-muted">Appointments</p>
+                  <p className="text-xs font-semibold text-ink-muted">{t.patient.appointments}</p>
                   <p className="font-clinical-mono mt-2 text-2xl font-semibold text-ink">
                     {dash?.total_appointments ?? 0}
                   </p>
                 </div>
                 <div className="clinical-card kpi-stripe-amber p-5 sm:p-6">
-                  <p className="text-xs font-semibold text-ink-muted">Unread Alerts</p>
+                  <p className="text-xs font-semibold text-ink-muted">{t.patient.unreadAlerts}</p>
                   <p className="font-clinical-mono mt-2 text-2xl font-semibold text-status-warn-fg">
                     {dash?.unread_notifications ?? 0}
                   </p>
@@ -784,11 +786,11 @@ export default function PatientDashboardPage() {
       >
         <div className="grid grid-cols-5 gap-1">
           {[
-            { id: "dashboard" as Section, label: "Home", icon: LayoutDashboard },
-            { id: "book" as Section, label: "Book", icon: CalendarPlus },
-            { id: "queue" as Section, label: "Queue", icon: Clock },
-            { id: "labs" as Section, label: "Labs", icon: FileText },
-            { id: "map" as Section, label: "Map", icon: Compass },
+            { id: "dashboard" as Section, label: t.patient.mobile.home, icon: LayoutDashboard },
+            { id: "book" as Section, label: t.patient.mobile.book, icon: CalendarPlus },
+            { id: "queue" as Section, label: t.patient.mobile.queue, icon: Clock },
+            { id: "labs" as Section, label: t.patient.mobile.labs, icon: FileText },
+            { id: "map" as Section, label: t.patient.mobile.map, icon: Compass },
           ].map((item) => {
             const Icon = item.icon;
             const active = section === item.id;

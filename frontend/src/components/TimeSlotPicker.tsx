@@ -11,6 +11,7 @@ import {
   Sunrise,
   Sunset,
 } from "lucide-react";
+import { useAppPreferences } from "./AppPreferences";
 
 export interface SlotItem {
   time: string;
@@ -44,6 +45,7 @@ export function TimeSlotPicker({
   onRefresh,
   label = "Pick Available Time Slot",
 }: TimeSlotPickerProps) {
+  const { t } = useAppPreferences();
   const [bookedAlert, setBookedAlert] = useState<string | null>(null);
 
   const availableCount = slots.filter((s) => s.available).length;
@@ -85,11 +87,11 @@ export function TimeSlotPicker({
           {slots.length > 0 && (
             <>
               <span className="pill-ok font-clinical-mono inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold">
-                {availableCount} Open
+                {availableCount} {t.modules.openSlots}
               </span>
               {bookedCount > 0 && (
                 <span className="pill-err font-clinical-mono inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold">
-                  {bookedCount} Booked
+                  {bookedCount} {t.modules.bookedSlots}
                 </span>
               )}
             </>
@@ -101,7 +103,7 @@ export function TimeSlotPicker({
               className="btn-press inline-flex items-center gap-1 rounded-lg border border-line bg-surface px-2.5 py-1 text-[11px] font-semibold text-ink-muted hover:text-ink"
             >
               <RefreshCw className={`h-3 w-3 ${loading ? "animate-spin" : ""}`} />
-              Refresh
+              {t.modules.refresh}
             </button>
           )}
         </div>
@@ -111,15 +113,15 @@ export function TimeSlotPicker({
       <div className="flex flex-wrap items-center gap-4 rounded-lg border border-line bg-subtle px-3.5 py-2 text-[11px] font-medium text-ink-muted">
         <span className="inline-flex items-center gap-1.5">
           <span className="h-2.5 w-2.5 rounded-sm border border-status-ok-line bg-status-ok" />
-          Available
+          {t.modules.available}
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span className="h-2.5 w-2.5 rounded-sm bg-accent" />
-          Selected
+          {t.modules.selected}
         </span>
         <span className="inline-flex items-center gap-1.5 text-status-err-fg">
           <span className="h-2.5 w-2.5 rounded-sm border border-status-err-line bg-status-err" />
-          Booked
+          {t.modules.bookedSlots}
         </span>
       </div>
 

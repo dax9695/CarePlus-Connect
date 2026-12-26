@@ -21,6 +21,8 @@ import {
   User,
   UserPlus,
 } from "lucide-react";
+import { useAppPreferences } from "@/components/AppPreferences";
+import { LanguageSelector } from "@/components/LanguageSelector";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { TimeSlotPicker } from "@/components/TimeSlotPicker";
 import { portalApi, type AuthUser } from "@/lib/portal-api";
@@ -87,6 +89,7 @@ function PasswordChecklist({ password }: { password: string }) {
 }
 
 function BookAppointmentContent() {
+  const { t } = useAppPreferences();
   const router = useRouter();
   const params = useSearchParams();
   const initialDeptName = params.get("dept") || "";
@@ -315,12 +318,13 @@ function BookAppointmentContent() {
                 CarePlus <span className="text-accent">Connect</span>
               </p>
               <p className="text-[11px] text-ink-muted">
-                Patient OPD Booking
+                {t.book.headerSub}
               </p>
             </div>
           </Link>
 
           <div className="flex items-center gap-2">
+            <LanguageSelector compact />
             <ThemeToggle />
             {user && (
               <button
@@ -732,13 +736,13 @@ function BookAppointmentContent() {
             <div>
               <span className="pill-info inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold">
                 <CalendarCheck className="h-3.5 w-3.5" />
-                OPD Appointment Booking
+                {t.book.badge}
               </span>
               <h1 className="mt-2 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-                Schedule Your Visit
+                {t.book.title}
               </h1>
               <p className="mt-1 text-sm text-ink-muted">
-                Choose your department, specialist, date, and available time slot to receive an instant digital token.
+                {t.book.subtitle}
               </p>
             </div>
 
@@ -756,7 +760,7 @@ function BookAppointmentContent() {
                 <div>
                   <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-ink">
                     <Stethoscope className="h-3.5 w-3.5 text-accent" />
-                    1. Select Department
+                    {t.book.step1}
                   </label>
                   <select
                     required
@@ -775,7 +779,7 @@ function BookAppointmentContent() {
                 <div>
                   <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-ink">
                     <User className="h-3.5 w-3.5 text-accent" />
-                    2. Select Specialist
+                    {t.book.step2}
                   </label>
                   <select
                     required
@@ -807,7 +811,7 @@ function BookAppointmentContent() {
               <div>
                 <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-ink">
                   <Calendar className="h-3.5 w-3.5 text-accent" />
-                  3. Choose Appointment Date
+                  {t.book.step3}
                 </label>
                 <input
                   type="date"
@@ -825,17 +829,17 @@ function BookAppointmentContent() {
                 onSelect={setSelectedSlot}
                 loading={slotsLoading}
                 onRefresh={() => loadSlots(doctorId, apptDate)}
-                label="4. Pick Available Time Slot"
+                label={t.book.step4}
               />
 
               <div>
                 <label className="mb-1.5 block text-xs font-semibold text-ink">
-                  Reason for Visit (Optional)
+                  {t.book.reason}
                 </label>
                 <input
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
-                  placeholder="e.g., Follow-up, BP check, routine consultation..."
+                  placeholder={t.book.reasonPlaceholder}
                   className="w-full rounded-lg border px-3.5 py-2.5 text-sm"
                 />
               </div>
@@ -848,12 +852,12 @@ function BookAppointmentContent() {
                 {loading ? (
                   <span className="inline-flex items-center gap-2">
                     <RefreshCw className="h-4 w-4 animate-spin" />
-                    Confirming...
+                    ...
                   </span>
                 ) : selectedSlot ? (
-                  `Confirm Appointment (${format12Hour(selectedSlot)}) & Get Token`
+                  `${t.book.confirm} (${format12Hour(selectedSlot)})`
                 ) : (
-                  "Select an Available Time Slot"
+                  t.book.selectSlot
                 )}
               </button>
             </form>

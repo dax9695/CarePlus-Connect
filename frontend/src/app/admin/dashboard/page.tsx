@@ -19,6 +19,7 @@ import {
   X,
 } from "lucide-react";
 import { AnalyticsDashboard } from "@/components/AnalyticsDashboard";
+import { useAppPreferences } from "@/components/AppPreferences";
 import { DataManagerForms } from "@/components/DataManagerForms";
 import { LanguageSelector } from "@/components/LanguageSelector";
 import { RoleSwitcher } from "@/components/RoleSwitcher";
@@ -49,6 +50,7 @@ const NAV: Array<{ id: Section; label: string; icon: typeof LayoutDashboard }> =
 ];
 
 export default function AdminDashboardPage() {
+  const { t } = useAppPreferences();
   const router = useRouter();
   const [user, setUser] = useState<AuthUser | null>(null);
   const [checking, setChecking] = useState(true);
@@ -219,7 +221,7 @@ export default function AdminDashboardPage() {
             <div>
               <p className="text-sm font-bold text-white">CarePlus Connect</p>
               <p className="text-[10px] font-semibold uppercase tracking-wider text-sidebar-muted">
-                Admin &amp; DB
+                {t.nav.adminPortal}
               </p>
             </div>
           </div>
@@ -249,7 +251,7 @@ export default function AdminDashboardPage() {
                 }`}
               >
                 <Icon className="h-4 w-4 shrink-0" strokeWidth={1.85} />
-                <span className="truncate">{item.label}</span>
+                <span className="truncate">{t.admin.nav[item.id]}</span>
               </button>
             );
           })}
@@ -260,7 +262,7 @@ export default function AdminDashboardPage() {
           className="btn-press mt-4 flex items-center gap-3 rounded-lg border border-sidebar-border bg-white/5 px-3 py-2.5 text-sm font-medium text-sidebar-muted transition-colors duration-150 hover:bg-white/10 hover:text-white"
         >
           <LogOut className="h-4 w-4" />
-          Sign Out
+          {t.nav.signOut}
         </button>
       </aside>
 
@@ -277,7 +279,7 @@ export default function AdminDashboardPage() {
             </button>
             <div className="min-w-0">
               <h2 className="truncate text-sm font-bold text-ink sm:text-base">
-                {NAV.find((n) => n.id === section)?.label}
+                {t.admin.nav[section]}
               </h2>
               <p className="truncate text-[11px] text-ink-muted">
                 {user?.name} · {overview?.db_engine || "Checking DB..."}
@@ -315,13 +317,13 @@ export default function AdminDashboardPage() {
             <div className="animate-fade-up space-y-6">
               <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
                 {[
-                  { label: "Total Users", val: overview.counts.users, stripe: "kpi-stripe-petrol" },
-                  { label: "Patients", val: overview.counts.patients, stripe: "kpi-stripe-sage" },
-                  { label: "Doctors", val: overview.counts.doctors, stripe: "kpi-stripe-slate" },
-                  { label: "Departments", val: overview.counts.departments, stripe: "kpi-stripe-petrol" },
-                  { label: "Today's Appts", val: overview.counts.appointments_today, stripe: "kpi-stripe-amber" },
-                  { label: "Waiting Now", val: overview.counts.waiting_today, stripe: "kpi-stripe-clay" },
-                  { label: "Consultations", val: overview.counts.consultations, stripe: "kpi-stripe-sage" },
+                  { label: t.admin.totalUsers, val: overview.counts.users, stripe: "kpi-stripe-petrol" },
+                  { label: t.admin.patients, val: overview.counts.patients, stripe: "kpi-stripe-sage" },
+                  { label: t.admin.doctors, val: overview.counts.doctors, stripe: "kpi-stripe-slate" },
+                  { label: t.admin.departments, val: overview.counts.departments, stripe: "kpi-stripe-petrol" },
+                  { label: t.admin.todaysAppts, val: overview.counts.appointments_today, stripe: "kpi-stripe-amber" },
+                  { label: t.admin.waitingNow, val: overview.counts.waiting_today, stripe: "kpi-stripe-clay" },
+                  { label: t.admin.consultations, val: overview.counts.consultations, stripe: "kpi-stripe-sage" },
                 ].map((k) => (
                   <div key={k.label} className={`clinical-card ${k.stripe} p-6`}>
                     <p className="text-xs font-semibold text-ink-muted">{k.label}</p>
@@ -827,11 +829,11 @@ export default function AdminDashboardPage() {
       >
         <div className="grid grid-cols-5 gap-1">
           {[
-            { id: "dashboard" as Section, label: "Home", icon: LayoutDashboard },
-            { id: "patients" as Section, label: "Patients", icon: Users },
-            { id: "doctors" as Section, label: "Doctors", icon: Stethoscope },
-            { id: "appointments" as Section, label: "Appts", icon: Calendar },
-            { id: "tools" as Section, label: "Tools", icon: FileUp },
+            { id: "dashboard" as Section, label: t.admin.mobile.home, icon: LayoutDashboard },
+            { id: "patients" as Section, label: t.admin.mobile.patients, icon: Users },
+            { id: "doctors" as Section, label: t.admin.mobile.doctors, icon: Stethoscope },
+            { id: "appointments" as Section, label: t.admin.mobile.appts, icon: Calendar },
+            { id: "tools" as Section, label: t.admin.mobile.tools, icon: FileUp },
           ].map((item) => {
             const Icon = item.icon;
             const active = section === item.id;
