@@ -262,7 +262,7 @@ export default function AdminDashboardPage() {
 
       {/* Main Content */}
       <div className="flex flex-1 flex-col min-w-0">
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-violet-500/20 bg-[#141024]/85 px-4 py-3.5 backdrop-blur-md sm:px-6">
+        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-violet-500/20 bg-[#141024]/95 px-4 py-3.5 sm:px-6">
           <div className="flex items-center gap-3">
             <button onClick={() => setSidebarOpen(true)} className="lg:hidden text-slate-300">
               <Menu className="h-5 w-5" />

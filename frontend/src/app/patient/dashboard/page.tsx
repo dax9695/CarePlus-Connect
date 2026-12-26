@@ -23,6 +23,7 @@ import { CampusWayfinderModule } from "@/components/CampusWayfinderModule";
 import { DiagnosticRouterModule } from "@/components/DiagnosticRouterModule";
 import { LabExplainerModule } from "@/components/LabExplainerModule";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { TimeSlotPicker } from "@/components/TimeSlotPicker";
 import { portalApi, type AuthUser } from "@/lib/portal-api";
 
 type Section =
@@ -272,7 +273,7 @@ export default function PatientDashboardPage() {
 
       {/* Main Content */}
       <div className="flex flex-1 flex-col min-w-0">
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-white/10 bg-[#0D1117]/85 px-4 py-3.5 backdrop-blur-md sm:px-6">
+        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-white/10 bg-[#0D1117]/95 px-4 py-3.5 sm:px-6">
           <div className="flex items-center gap-3">
             <button onClick={() => setSidebarOpen(true)} className="lg:hidden text-slate-300">
               <Menu className="h-5 w-5" />
@@ -445,30 +446,19 @@ export default function PatientDashboardPage() {
                   className="w-full rounded-xl border px-3.5 py-3 text-sm"
                 />
               </div>
-              {slots.length > 0 && (
-                <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-300">Available Time Slots</label>
-                  <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
-                    {slots.map((s) => (
-                      <button
-                        type="button"
-                        key={s.time}
-                        disabled={!s.available}
-                        onClick={() => setBookSlot(s.time)}
-                        className={`rounded-lg py-2 text-xs font-bold transition ${
-                          bookSlot === s.time
-                            ? "bg-cyan-500 text-white"
-                            : s.available
-                            ? "bg-[#141920] text-slate-200 hover:bg-cyan-500/20"
-                            : "bg-slate-800/50 text-slate-600 line-through"
-                        }`}
-                      >
-                        {s.time}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
+              <TimeSlotPicker
+                slots={slots}
+                selectedSlot={bookSlot}
+                onSelect={setBookSlot}
+                onRefresh={() => {
+                  if (bookDoctorId && bookDate) {
+                    portalApi.patientSlots(Number(bookDoctorId), bookDate).then((res) => {
+                      setSlots(res.slots || []);
+                    });
+                  }
+                }}
+                label="Available Time Slots"
+              />
               <div>
                 <label className="mb-1 block text-xs font-semibold text-slate-300">Reason for Visit</label>
                 <input

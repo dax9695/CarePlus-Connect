@@ -253,27 +253,17 @@ export default function DoctorDashboardPage() {
 
   return (
     <div className="relative flex min-h-screen overflow-x-hidden">
-      {/* Subtle, eye-soothing colorful clinical aurora */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
-      >
-        <div className="animate-aurora-a absolute -left-24 -top-24 h-96 w-96 rounded-full bg-rose-500/18 blur-[120px]" />
-        <div className="animate-aurora-b absolute -right-24 top-10 h-[28rem] w-[28rem] rounded-full bg-sky-500/20 blur-[120px]" />
-        <div className="animate-aurora-c absolute bottom-0 left-1/3 h-80 w-80 rounded-full bg-emerald-500/14 blur-[120px]" />
-      </div>
-
       {/* Mobile Sidebar Backdrop */}
       {sidebarOpen && (
         <div
           onClick={() => setSidebarOpen(false)}
-          className="fixed inset-0 z-30 bg-black/60 backdrop-blur-sm lg:hidden"
+          className="fixed inset-0 z-30 bg-black/70 lg:hidden"
         />
       )}
 
       {/* Real-World Clinical Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-white/10 bg-[#0A1322]/95 p-4 backdrop-blur-xl transition-transform lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-white/10 bg-[#0A1322] p-4 transition-transform lg:static lg:translate-x-0 ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -376,7 +366,7 @@ export default function DoctorDashboardPage() {
       {/* Main Clinical Canvas */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Crisp Top Header Bar */}
-        <header className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-[#0B1322]/85 px-4 py-3.5 backdrop-blur-xl sm:px-6">
+        <header className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-[#0B1322]/95 px-4 py-3.5 sm:px-6">
           <div className="flex items-center gap-3">
             <button
               onClick={() => setSidebarOpen(true)}
@@ -895,7 +885,7 @@ export default function DoctorDashboardPage() {
 
       {/* Patient Detail Drawer */}
       {selectedPatient && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm animate-fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 animate-fade-in">
           <div className="card-3d max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-3xl p-6 animate-scale-in">
             <div className="flex items-start justify-between">
               <div>
@@ -953,7 +943,7 @@ export default function DoctorDashboardPage() {
 
       {/* Consultation & Prescription Modal */}
       {consultAppt && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm animate-fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 animate-fade-in">
           <form
             onSubmit={submitConsultation}
             className="card-3d max-h-[90vh] w-full max-w-2xl space-y-4 overflow-y-auto rounded-3xl p-6 animate-scale-in"

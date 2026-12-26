@@ -226,16 +226,6 @@ function LoginContent() {
 
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-x-hidden px-4 py-8">
-      {/* Ambient Aurora */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
-      >
-        <div className="animate-aurora-a absolute -left-24 -top-20 h-96 w-96 rounded-full bg-cyan-500/20 blur-[110px]" />
-        <div className="animate-aurora-b absolute -right-24 top-10 h-[28rem] w-[28rem] rounded-full bg-violet-500/20 blur-[120px]" />
-        <div className="animate-aurora-c absolute bottom-0 left-1/3 h-80 w-80 rounded-full bg-rose-500/18 blur-[110px]" />
-      </div>
-
       <div className="card-3d animate-fade-up grid w-full max-w-5xl overflow-hidden rounded-[2rem] lg:grid-cols-12">
         {/* LEFT: Dynamic Role-Specific Visual Showcase */}
         <div className="relative hidden min-h-[600px] overflow-hidden lg:col-span-5 lg:block">
@@ -435,6 +425,20 @@ function LoginContent() {
                   </div>
                 </div>
                 <PasswordChecklist />
+                {newPassword.length > 0 && !allChecksPass && (
+                  <p className="rounded-lg border border-amber-500/35 bg-amber-500/15 px-3 py-1.5 text-[11px] font-semibold text-amber-300">
+                    ⚠ Password weak hai — missing:{" "}
+                    {activePwChecks
+                      .filter((c) => !c.ok)
+                      .map((c) => c.label)
+                      .join(", ")}
+                  </p>
+                )}
+                {newPassword.length > 0 && allChecksPass && (
+                  <p className="rounded-lg border border-emerald-500/35 bg-emerald-500/15 px-3 py-1.5 text-[11px] font-semibold text-emerald-300">
+                    ✓ Strong password! All rules verified.
+                  </p>
+                )}
                 <button
                   type="submit"
                   disabled={loading}
@@ -520,24 +524,9 @@ function LoginContent() {
               </div>
 
               <div>
-                <div className="mb-1.5 flex items-center justify-between">
-                  <label className="block text-xs font-semibold text-slate-300">
-                    Password
-                  </label>
-                  {mode === "login" && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMode("forgot");
-                        setResetStep(1);
-                        setError(null);
-                      }}
-                      className="text-xs font-semibold text-cyan-300 hover:underline"
-                    >
-                      Forgot Password?
-                    </button>
-                  )}
-                </div>
+                <label className="mb-1.5 block text-xs font-semibold text-slate-300">
+                  Password
+                </label>
                 <div className="relative">
                   <Lock className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                   <input
@@ -557,10 +546,43 @@ function LoginContent() {
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
-              </div>
 
-              {/* Show live strong password checklist on register (and when typing non-empty on login for visibility) */}
-              {mode === "register" && <PasswordChecklist />}
+                {/* Live auto-verifying password rules directly below password box */}
+                <div className="mt-2.5 space-y-2">
+                  <PasswordChecklist />
+                  {password.length > 0 && !allChecksPass && (
+                    <p className="rounded-lg border border-amber-500/35 bg-amber-500/15 px-3 py-1.5 text-[11px] font-semibold text-amber-300">
+                      ⚠ Password weak hai — missing:{" "}
+                      {activePwChecks
+                        .filter((c) => !c.ok)
+                        .map((c) => c.label)
+                        .join(", ")}
+                    </p>
+                  )}
+                  {password.length > 0 && allChecksPass && (
+                    <p className="rounded-lg border border-emerald-500/35 bg-emerald-500/15 px-3 py-1.5 text-[11px] font-semibold text-emerald-300">
+                      ✓ Strong password! All rules verified.
+                    </p>
+                  )}
+                </div>
+
+                {/* Forgot Password moved neatly BELOW password & rules */}
+                {mode === "login" && (
+                  <div className="mt-2.5 text-right">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMode("forgot");
+                        setResetStep(1);
+                        setError(null);
+                      }}
+                      className="text-xs font-semibold text-cyan-300 hover:underline"
+                    >
+                      Forgot Password?
+                    </button>
+                  </div>
+                )}
+              </div>
 
               <button
                 type="submit"
