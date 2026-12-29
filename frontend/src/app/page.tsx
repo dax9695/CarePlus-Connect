@@ -1,33 +1,28 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import {
-  Activity,
   ArrowRight,
+  ArrowUpRight,
   Bone,
   Brain,
-  Building2,
+  Calendar,
   CalendarCheck,
   CheckCircle2,
   Clock,
   FileText,
   HeartPulse,
-  Languages,
   MapPin,
   Menu,
   Phone,
   Ribbon,
-  Route,
-  ShieldCheck,
-  Sparkles,
   Stethoscope,
   X,
 } from "lucide-react";
 import { useAppPreferences } from "@/components/AppPreferences";
 import { CarePlusLogo } from "@/components/CarePlusLogo";
 import { LanguageSelector } from "@/components/LanguageSelector";
-import { RoleSwitcher } from "@/components/RoleSwitcher";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import {
   Button,
@@ -38,12 +33,10 @@ import {
 } from "@/components/ui";
 
 type SpecialtyKey = "cardiac" | "neuro" | "gastro" | "ortho" | "onco";
-type ServiceKey = "queue" | "consult" | "labs";
 
 interface SpecialtyInfo {
   key: SpecialtyKey;
   name: string;
-  desc: string;
   icon: typeof HeartPulse;
   tileClass: string;
   wing: string;
@@ -54,25 +47,10 @@ interface SpecialtyInfo {
   doctors: string[];
 }
 
-interface ServiceInfo {
-  key: ServiceKey;
-  title: string;
-  tag: string;
-  desc: string;
-  image: string;
-  icon: typeof Clock;
-  overview: string;
-  highlights: string[];
-  steps: string[];
-  ctaLabel: string;
-  ctaHref: string;
-}
-
 const SPECIALTIES: SpecialtyInfo[] = [
   {
     key: "cardiac",
     name: "Cardiac Sciences",
-    desc: "Preventive cardiology, 2D Echo, ECG & interventional heart care.",
     icon: HeartPulse,
     tileClass: "tile-cardiac",
     wing: "OPD Block A · 2nd Floor (Rooms 201–208)",
@@ -100,7 +78,6 @@ const SPECIALTIES: SpecialtyInfo[] = [
   {
     key: "neuro",
     name: "Neurology",
-    desc: "Brain, spine, stroke recovery & headache specialist clinics.",
     icon: Brain,
     tileClass: "tile-neuro",
     wing: "OPD Block A · 3rd Floor (Rooms 301–308)",
@@ -128,7 +105,6 @@ const SPECIALTIES: SpecialtyInfo[] = [
   {
     key: "gastro",
     name: "Gastroenterology",
-    desc: "Digestive health, liver wellness & endoscopic diagnostics.",
     icon: Stethoscope,
     tileClass: "tile-gastro",
     wing: "OPD Block A · 1st Floor (Rooms 104–108)",
@@ -156,7 +132,6 @@ const SPECIALTIES: SpecialtyInfo[] = [
   {
     key: "ortho",
     name: "Orthopedics",
-    desc: "Joint replacement, sports injury & spine rehabilitation.",
     icon: Bone,
     tileClass: "tile-ortho",
     wing: "OPD Block A · 1st Floor (Rooms 110–114)",
@@ -184,7 +159,6 @@ const SPECIALTIES: SpecialtyInfo[] = [
   {
     key: "onco",
     name: "Oncology",
-    desc: "Dedicated Cancer Wing with compassionate multidisciplinary care.",
     icon: Ribbon,
     tileClass: "tile-onco",
     wing: "CarePlus Oncology Wing (Floors 1–2 via AC Skybridge)",
@@ -211,191 +185,188 @@ const SPECIALTIES: SpecialtyInfo[] = [
   },
 ];
 
-const SERVICES: ServiceInfo[] = [
-  {
-    key: "queue",
-    title: "Live OPD Queue Visibility",
-    tag: "Patient App",
-    desc: "Know your exact token position, patients ahead, and estimated call time — with optional alerts 15 minutes before your turn.",
-    image: "/images/portal-patient.jpg",
-    icon: Clock,
-    overview:
-      "No more crowded corridors or guessing when your name will be called. CarePlus Connect syncs directly with your doctor's live desk in real time.",
-    highlights: [
-      "Unique digital token generated instantly when booking",
-      "Real-time wait-time estimate powered by live queue + ML model",
-      "15-minute SMS / WhatsApp reminder opt-in inside your portal",
-      "Automatic updates if your doctor runs behind due to an emergency",
-    ],
-    steps: [
-      "Book your preferred department, doctor, and time slot.",
-      "Open 'Live OPD Queue' in your Patient Portal anytime.",
-      "Save your +91 mobile number to get alerted before your turn.",
-    ],
-    ctaLabel: "Open Patient Portal",
-    ctaHref: "/login?role=patient",
-  },
-  {
-    key: "consult",
-    title: "Digital Clinical Consultations",
-    tag: "Doctor Cockpit",
-    desc: "Doctors review allergies, past visits, and lab results in one calm workspace and issue clear digital prescriptions.",
-    image: "/images/portal-doctor.jpg",
-    icon: FileText,
-    overview:
-      "Our dedicated Doctor Cockpit puts safe queue management, complete patient history, allergy alerts, and digital e-prescriptions in a single fast workspace.",
-    highlights: [
-      "Transaction-safe 'Call Next Patient' prevents duplicate calls",
-      "Allergies, past visits, and current medications highlighted clearly",
-      "Structured multi-medicine prescriptions saved permanently",
-      "Instant patient notification the moment consultation completes",
-    ],
-    steps: [
-      "Doctor logs in securely to the clinical workspace.",
-      "Calls the next patient and reviews authorized medical history.",
-      "Saves diagnosis & prescription — synced directly to the patient's History.",
-    ],
-    ctaLabel: "Open Doctor Portal",
-    ctaHref: "/login?role=doctor",
-  },
-  {
-    key: "labs",
-    title: "Multilingual AI Lab Guides",
-    tag: "EN · ગુ · हि",
-    desc: "Understand every biomarker calmly in English, ગુજરાતી, or हिंदी with clear next steps and specialist questions.",
-    image: "/images/portal-admin.jpg",
-    icon: Languages,
-    overview:
-      "Complex lab numbers shouldn't feel intimidating. When the hospital uploads a report PDF, Gemini AI converts every value into warm, clear language.",
-    highlights: [
-      "Private lookup using your own Report Code (e.g., ZYD-LAB-2401)",
-      "Instant language switching: English, ગુજરાતી & हिंदी",
-      "Color-coded Normal, Borderline & Attention Needed indicators",
-      "Includes diet tips, next steps, warning signs & 4 doctor questions",
-    ],
-    steps: [
-      "Hospital lab uploads your report PDF to the secure database.",
-      "AI extracts biomarkers and writes a detailed plain-language guide.",
-      "Enter your Report Code inside the Patient Portal to read it anytime.",
-    ],
-    ctaLabel: "View My Lab Reports",
-    ctaHref: "/login?role=patient",
-  },
-];
-
-const STEPS = [
+const JOURNEY_STEPS = [
   {
     num: "01",
-    title: "Book Your Slot Online",
-    desc: "Choose your department, specialist, and preferred time in seconds to receive a unique OPD token.",
-    icon: CalendarCheck,
+    title: "Choose your slot",
+    desc: "Pick a department, specialist, and time. You'll receive an OPD token after booking.",
   },
   {
     num: "02",
-    title: "Track Live & Save Time",
-    desc: "Arrive relaxed with real-time wait tracking, dynamic checkup routing, and wheelchair-friendly campus maps.",
-    icon: Route,
+    title: "Know when to arrive",
+    desc: "Follow your live token position and estimated wait time from the patient portal.",
   },
   {
     num: "03",
-    title: "Consult & Access Records",
-    desc: "Meet your doctor, receive digital prescriptions, and read simplified AI lab summaries right on your phone.",
-    icon: Sparkles,
+    title: "Keep your records close",
+    desc: "Find prescriptions and plain-language lab summaries in English, Gujarati, or Hindi.",
   },
 ];
 
 export default function HomePage() {
-  const { t } = useAppPreferences();
+  const { lang, t } = useAppPreferences();
   const [activeSpecialty, setActiveSpecialty] = useState<SpecialtyInfo | null>(null);
-  const [activeService, setActiveService] = useState<ServiceInfo | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setActiveSpecialty(null);
-        setActiveService(null);
-        setMobileMenuOpen(false);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  const isEn = lang === "en";
+
+  const quickActions = [
+    {
+      href: "/book",
+      icon: Calendar,
+      title: isEn ? "Book an OPD visit" : t.home.bookAppointment,
+      desc: isEn
+        ? "Find a specialist and choose a slot"
+        : t.home.specialtiesSubtitle,
+    },
+    {
+      href: "/login?role=patient",
+      icon: Clock,
+      title: isEn ? "Track my queue" : t.services.queue.title,
+      desc: isEn
+        ? "Sign in to check your token and wait time"
+        : t.home.tokenSync,
+    },
+    {
+      href: "/login?role=patient",
+      icon: FileText,
+      title: isEn ? "View lab reports" : t.services.labs.title,
+      desc: isEn
+        ? "Sign in to read your results"
+        : t.home.statLanguages,
+    },
+  ];
+
+  const stepsToRender = isEn ? JOURNEY_STEPS : t.steps;
 
   return (
     <div className="flex min-h-screen flex-col bg-canvas text-ink">
-      {/* Crisp Solid Enterprise Header */}
-      <header className="sticky top-0 z-40 border-b border-line bg-surface shadow-[0_1px_3px_rgba(15,42,54,0.06)]">
-        <div className="h-[3px] w-full bg-accent" />
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <Link href="/" className="flex shrink-0 items-center gap-2.5">
-            <CarePlusLogo size="md" variant="brand" className="shadow-sm" />
-            <div className="leading-tight">
-              <p className="text-sm font-bold tracking-tight text-ink sm:text-[15px]">
-                CarePlus <span className="text-accent">Connect</span>
+      {/* Top Emergency Utility Strip — Exact Deep Forest Bar */}
+      <div className="bg-[#153E35] text-white dark:bg-[#0B1411]">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-2 text-[11px] font-medium sm:px-6 sm:text-xs">
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="h-2 w-2 shrink-0 rounded-full bg-[#CBE89B]" aria-hidden="true" />
+            <span className="truncate">{isEn ? "24/7 emergency care" : t.home.badge}</span>
+          </div>
+          <a
+            href="tel:+917900001000"
+            className="inline-flex shrink-0 items-center gap-1.5 font-clinical-mono text-white/95 transition-opacity hover:opacity-80"
+          >
+            <Phone className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>+91 79 0000 1000</span>
+          </a>
+        </div>
+      </div>
+
+      {/* Clean Minimal Editorial Header */}
+      <header className="sticky top-0 z-40 border-b border-line bg-surface">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2.5 px-3.5 py-3 sm:gap-4 sm:px-6 sm:py-3.5">
+          <Link href="/" className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+            <CarePlusLogo size="md" variant="brand" />
+            <div className="min-w-0 leading-tight">
+              <p className="truncate text-[14px] font-bold tracking-tight text-ink sm:text-[15px]">
+                CarePlus <span className="text-accent-hover">Connect</span>
               </p>
-              <p className="text-[11px] font-medium text-ink-muted">
+              <p className="truncate text-[11px] font-medium text-ink-muted sm:text-xs">
                 {t.brand.location}
               </p>
             </div>
           </Link>
 
-          <div className="hidden md:flex">
-            <RoleSwitcher
-              active="patient"
-              patientHref="/login?role=patient"
-              adminHref="/login?role=admin"
-            />
-          </div>
+          <nav
+            aria-label="Primary navigation"
+            className="hidden items-center gap-7 text-sm font-semibold text-ink lg:flex"
+          >
+            <a href="#specialties" className="transition-colors hover:text-accent-hover">
+              {isEn ? "Specialties" : t.home.specialtiesTitle}
+            </a>
+            <a href="#how-it-works" className="transition-colors hover:text-accent-hover">
+              {isEn ? "Your visit" : t.home.stepsTag}
+            </a>
+            <a href="#contact" className="transition-colors hover:text-accent-hover">
+              {isEn ? "Contact" : t.home.emergencyTag}
+            </a>
+          </nav>
 
-          <div className="flex items-center gap-2">
-            <div className="hidden sm:flex">
-              <LanguageSelector />
+          <div className="flex items-center gap-2.5 sm:gap-3">
+            <div className="hidden items-center gap-2 sm:flex">
+              <LanguageSelector compact />
+              <ThemeToggle />
             </div>
-            <ThemeToggle />
+
+            <Link
+              href="/login?role=patient"
+              className="hidden items-center gap-1 text-sm font-semibold text-ink transition-colors hover:text-accent-hover md:inline-flex"
+            >
+              <span>{isEn ? "Patient portal" : t.nav.patientPortal}</span>
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+
+            <Link
+              href="/book"
+              className={buttonClasses("primary", "md", "hidden sm:inline-flex")}
+            >
+              <span>{isEn ? "Book a visit" : t.nav.bookVisit}</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+
             <button
               type="button"
               onClick={() => setMobileMenuOpen((v) => !v)}
-              aria-label="Toggle mobile menu"
+              aria-label="Toggle navigation menu"
               aria-expanded={mobileMenuOpen}
-              className="btn-press inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line-strong bg-surface text-ink md:hidden"
+              className="btn-secondary h-10 min-h-0 w-10 p-0 lg:hidden"
             >
               {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
           </div>
         </div>
 
-        {/* Mobile Quick Controls Drawer */}
+        {/* Mobile Drawer */}
         {mobileMenuOpen && (
-          <div className="animate-fade-in border-t border-line bg-surface px-4 py-4 md:hidden">
+          <div className="animate-fade-in border-t border-line bg-surface px-4 py-4 lg:hidden">
             <div className="flex flex-col gap-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-ink-muted">{t.nav.portal}</span>
-                <RoleSwitcher
-                  active="patient"
-                  patientHref="/login?role=patient"
-                  adminHref="/login?role=admin"
-                />
+              <div className="grid grid-cols-3 gap-2 text-center text-xs font-semibold sm:text-sm">
+                <a
+                  href="#specialties"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex min-h-[40px] items-center justify-center truncate rounded-lg border border-line bg-subtle px-1.5 text-ink"
+                >
+                  {isEn ? "Specialties" : t.home.explore}
+                </a>
+                <a
+                  href="#how-it-works"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex min-h-[40px] items-center justify-center truncate rounded-lg border border-line bg-subtle px-1.5 text-ink"
+                >
+                  {isEn ? "Your visit" : t.home.stepsTag}
+                </a>
+                <a
+                  href="#contact"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex min-h-[40px] items-center justify-center truncate rounded-lg border border-line bg-subtle px-1.5 text-ink"
+                >
+                  {isEn ? "Contact" : "Contact"}
+                </a>
               </div>
               <div className="flex items-center justify-between gap-2 sm:hidden">
-                <span className="text-xs font-semibold text-ink-muted">{t.nav.language}</span>
-                <LanguageSelector />
+                <LanguageSelector compact />
+                <ThemeToggle />
               </div>
               <div className="grid grid-cols-2 gap-2 pt-1">
                 <Link
                   href="/book"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="btn-press inline-flex items-center justify-center gap-1.5 rounded-lg bg-accent px-3 py-2.5 text-xs font-semibold text-accent-fg"
+                  className={buttonClasses("primary", "sm")}
                 >
-                  <CalendarCheck className="h-3.5 w-3.5" />
-                  {t.nav.bookVisit}
+                  {isEn ? "Book a visit" : t.nav.bookVisit}
                 </Link>
                 <Link
                   href="/login?role=patient"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="btn-press inline-flex items-center justify-center rounded-lg border border-line-strong bg-subtle px-3 py-2.5 text-xs font-semibold text-ink"
+                  className={buttonClasses("secondary", "sm")}
                 >
-                  {t.nav.signIn}
+                  {isEn ? "Patient portal" : t.nav.patientPortal}
                 </Link>
               </div>
             </div>
@@ -404,316 +375,240 @@ export default function HomePage() {
       </header>
 
       <main className="flex-1">
-        {/* Editorial Deep Petrol Hero Section */}
-        <section className="mx-auto max-w-6xl px-3.5 pb-8 pt-4 sm:px-6 sm:pb-10 sm:pt-10">
-          <div className="hero-panel hero-grid animate-fade-up relative overflow-hidden rounded-2xl p-5 sm:p-10 lg:p-12">
-            <div className="relative z-10 grid items-center gap-7 lg:grid-cols-12 lg:gap-10">
-              <div className="space-y-5 sm:space-y-6 lg:col-span-6">
-                <span className="inline-flex items-center gap-2 rounded-full border border-[#7CE0B9]/55 bg-[#7CE0B9]/18 px-3 py-1 text-xs font-semibold text-[#D6FAEC]">
-                  <span className="h-2 w-2 rounded-full bg-[#7CE0B9]" aria-hidden="true" />
-                  {t.home.badge}
+        {/* Full-Bleed Pale Mint Hero (#EAF3E7) */}
+        <section className="relative bg-band pb-14 pt-7 sm:pb-24 sm:pt-14 lg:pb-28 lg:pt-16">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6">
+            <div className="grid items-center gap-7 sm:gap-10 lg:grid-cols-12 lg:gap-12">
+              <div className="space-y-4 sm:space-y-6 lg:col-span-6">
+                <span className="inline-flex items-center gap-2 rounded-full border border-hero-border bg-surface/85 px-3 py-1.5 text-xs font-semibold text-accent">
+                  <MapPin className="h-3.5 w-3.5 shrink-0 text-accent-hover" aria-hidden="true" />
+                  <span>CarePlus Hospital, Ahmedabad</span>
                 </span>
 
-                <h1 className="font-display text-[30px] font-semibold leading-[1.12] tracking-tight text-white sm:text-[46px]">
-                  {t.home.heroTitleStart}{" "}
-                  <span className="text-[#8AE8C5]">
+                <h1 className="font-display text-[36px] font-semibold leading-[1.04] tracking-tight text-hero-fg min-[380px]:text-[42px] sm:text-[58px] lg:text-[64px]">
+                  <span className="block">{t.home.heroTitleStart}</span>
+                  <span className="block italic text-hero-accent">
                     {t.home.heroTitleHighlight}
                   </span>
                 </h1>
 
-                <p className="max-w-lg text-sm leading-relaxed text-[#DDEBE4] sm:text-[15px]">
-                  {t.home.heroSubtitle}
+                <p className="max-w-md text-[15px] leading-relaxed text-hero-muted sm:text-[17px]">
+                  {isEn
+                    ? "Book an OPD visit, check your place in the queue, and find your lab results in one place."
+                    : t.home.heroSubtitle}
                 </p>
 
-                <div className="flex flex-col items-stretch gap-2.5 pt-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
+                <div className="flex flex-col items-stretch gap-2.5 pt-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
                   <Link
                     href="/book"
-                    className="btn-press inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#7CE0B9] px-5 py-3 text-sm font-bold text-[#0C2B1F] shadow-sm transition-colors duration-150 hover:bg-[#93EACA] sm:w-auto"
+                    className={buttonClasses("primary", "lg", "w-full px-6 py-3.5 shadow-sm sm:w-auto")}
                   >
-                    <CalendarCheck className="h-4 w-4" aria-hidden="true" />
-                    {t.home.bookAppointment}
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    <Calendar className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{isEn ? "Book an appointment" : t.home.bookAppointment}</span>
+                    <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                   </Link>
-                  <Link
-                    href="/login?role=patient"
-                    className="btn-press inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg border border-white/35 bg-white/12 px-5 py-3 text-sm font-semibold text-white transition-colors duration-150 hover:bg-white/22 sm:w-auto"
+                  <a
+                    href="#how-it-works"
+                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 px-2 text-sm font-semibold text-hero-fg transition-colors hover:text-hero-accent sm:w-auto sm:justify-start"
                   >
-                    {t.home.signInPortal}
-                  </Link>
-                </div>
-
-                <div className="grid grid-cols-3 gap-3 border-t border-white/20 pt-5 sm:gap-4 sm:pt-6">
-                  <div>
-                    <p className="font-clinical-mono text-xl font-semibold text-white sm:text-2xl">
-                      15+
-                    </p>
-                    <p className="mt-0.5 text-xs text-[#CBE0D7]">{t.home.statSpecialists}</p>
-                  </div>
-                  <div>
-                    <p className="font-clinical-mono text-xl font-semibold text-white sm:text-2xl">
-                      24×7
-                    </p>
-                    <p className="mt-0.5 text-xs text-[#CBE0D7]">{t.home.statEmergency}</p>
-                  </div>
-                  <div>
-                    <p className="font-clinical-mono text-xl font-semibold text-[#8AE8C5] sm:text-2xl">
-                      3 Lang
-                    </p>
-                    <p className="mt-0.5 text-xs text-[#CBE0D7]">{t.home.statLanguages}</p>
-                  </div>
+                    <span>{isEn ? "How it works" : t.home.howItWorks}</span>
+                    <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  </a>
                 </div>
               </div>
 
               <div className="relative lg:col-span-6">
-                <div className="overflow-hidden rounded-xl border border-white/25 bg-white/10 p-1.5 shadow-xl">
+                {/* Delicate architectural offset frame */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -right-3 -top-3 hidden h-48 w-64 rounded-tr-[116px] border-r border-t border-hero-border sm:block"
+                />
+                <div className="relative overflow-hidden rounded-3xl rounded-tr-[64px] border border-hero-border bg-surface shadow-[0_20px_48px_-24px_rgba(21,62,53,0.3)] sm:rounded-tr-[112px]">
                   <img
-                    src="/images/hospital-hero.jpg"
-                    alt="Modern sunlit atrium of CarePlus Connect Hospital"
+                    src="/images/portal-doctor.jpg"
+                    alt="CarePlus Hospital doctor reviewing outpatient schedule on a tablet"
+                    loading="eager"
+                    fetchPriority="high"
                     decoding="async"
-                    className="h-52 w-full rounded-lg object-cover sm:h-[360px]"
+                    className="h-60 w-full object-cover object-top min-[420px]:h-72 sm:h-[380px] lg:h-[400px]"
                   />
                 </div>
 
-                <div className="clinical-card mt-3 flex items-center justify-between gap-3 border-line-strong p-3.5 sm:absolute sm:-bottom-4 sm:left-5 sm:mt-0 sm:w-80 sm:gap-4 sm:p-4">
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-status-ok text-status-ok-fg border border-status-ok-line">
-                      <ShieldCheck className="h-5 w-5" />
-                    </div>
-                    <div>
-                      <p className="text-xs font-bold text-ink">{t.home.opdOpen}</p>
-                      <p className="text-xs text-ink-muted">
-                        {t.home.tokenSync}
-                      </p>
-                    </div>
+                {/* Floating Live OPD Queue Card */}
+                <Link
+                  href="/login?role=patient"
+                  className="clinical-card group mt-3 flex items-center gap-3.5 rounded-2xl border-line bg-surface p-4 shadow-[0_14px_34px_-16px_rgba(21,62,53,0.28)] transition-transform duration-150 hover:-translate-y-0.5 sm:absolute sm:-bottom-6 sm:left-4 sm:mt-0 sm:w-[300px]"
+                >
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-band text-accent">
+                    <Clock className="h-5 w-5" aria-hidden="true" />
                   </div>
-                  <StatusBadge tone="ok" label={t.brand.live} className="font-clinical-mono" />
-                </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-ink">
+                      {isEn ? "Live OPD queue" : t.home.opdOpen}
+                    </p>
+                    <p className="text-xs text-ink-muted">
+                      {isEn ? "Check your token before you leave" : t.home.tokenSync}
+                    </p>
+                  </div>
+                </Link>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Specialties Section (Color-coded Apple Health inspired icon tiles) */}
-        <section id="specialties" className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-14">
-          <div className="mb-8 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+        {/* Overlapping 3-Column Quick Actions Card */}
+        <section
+          aria-label="Quick patient actions"
+          className="relative z-10 mx-auto -mt-8 max-w-6xl px-4 sm:-mt-12 sm:px-6"
+        >
+          <div className="clinical-card grid divide-y divide-line overflow-hidden rounded-2xl bg-surface shadow-[0_14px_34px_-22px_rgba(21,62,53,0.22)] md:grid-cols-3 md:divide-x md:divide-y-0">
+            {quickActions.map((item) => {
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.title}
+                  href={item.href}
+                  className="group flex items-center justify-between gap-4 p-5 transition-colors duration-150 hover:bg-subtle/70 sm:p-6"
+                >
+                  <div className="flex min-w-0 items-center gap-3.5">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-band text-accent">
+                      <Icon className="h-5 w-5" strokeWidth={1.85} aria-hidden="true" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold text-ink">{item.title}</p>
+                      <p className="mt-0.5 text-xs leading-snug text-ink-muted">
+                        {item.desc}
+                      </p>
+                    </div>
+                  </div>
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line text-ink-muted transition-colors group-hover:border-accent group-hover:bg-accent group-hover:text-accent-fg">
+                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Medical Specialties — Clean 3-Column Editorial Grid */}
+        <section id="specialties" className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-20">
+          <div className="mb-8 flex flex-col justify-between gap-3 md:mb-10 md:flex-row md:items-end">
             <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-accent">
-                {t.home.specialtiesTag}
+              <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.14em] text-accent-hover">
+                <span className="h-px w-6 bg-accent-hover" aria-hidden="true" />
+                {isEn ? "Medical Specialties" : t.home.specialtiesTag}
               </p>
-              <h2 className="font-display mt-1 text-2xl font-semibold tracking-tight text-ink sm:text-[32px]">
-                {t.home.specialtiesTitle}
+              <h2 className="font-display mt-2.5 text-[30px] font-semibold leading-[1.1] tracking-tight text-ink sm:mt-3 sm:text-[46px]">
+                {isEn ? "Find the right care." : t.home.specialtiesTitle}
               </h2>
             </div>
-            <p className="max-w-md text-xs text-ink-muted sm:text-sm">
-              {t.home.specialtiesSubtitle}
+            <p className="max-w-xs text-sm leading-relaxed text-ink-muted">
+              {isEn
+                ? "Explore our specialist departments to find the right team for your visit."
+                : t.home.specialtiesSubtitle}
             </p>
           </div>
 
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="grid grid-cols-1 gap-3.5 min-[420px]:grid-cols-2 sm:gap-5 lg:grid-cols-3">
             {SPECIALTIES.map((sp) => {
               const Icon = sp.icon;
               const loc = t.specialties[sp.key];
               return (
                 <button
+                  key={sp.key}
                   type="button"
-                  key={sp.name}
                   onClick={() => setActiveSpecialty(sp)}
-                  className="clinical-card-interactive group flex flex-col justify-between p-5 text-left"
+                  className="clinical-card-interactive group flex min-h-[118px] flex-col justify-between rounded-2xl p-4 text-left sm:min-h-[146px] sm:p-6"
                 >
-                  <div>
-                    <div
-                      className={`flex h-11 w-11 items-center justify-center rounded-xl ${sp.tileClass}`}
-                    >
-                      <Icon className="h-5 w-5" strokeWidth={2} />
-                    </div>
-                    <h3 className="mt-4 text-sm font-bold text-ink">
-                      {loc.name}
-                    </h3>
-                    <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">
-                      {loc.desc}
-                    </p>
+                  <div
+                    className={`flex h-10 w-10 items-center justify-center rounded-xl sm:h-11 sm:w-11 ${sp.tileClass}`}
+                  >
+                    <Icon className="h-5 w-5" strokeWidth={1.85} aria-hidden="true" />
                   </div>
-                  <span className="mt-5 inline-flex items-center gap-1 text-xs font-bold text-accent">
-                    {t.home.explore}
-                    <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
-                  </span>
+                  <div className="mt-5 flex items-center justify-between gap-2 sm:mt-8">
+                    <span className="text-sm font-bold text-ink sm:text-[15px]">
+                      {loc.name}
+                    </span>
+                    <ArrowUpRight
+                      className="h-4 w-4 shrink-0 text-ink-muted transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent"
+                      aria-hidden="true"
+                    />
+                  </div>
                 </button>
               );
             })}
           </div>
         </section>
 
-        {/* Alternating Tinted Band for Services */}
-        <section id="services" className="border-y border-line bg-band py-14">
+        {/* Full-Bleed Deep Forest Band — Your Outpatient Visit */}
+        <section id="how-it-works" className="bg-[#153E35] py-12 text-white dark:bg-[#10241E] sm:py-24">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <div className="mb-8 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-accent">
-                  {t.home.servicesTag}
-                </p>
-                <h2 className="font-display mt-1 text-2xl font-semibold tracking-tight text-ink sm:text-[32px]">
-                  {t.home.servicesTitle}
-                </h2>
-              </div>
-              <p className="max-w-md text-xs text-ink-muted sm:text-sm">
-                {t.home.servicesSubtitle}
-              </p>
-            </div>
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#CBE89B]">
+              {isEn ? "Your Outpatient Visit" : t.home.stepsTag}
+            </p>
+            <h2 className="font-display mt-2.5 text-[30px] font-semibold leading-[1.08] tracking-tight text-white sm:mt-3 sm:text-[48px]">
+              {isEn ? "From booking to follow-up." : t.home.stepsTitle}
+            </h2>
 
-            <div className="grid gap-6 md:grid-cols-3">
-              {SERVICES.map((svc) => {
-                const Icon = svc.icon;
-                const loc = t.services[svc.key];
-                return (
-                  <article
-                    key={svc.title}
-                    className="clinical-card flex flex-col overflow-hidden text-left"
-                  >
-                    <div className="relative h-44 w-full overflow-hidden border-b border-line bg-subtle">
-                      <img
-                        src={svc.image}
-                        alt={loc.title}
-                        loading="lazy"
-                        decoding="async"
-                        className="h-full w-full object-cover"
-                      />
-                      <span className="absolute left-3 top-3 rounded-full border border-line bg-surface/95 px-2.5 py-0.5 text-[11px] font-bold text-accent shadow-sm">
-                        {loc.tag}
-                      </span>
-                    </div>
-                    <div className="flex flex-1 flex-col justify-between p-6">
-                      <div>
-                        <div className="mb-3 inline-flex h-9 w-9 items-center justify-center rounded-lg border border-status-info-line bg-status-info text-status-info-fg">
-                          <Icon className="h-4 w-4" strokeWidth={2} />
-                        </div>
-                        <h3 className="text-base font-bold text-ink">
-                          {loc.title}
-                        </h3>
-                        <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-                          {loc.desc}
-                        </p>
-                      </div>
-                      <div className="mt-5 border-t border-line pt-4">
-                        <button
-                          type="button"
-                          onClick={() => setActiveService(svc)}
-                          className="btn-press group inline-flex items-center gap-1.5 text-xs font-bold text-accent transition-colors duration-150 hover:text-accent-hover"
-                        >
-                          {t.home.howItWorks}
-                          <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
-                        </button>
-                      </div>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-
-        {/* How It Works — Deep Petrol Editorial Anchor */}
-        <section id="how-it-works" className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
-          <div className="hero-panel rounded-2xl p-6 sm:p-10">
-            <div className="mb-8">
-              <p className="text-xs font-bold uppercase tracking-wider text-[#8AE8C5]">
-                {t.home.stepsTag}
-              </p>
-              <h2 className="font-display mt-1 text-2xl font-semibold tracking-tight text-white sm:text-[32px]">
-                {t.home.stepsTitle}
-              </h2>
-            </div>
-
-            <div className="grid gap-5 md:grid-cols-3">
-              {t.steps.map((st, idx) => {
-                const Icon = STEPS[idx].icon;
-                return (
-                  <div
-                    key={st.num}
-                    className="rounded-xl border border-white/15 bg-white/[0.07] p-6 backdrop-blur-sm"
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="font-clinical-mono text-2xl font-semibold text-[#8AE8C5]">
-                        {st.num}
-                      </span>
-                      <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/20 bg-white/10 text-white">
-                        <Icon className="h-4 w-4" strokeWidth={1.9} />
-                      </div>
-                    </div>
-                    <h3 className="mt-4 text-base font-bold text-white">
-                      {st.title}
-                    </h3>
-                    <p className="mt-1.5 text-sm leading-relaxed text-[#CFE0D9]">
-                      {st.desc}
-                    </p>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-
-        {/* Urgent Care Helpline — Warm Terracotta Clinical Accent */}
-        <section id="contact" className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
-          <div className="flex flex-col items-start justify-between gap-6 rounded-2xl border border-status-err-line bg-status-err p-6 shadow-sm sm:flex-row sm:items-center sm:p-8">
-            <div className="space-y-1.5">
-              <span className="inline-flex rounded-full bg-[#922323] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white dark:bg-[#B83B3B]">
-                {t.home.emergencyTag}
-              </span>
-              <h2 className="font-display text-xl font-semibold tracking-tight text-status-err-fg sm:text-[28px]">
-                {t.home.emergencyTitle}
-              </h2>
-              <p className="flex items-center gap-1.5 text-sm text-ink">
-                <MapPin className="h-4 w-4 shrink-0 text-status-err-fg" />
-                {t.home.emergencyAddress}
-              </p>
-            </div>
-            <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:flex-wrap sm:gap-3">
-              <a
-                href="tel:+917900001000"
-                className="btn-press inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#922323] px-5 py-3 font-clinical-mono text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#771B1B] sm:w-auto sm:py-2.5"
-              >
-                <Phone className="h-4 w-4" />
-                +91 79 0000 1000
-              </a>
-              <Link
-                href="/book"
-                className="btn-press inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[#922323] bg-surface px-5 py-3 text-sm font-semibold text-ink transition-colors duration-150 hover:bg-[#922323]/10 hover:text-[#771B1B] dark:border-[#B83B3B] dark:hover:bg-[#B83B3B]/20 dark:hover:text-white sm:w-auto sm:py-2.5"
-              >
-                {t.home.bookOpdVisit}
-              </Link>
+            <div className="mt-8 grid gap-8 sm:mt-12 md:grid-cols-3 md:gap-8">
+              {stepsToRender.map((st) => (
+                <div key={st.num} className="border-t border-white/25 pt-6">
+                  <span className="badge-lime inline-flex items-center justify-center rounded-full px-3 py-1 font-clinical-mono text-xs font-semibold">
+                    {st.num}
+                  </span>
+                  <h3 className="mt-5 text-lg font-bold text-white">
+                    {st.title}
+                  </h3>
+                  <p className="mt-2 max-w-xs text-sm leading-relaxed text-[#D0E2DA]">
+                    {st.desc}
+                  </p>
+                </div>
+              ))}
             </div>
           </div>
         </section>
       </main>
 
-      {/* Clean Solid Footer */}
-      <footer className="border-t border-line bg-surface">
-        <div className="mx-auto flex max-w-6xl flex-col gap-5 px-4 py-8 sm:px-6 md:flex-row md:items-center md:justify-between">
-          <div className="flex items-center gap-3">
-            <CarePlusLogo size="md" variant="brand" />
-            <div>
-              <p className="text-sm font-bold text-ink">CarePlus Connect</p>
-              <p className="text-xs text-ink-muted">
-                {t.brand.rights}
-              </p>
+      {/* Minimal Editorial Footer */}
+      <footer id="contact" className="border-t border-line bg-canvas">
+        <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 sm:px-6 md:flex-row md:items-center md:justify-between">
+          <div className="space-y-2">
+            <div className="flex items-center gap-3">
+              <CarePlusLogo size="md" variant="brand" />
+              <div className="leading-tight">
+                <p className="text-sm font-bold text-ink">
+                  CarePlus <span className="text-accent-hover">Connect</span>
+                </p>
+                <p className="text-xs text-ink-muted">{t.brand.location}</p>
+              </div>
             </div>
+            <p className="text-xs text-ink-muted">
+              {t.home.emergencyAddress}
+            </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-6 text-xs font-semibold text-ink-muted">
-            <Link href="/login?role=patient" className="transition-colors hover:text-accent">
-              {t.nav.patientPortal}
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-semibold text-ink sm:text-sm">
+            <a
+              href="tel:+917900001000"
+              className="inline-flex items-center gap-1.5 font-clinical-mono text-ink transition-colors hover:text-accent-hover"
+            >
+              <Phone className="h-3.5 w-3.5" aria-hidden="true" />
+              +91 79 0000 1000
+            </a>
+            <Link href="/login?role=patient" className="transition-colors hover:text-accent-hover">
+              {isEn ? "Patient portal" : t.nav.patientPortal}
             </Link>
-            <Link href="/login?role=doctor" className="transition-colors hover:text-accent">
-              {t.nav.doctorPortal}
+            <Link href="/login?role=doctor" className="transition-colors hover:text-accent-hover">
+              {isEn ? "Doctor portal" : t.nav.doctorPortal}
             </Link>
-            <Link href="/login?role=admin" className="transition-colors hover:text-accent">
-              {t.nav.adminDbView}
+            <Link href="/login?role=admin" className="transition-colors hover:text-accent-hover">
+              {isEn ? "Admin & DB" : t.nav.adminPortal}
             </Link>
           </div>
         </div>
       </footer>
 
-      {/* Specialty Detail Dialog (Accessible modal / mobile bottom sheet) */}
+      {/* Accessible Specialty Detail Dialog */}
       <Dialog
         open={Boolean(activeSpecialty)}
         onClose={() => setActiveSpecialty(null)}
@@ -729,10 +624,10 @@ export default function HomePage() {
                   <activeSpecialty.icon className="h-5 w-5" aria-hidden="true" />
                 </div>
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-accent">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-accent-hover">
                     {t.home.deptOverview}
                   </p>
-                  <h3 id="specialty-dialog-title" className="font-display text-xl font-semibold text-ink">
+                  <h3 id="specialty-dialog-title" className="font-display text-2xl font-semibold text-ink">
                     {t.specialties[activeSpecialty.key].name}
                   </h3>
                 </div>
@@ -745,11 +640,11 @@ export default function HomePage() {
             </p>
 
             <div className="mt-5 grid gap-3 text-xs sm:grid-cols-2">
-              <div className="flex items-center gap-2.5 rounded-lg border border-line bg-subtle px-3.5 py-3 text-ink">
+              <div className="flex items-center gap-2.5 rounded-xl border border-line bg-subtle px-3.5 py-3 text-ink">
                 <MapPin className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
                 <span>{activeSpecialty.wing}</span>
               </div>
-              <div className="flex items-center gap-2.5 rounded-lg border border-line bg-subtle px-3.5 py-3 text-ink">
+              <div className="flex items-center gap-2.5 rounded-xl border border-line bg-subtle px-3.5 py-3 text-ink">
                 <Clock className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
                 <span>{activeSpecialty.timings}</span>
               </div>
@@ -804,92 +699,10 @@ export default function HomePage() {
                 className={buttonClasses("primary", "sm")}
               >
                 <CalendarCheck className="h-4 w-4" aria-hidden="true" />
-                {t.home.bookAppointment}
+                {isEn ? "Book a visit" : t.home.bookAppointment}
               </Link>
             </div>
           </>
-        )}
-      </Dialog>
-
-      {/* Service Detail Dialog (Accessible modal / mobile bottom sheet) */}
-      <Dialog
-        open={Boolean(activeService)}
-        onClose={() => setActiveService(null)}
-        titleId="service-dialog-title"
-      >
-        {activeService && (
-          <div className="-m-5 overflow-hidden sm:-m-8">
-            <div className="relative h-44 w-full border-b border-line bg-subtle">
-              <img
-                src={activeService.image}
-                alt={activeService.title}
-                className="h-full w-full object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent" />
-              <button
-                type="button"
-                onClick={() => setActiveService(null)}
-                aria-label="Close dialog"
-                className="absolute right-4 top-4 rounded-lg bg-black/45 p-2 text-white backdrop-blur-sm hover:bg-black/65"
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
-              <div className="absolute bottom-4 left-6 right-6">
-                <h3 id="service-dialog-title" className="font-display text-xl font-semibold text-white">
-                  {t.services[activeService.key].title}
-                </h3>
-              </div>
-            </div>
-
-            <div className="space-y-5 p-6">
-              <p className="text-sm leading-relaxed text-ink-muted">
-                {activeService.overview}
-              </p>
-
-              <div className="rounded-xl border border-line bg-subtle p-4">
-                <p className="mb-2.5 text-xs font-bold uppercase tracking-wide text-ink">
-                  {t.home.whatYouGet}
-                </p>
-                <ul className="space-y-2 text-sm text-ink-muted">
-                  {activeService.highlights.map((h) => (
-                    <li key={h} className="flex items-start gap-2.5">
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
-                      <span>{h}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="rounded-xl border border-line bg-subtle p-4">
-                <p className="mb-2.5 text-xs font-bold uppercase tracking-wide text-ink">
-                  {t.home.howItWorksHeading}
-                </p>
-                <ol className="space-y-2.5 text-sm text-ink-muted">
-                  {activeService.steps.map((s, i) => (
-                    <li key={s} className="flex items-start gap-3">
-                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent font-clinical-mono text-xs font-semibold text-accent-fg">
-                        {i + 1}
-                      </span>
-                      <span>{s}</span>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-
-              <div className="flex flex-wrap items-center justify-end gap-3 border-t border-line pt-4">
-                <Button variant="secondary" size="sm" onClick={() => setActiveService(null)}>
-                  {t.home.close}
-                </Button>
-                <Link
-                  href={activeService.ctaHref}
-                  className={buttonClasses("primary", "sm")}
-                >
-                  {t.services[activeService.key].cta}
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-              </div>
-            </div>
-          </div>
         )}
       </Dialog>
     </div>

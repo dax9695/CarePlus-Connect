@@ -308,22 +308,35 @@ function BookAppointmentContent() {
 
   return (
     <div className="min-h-screen bg-canvas text-ink">
-      <header className="sticky top-0 z-30 border-b border-line bg-surface shadow-[0_1px_3px_rgba(15,42,54,0.06)]">
-        <div className="h-[3px] w-full bg-accent" />
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <Link href="/" className="flex items-center gap-2.5">
+      <header className="sticky top-0 z-30 border-b border-line bg-surface">
+        <div className="bg-[#153E35] text-white dark:bg-[#0B1411]">
+          <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-1.5 text-[11px] font-medium sm:px-6 sm:text-xs">
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#CBE89B]" aria-hidden="true" />
+              <span className="truncate">24/7 emergency care</span>
+            </div>
+            <a
+              href="tel:+917900001000"
+              className="shrink-0 font-clinical-mono text-white/95 transition-opacity hover:opacity-80"
+            >
+              +91 79 0000 1000
+            </a>
+          </div>
+        </div>
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 sm:gap-3 sm:px-6 sm:py-3">
+          <Link href="/" className="flex min-w-0 items-center gap-2 sm:gap-2.5">
             <CarePlusLogo size="md" variant="brand" />
-            <div>
-              <p className="text-sm font-bold leading-tight text-ink">
+            <div className="min-w-0">
+              <p className="truncate text-sm font-bold leading-tight text-ink">
                 CarePlus <span className="text-accent">Connect</span>
               </p>
-              <p className="text-[11px] text-ink-muted">
+              <p className="hidden truncate text-xs text-ink-muted sm:block">
                 {t.book.headerSub}
               </p>
             </div>
           </Link>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <LanguageSelector compact />
             <ThemeToggle />
             {user && (
@@ -644,7 +657,7 @@ function BookAppointmentContent() {
                     <button
                       type="submit"
                       disabled={loading}
-                      className="btn-press w-full rounded-lg bg-accent py-2.5 text-sm font-semibold text-accent-fg transition-colors duration-150 hover:bg-accent-hover disabled:opacity-50"
+                      className="btn-primary w-full py-2.5"
                     >
                       {loading ? (
                         <span className="inline-flex items-center gap-2">

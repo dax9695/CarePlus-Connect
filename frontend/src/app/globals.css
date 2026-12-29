@@ -3,145 +3,148 @@
 @tailwind utilities;
 
 /* =====================================================================
-   CarePlus Connect — Mint & Deep-Green Clinical Design System (v3)
-   Light (Default): "Warm Off-White, Quiet Sage & Deep Forest"
-   Dark:            "Deep Moss Slate & Soft Mint"
-   Typography:      Fraunces (selective public headings) + DM Sans (UI/data)
+   CarePlus Connect — Reference Theme Design System
+   Light (Default): Deep Forest (#153E35) · Pale Mint (#EAF3E7)
+                    Warm Off-White (#FAFBF7) · Muted Green (#296251)
+   Dark:            Deep Moss Slate (#0E1513) · Soft Mint (#6BC6A2)
+   Typography:      Fraunces (public headings) + DM Sans (UI/tables/forms)
                     + Noto Sans Gujarati / Devanagari + JetBrains Mono
    ===================================================================== */
 
 :root {
   color-scheme: light;
 
-  /* Warm, low-glare off-white surfaces (no stark pure #FFFFFF glare) */
-  --bg: #f1f3ee;             /* Soft warm alabaster canvas with subtle sage */
-  --bg-band: #e6ebe3;        /* Alternating quiet sage band */
-  --surface: #fafbf8;        /* Warm matte paper card surface */
-  --surface-subtle: #ebefe8; /* Nested panels, table headers, inputs */
-  --surface-hover: #e1e7dc;  /* Tactile hover tint */
+  /* Exact CarePlus reference palette */
+  --bg: #fafbf7;             /* Warm off-white canvas */
+  --bg-band: #eaf3e7;        /* Pale mint section tint */
+  --surface: #ffffff;        /* Crisp subtle card surface separated by thin quiet borders */
+  --surface-subtle: #f1f6ee; /* Soft pale-mint nested panels, inputs & table headers */
+  --surface-hover: #e5efe1;  /* Tactile pale-mint hover */
 
-  /* Quiet yet clearly visible organic borders */
-  --border: #c5d0c2;
-  --border-strong: #8fa08d;
+  /* Quiet thin organic borders */
+  --border: #dce5d9;
+  --border-strong: #9ab0a0;
 
-  /* Deep Forest Green & Soft Mint brand system */
-  --accent: #14533c;         /* Deep forest green (WCAG AAA on light surfaces) */
-  --accent-hover: #0e3d2c;
-  --accent-fg: #f3faf6;
-  --accent-soft: #d7efe3;    /* Mint wash */
-  --accent-soft-fg: #104532;
+  /* Deep forest green, muted green & soft lime-mint badge accents */
+  --accent: #153e35;         /* Deep forest green primary */
+  --accent-hover: #296251;   /* Muted green hover & active accent */
+  --accent-fg: #fafbf7;
+  --accent-soft: #eaf3e7;    /* Pale mint wash */
+  --accent-soft-fg: #153e35;
+  --lime-badge: #cbe89b;     /* Lime-mint dot & step number badge on dark forest */
 
-  /* Anchored Deep Green sidebar for staff/patient portals */
-  --sidebar-bg: #0f3527;
-  --sidebar-fg: #edf5f0;
-  --sidebar-muted: #a6c3b6;
-  --sidebar-hover: rgba(255, 255, 255, 0.08);
-  --sidebar-border: #1e503d;
-  --sidebar-active: #1c6147;
-  --sidebar-active-fg: #f2fbf6;
+  /* Anchored Deep Forest sidebar for staff/patient portals */
+  --sidebar-bg: #153e35;
+  --sidebar-fg: #f3f8f4;
+  --sidebar-muted: #b2cbbe;
+  --sidebar-hover: rgba(255, 255, 255, 0.09);
+  --sidebar-border: #24574a;
+  --sidebar-active: #296251;
+  --sidebar-active-fg: #fafbf7;
 
-  /* Editorial Hero & Dark Anchor Band */
-  --hero-bg: #10392b;
-  --hero-surface: #164b38;
-  --hero-border: #25644d;
-  --hero-fg: #f0f6f2;
-  --hero-muted: #b9d1c6;
-  --hero-accent: #7ce0b9;
+  /* Pale Mint Editorial Hero & Dark Anchor tokens */
+  --hero-bg: #eaf3e7;
+  --hero-surface: #ffffff;
+  --hero-border: #c8dac4;
+  --hero-fg: #153e35;
+  --hero-muted: #35544a;
+  --hero-accent: #296251;
 
-  /* Warm deep charcoal-green ink — high readability without harsh black */
-  --text: #17241e;
-  --text-muted: #42544b;
-  --text-subtle: #5a6d63;
+  /* Calm high-contrast forest ink */
+  --text: #152b25;
+  --text-muted: #3f574f;
+  --text-subtle: #5c726a;
 
   /* Soft pastel semantic status tokens (always paired with icon + text) */
-  --status-ok-bg: #d4eee1;
-  --status-ok-fg: #124831;
-  --status-ok-border: #84bda2;
+  --status-ok-bg: #dff0e4;
+  --status-ok-fg: #153e35;
+  --status-ok-border: #98bfa5;
 
-  --status-warn-bg: #f6e6c6;
-  --status-warn-fg: #6f3b09;
-  --status-warn-border: #d1ab6e;
+  --status-warn-bg: #f8ecd2;
+  --status-warn-fg: #6f3f0c;
+  --status-warn-border: #d9b97e;
 
-  --status-err-bg: #f6d9d5;
-  --status-err-fg: #842020;
-  --status-err-border: #d2948d;
+  --status-err-bg: #f8dfdc;
+  --status-err-fg: #842323;
+  --status-err-border: #d99f98;
 
-  --status-info-bg: #d6ebe8;
-  --status-info-fg: #124745;
-  --status-info-border: #86b7b2;
+  --status-info-bg: #e2f0ec;
+  --status-info-fg: #153e35;
+  --status-info-border: #9bc1b6;
 
-  --chart-grid: #b4c3b4;
-  --chart-axis: #42544b;
-  --chart-tooltip-bg: #fafbf8;
-  --chart-tooltip-border: #8fa08d;
-  --chart-tooltip-text: #17241e;
+  --chart-grid: #cedbce;
+  --chart-axis: #3f574f;
+  --chart-tooltip-bg: #fafbf7;
+  --chart-tooltip-border: #9ab0a0;
+  --chart-tooltip-text: #152b25;
 
-  --header-bg: #f5f7f3;
-  --shadow-card: 0 1px 2px rgba(20, 52, 38, 0.05), 0 4px 12px -6px rgba(20, 52, 38, 0.1);
-  --shadow-card-hover: 0 6px 16px -6px rgba(20, 52, 38, 0.14), 0 2px 4px rgba(20, 52, 38, 0.07);
-  --shadow-elevated: 0 16px 36px -12px rgba(20, 52, 38, 0.22);
+  --header-bg: #fafbf7;
+  --shadow-card: 0 1px 2px rgba(21, 62, 53, 0.04), 0 4px 14px -8px rgba(21, 62, 53, 0.09);
+  --shadow-card-hover: 0 8px 22px -10px rgba(21, 62, 53, 0.16), 0 2px 4px rgba(21, 62, 53, 0.06);
+  --shadow-elevated: 0 16px 36px -14px rgba(21, 62, 53, 0.22);
 }
 
 html.dark {
   color-scheme: dark;
 
-  --bg: #0e1412;
-  --bg-band: #121a17;
-  --surface: #16201c;
-  --surface-subtle: #1e2b26;
-  --surface-hover: #25352f;
+  --bg: #0e1513;
+  --bg-band: #121c19;
+  --surface: #15201c;
+  --surface-subtle: #1b2924;
+  --surface-hover: #22332d;
 
-  --border: #2b3b34;
-  --border-strong: #41564d;
+  --border: #273a33;
+  --border-strong: #3d564c;
 
-  --accent: #63c9a3;
-  --accent-hover: #7ad6b4;
-  --accent-fg: #0b2018;
-  --accent-soft: #18352b;
-  --accent-soft-fg: #8de0c0;
+  --accent: #6bc6a2;
+  --accent-hover: #83d4b4;
+  --accent-fg: #0d221b;
+  --accent-soft: #1a352b;
+  --accent-soft-fg: #9ce4c6;
+  --lime-badge: #cbe89b;
 
   --sidebar-bg: #101916;
-  --sidebar-fg: #edf3f0;
-  --sidebar-muted: #93aa9f;
+  --sidebar-fg: #edf4f0;
+  --sidebar-muted: #93afa4;
   --sidebar-hover: rgba(255, 255, 255, 0.06);
-  --sidebar-border: #24332d;
-  --sidebar-active: #1d3f32;
-  --sidebar-active-fg: #8de0c0;
+  --sidebar-border: #23342e;
+  --sidebar-active: #234c3e;
+  --sidebar-active-fg: #9ce4c6;
 
-  --hero-bg: #10241d;
-  --hero-surface: #173329;
-  --hero-border: #264d3e;
-  --hero-fg: #edf5f1;
-  --hero-muted: #a4bfb3;
-  --hero-accent: #7ce0b9;
+  --hero-bg: #14251f;
+  --hero-surface: #1a3028;
+  --hero-border: #2b4e41;
+  --hero-fg: #eef6f2;
+  --hero-muted: #b0c9bf;
+  --hero-accent: #83d4b4;
 
-  --text: #edf3f0;
-  --text-muted: #b0c2b9;
-  --text-subtle: #889d93;
+  --text: #eef4f1;
+  --text-muted: #b0c4bb;
+  --text-subtle: #889f96;
 
-  --status-ok-bg: #163125;
-  --status-ok-fg: #7be0ad;
-  --status-ok-border: #26543f;
+  --status-ok-bg: #163226;
+  --status-ok-fg: #83e2b4;
+  --status-ok-border: #285641;
 
   --status-warn-bg: #322514;
   --status-warn-fg: #f7bc68;
   --status-warn-border: #553f1f;
 
   --status-err-bg: #331c1c;
-  --status-err-fg: #fc9494;
+  --status-err-fg: #fc9696;
   --status-err-border: #593030;
 
-  --status-info-bg: #152e2d;
-  --status-info-fg: #82dbd4;
-  --status-info-border: #27504e;
+  --status-info-bg: #152e2b;
+  --status-info-fg: #85dcd2;
+  --status-info-border: #27504b;
 
-  --chart-grid: #293831;
-  --chart-axis: #9eb2a8;
-  --chart-tooltip-bg: #16201c;
-  --chart-tooltip-border: #41564d;
-  --chart-tooltip-text: #edf3f0;
+  --chart-grid: #273832;
+  --chart-axis: #9eb5ac;
+  --chart-tooltip-bg: #15201c;
+  --chart-tooltip-border: #3d564c;
+  --chart-tooltip-text: #eef4f1;
 
-  --header-bg: #121a17;
+  --header-bg: #101916;
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 4px 12px -4px rgba(0, 0, 0, 0.35);
   --shadow-card-hover: 0 6px 18px -6px rgba(0, 0, 0, 0.5);
   --shadow-elevated: 0 18px 40px -10px rgba(0, 0, 0, 0.6);
@@ -171,10 +174,16 @@ nav.bg-surface {
   background-color: var(--header-bg) !important;
 }
 
-/* Selective serif display headings (Fraunces + Indic fallbacks) */
+/* CarePlus signature lime-mint dot / step badge */
+.badge-lime {
+  background-color: var(--lime-badge);
+  color: #153e35;
+}
+
+/* Selective Fraunces display headings (with Indic fallbacks) */
 .font-display {
   font-family: var(--font-display), var(--font-gujarati), var(--font-devanagari), "Fraunces", Georgia, serif;
-  font-variation-settings: "SOFT" 40, "WONK" 0;
+  font-variation-settings: "SOFT" 45, "WONK" 0;
 }
 
 /* Quiet Rounded Cards */
@@ -194,7 +203,7 @@ nav.bg-surface {
 }
 
 .clinical-card-interactive:hover {
-  border-color: var(--accent);
+  border-color: var(--accent-hover);
   box-shadow: var(--shadow-card-hover);
   transform: translateY(-2px);
 }
@@ -230,19 +239,27 @@ nav.bg-surface {
   border: 1px solid var(--status-info-border);
 }
 
-/* Editorial Deep-Green Hero Panel */
+/* Pale Mint Editorial Hero Surface (Light Mode) / Deep Moss (Dark Mode) */
+.hero-mint {
+  position: relative;
+  background-color: var(--hero-bg);
+  border: 1px solid var(--hero-border);
+  box-shadow: 0 12px 32px -18px rgba(21, 62, 53, 0.22);
+}
+
+/* Deep Forest Editorial Anchor Card (for 3-step journey) */
 .hero-panel {
   position: relative;
-  background-color: #10392b;
-  background-image: linear-gradient(135deg, #0b2b20 0%, #114030 55%, #17543f 100%);
-  border: 1px solid #25644d;
-  box-shadow: 0 16px 36px -14px rgba(12, 42, 30, 0.42);
+  background-color: #153e35;
+  background-image: linear-gradient(135deg, #12352d 0%, #153e35 55%, #215445 100%);
+  border: 1px solid #296251;
+  box-shadow: 0 16px 36px -14px rgba(21, 62, 53, 0.35);
 }
 
 html.dark .hero-panel {
-  background-color: #10241d;
-  background-image: linear-gradient(135deg, #0c1c16 0%, #132d24 58%, #183a2e 100%);
-  border: 1px solid #264d3e;
+  background-color: #12241e;
+  background-image: linear-gradient(135deg, #0e1d18 0%, #152e26 58%, #1d3f33 100%);
+  border: 1px solid #2c5144;
   box-shadow: 0 16px 36px -14px rgba(0, 0, 0, 0.65);
 }
 
@@ -253,16 +270,22 @@ html.dark .hero-panel {
   pointer-events: none;
   z-index: 0;
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+    linear-gradient(to right, rgba(21, 62, 53, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(21, 62, 53, 0.04) 1px, transparent 1px);
   background-size: 36px 36px;
 }
 
-/* Pastel department icon accents */
+html.dark .hero-grid::before {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+}
+
+/* Pastel department icon accents (matching reference soft tiles) */
 .tile-cardiac {
-  background-color: #f6dbd7;
-  color: #842525;
-  border: 1px solid #dba29c;
+  background-color: #f9ebe8;
+  color: #9e3f35;
+  border: 1px solid #f0d7d2;
 }
 html.dark .tile-cardiac {
   background-color: #341d1e;
@@ -271,9 +294,9 @@ html.dark .tile-cardiac {
 }
 
 .tile-neuro {
-  background-color: #dae5f5;
-  color: #1f4478;
-  border: 1px solid #9eb8df;
+  background-color: #ece9fa;
+  color: #4f4199;
+  border: 1px solid #dcd7f2;
 }
 html.dark .tile-neuro {
   background-color: #1b2638;
@@ -282,20 +305,20 @@ html.dark .tile-neuro {
 }
 
 .tile-gastro {
-  background-color: #d4eee1;
-  color: #145036;
-  border: 1px solid #8bc3a7;
+  background-color: #eef5e2;
+  color: #3b5f1f;
+  border: 1px solid #dce9c8;
 }
 html.dark .tile-gastro {
   background-color: #163125;
-  color: #7be0ad;
+  color: #83e2b4;
   border: 1px solid #26543f;
 }
 
 .tile-ortho {
-  background-color: #f6e5c6;
-  color: #7a3f0c;
-  border: 1px solid #d7b479;
+  background-color: #e4f1ee;
+  color: #1f5c52;
+  border: 1px solid #cde2dc;
 }
 html.dark .tile-ortho {
   background-color: #322414;
@@ -304,9 +327,9 @@ html.dark .tile-ortho {
 }
 
 .tile-onco {
-  background-color: #e6dcf2;
-  color: #4d2a72;
-  border: 1px solid #bca4d4;
+  background-color: #f8e8f0;
+  color: #8c3762;
+  border: 1px solid #edd4e1;
 }
 html.dark .tile-onco {
   background-color: #281e34;
@@ -315,14 +338,14 @@ html.dark .tile-onco {
 }
 
 /* KPI top accent stripes */
-.kpi-stripe-petrol { border-top: 3px solid #14533c; }
-.kpi-stripe-sage   { border-top: 3px solid #2a7f5f; }
+.kpi-stripe-petrol { border-top: 3px solid #153e35; }
+.kpi-stripe-sage   { border-top: 3px solid #296251; }
 .kpi-stripe-amber  { border-top: 3px solid #b86c1f; }
 .kpi-stripe-slate  { border-top: 3px solid #3c627a; }
 .kpi-stripe-clay   { border-top: 3px solid #a13a35; }
 
-html.dark .kpi-stripe-petrol { border-top-color: #63c9a3; }
-html.dark .kpi-stripe-sage   { border-top-color: #7be0ad; }
+html.dark .kpi-stripe-petrol { border-top-color: #6bc6a2; }
+html.dark .kpi-stripe-sage   { border-top-color: #83e2b4; }
 html.dark .kpi-stripe-amber  { border-top-color: #f7bc68; }
 html.dark .kpi-stripe-slate  { border-top-color: #8ab8d8; }
 html.dark .kpi-stripe-clay   { border-top-color: #f4948f; }
@@ -380,19 +403,19 @@ summary:focus-visible {
   transform: scale(0.985);
 }
 
-/* Shared Design System Button Variants (touch-friendly min-h, WCAG focus) */
+/* Shared Design System Button Variants (pill-shaped primary/secondary per reference) */
 @layer components {
   .btn-primary {
-    @apply inline-flex min-h-[38px] items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-fg transition-colors duration-150 hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-55;
+    @apply inline-flex min-h-[40px] items-center justify-center gap-2 rounded-full bg-accent px-5 py-2 text-sm font-semibold text-accent-fg transition-colors duration-150 hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-55;
   }
   .btn-secondary {
-    @apply inline-flex min-h-[38px] items-center justify-center gap-2 rounded-lg border border-line-strong bg-surface px-3.5 py-2 text-sm font-semibold text-ink transition-colors duration-150 hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-55;
+    @apply inline-flex min-h-[40px] items-center justify-center gap-2 rounded-full border border-line-strong bg-surface px-4 py-2 text-sm font-semibold text-ink transition-colors duration-150 hover:border-accent-hover hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-55;
   }
   .btn-ghost {
     @apply inline-flex min-h-[36px] items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-ink-muted transition-colors duration-150 hover:bg-subtle hover:text-ink disabled:cursor-not-allowed disabled:opacity-55;
   }
   .btn-danger {
-    @apply inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-lg border border-status-err-line bg-status-err px-3 py-1.5 text-xs font-semibold text-status-err-fg transition-opacity duration-150 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-55;
+    @apply inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-full border border-status-err-line bg-status-err px-3.5 py-1.5 text-xs font-semibold text-status-err-fg transition-opacity duration-150 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-55;
   }
 }
 
@@ -454,7 +477,7 @@ table tbody td:last-child {
   background-color: var(--chart-tooltip-bg) !important;
   border: 1px solid var(--chart-tooltip-border) !important;
   color: var(--chart-tooltip-text) !important;
-  border-radius: 8px !important;
+  border-radius: 10px !important;
   box-shadow: var(--shadow-elevated) !important;
   font-size: 12px !important;
 }

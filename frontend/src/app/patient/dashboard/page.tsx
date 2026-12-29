@@ -94,14 +94,13 @@ export default function PatientDashboardPage() {
 
   const refreshData = useCallback(async () => {
     try {
-      const [d, a, lq, h, n, p, depts] = await Promise.all([
+      const [d, a, lq, h, n, p] = await Promise.all([
         portalApi.patientDashboard(),
         portalApi.patientAppointments(),
         portalApi.patientLiveQueue(),
         portalApi.patientHistory(),
         portalApi.patientNotifications(),
         portalApi.patientProfile(),
-        portalApi.patientDepartments(),
       ]);
       setDash(d);
       setAppointments(a);
@@ -109,7 +108,6 @@ export default function PatientDashboardPage() {
       setHistory(h);
       setNotifications(n);
       setProfile(p);
-      setDepartments(depts);
     } catch {
       // handled by auth guard
     }
@@ -126,6 +124,7 @@ export default function PatientDashboardPage() {
         setUser(res.user);
         setChecking(false);
         refreshData();
+        portalApi.patientDepartments().then(setDepartments).catch(() => null);
       })
       .catch(() => {
         router.replace("/login?role=patient");
@@ -134,8 +133,15 @@ export default function PatientDashboardPage() {
 
   useEffect(() => {
     if (!user) return;
-    const t = setInterval(refreshData, 10000);
-    return () => clearInterval(t);
+    const poll = () => {
+      if (document.visibilityState === "visible") refreshData();
+    };
+    const t = setInterval(poll, 30000);
+    document.addEventListener("visibilitychange", poll);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener("visibilitychange", poll);
+    };
   }, [user, refreshData]);
 
   useEffect(() => {
@@ -286,7 +292,7 @@ export default function PatientDashboardPage() {
 
       {/* Main Content */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-line bg-surface px-4 py-3 shadow-[0_1px_2px_rgba(15,42,54,0.05)] sm:px-6">
+        <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-line bg-surface px-3 py-2.5 shadow-[0_1px_2px_rgba(21,62,53,0.05)] sm:gap-3 sm:px-6 sm:py-3">
           <div className="flex min-w-0 items-center gap-3">
             <button
               onClick={() => setSidebarOpen(true)}
@@ -320,7 +326,7 @@ export default function PatientDashboardPage() {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-5xl flex-1 space-y-5 p-4 pb-24 sm:space-y-6 sm:p-6 lg:pb-8">
+        <main className="mx-auto w-full max-w-5xl flex-1 space-y-5 overflow-x-hidden p-3.5 pb-24 sm:space-y-6 sm:p-6 lg:pb-8">
           {toast && (
             <Alert tone={toast.ok ? "ok" : "err"} className="animate-fade-in">
               {toast.msg}

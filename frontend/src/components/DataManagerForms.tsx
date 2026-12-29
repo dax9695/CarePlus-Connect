@@ -616,7 +616,7 @@ export function DataManagerForms({
                             onClick={() => handleCopyCode(rep.report_code)}
                             aria-label={`Copy report code ${rep.report_code}`}
                             title="Copy Report Code"
-                            className="btn-secondary h-8 w-8 p-0"
+                            className="btn-secondary h-8 min-h-0 w-8 p-0"
                           >
                             <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                           </button>
@@ -625,7 +625,7 @@ export function DataManagerForms({
                             onClick={() => handleDeleteReport(rep.id)}
                             aria-label={`Delete report ${rep.report_code}`}
                             title="Delete Report"
-                            className="btn-danger h-8 w-8 p-0"
+                            className="btn-danger h-8 min-h-0 w-8 p-0"
                           >
                             <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                           </button>

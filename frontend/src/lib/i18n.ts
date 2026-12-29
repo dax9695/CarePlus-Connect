@@ -30,8 +30,8 @@ export const TRANSLATIONS = {
     },
     home: {
       badge: "24×7 Emergency & Live OPD Queue",
-      heroTitleStart: "Compassionate care,",
-      heroTitleHighlight: "structured around your time.",
+      heroTitleStart: "Better care.",
+      heroTitleHighlight: "Less waiting.",
       heroSubtitle:
         "Book OPD specialists online, monitor your live token position from home, and read plain-language lab summaries in English, ગુજરાતી, or हिंदी.",
       bookAppointment: "Book Appointment",
@@ -209,7 +209,7 @@ export const TRANSLATIONS = {
       noUpcoming: "No upcoming appointment",
       noUpcomingSub:
         "Schedule your next specialist visit to receive a live OPD token.",
-      liveSync: "Auto-refresh: 10s",
+      liveSync: "Auto-refresh: 30s",
       serving: "Serving",
       aheadLabel: "Ahead",
       waitLabel: "Wait",
@@ -361,8 +361,8 @@ export const TRANSLATIONS = {
     },
     home: {
       badge: "24×7 ઇમરજન્સી અને લાઇવ OPD કતાર",
-      heroTitleStart: "સંવેદનશીલ સારવાર,",
-      heroTitleHighlight: "તમારા સમય પ્રમાણે સરળ વ્યવસ્થા.",
+      heroTitleStart: "વધુ સારી સંભાળ.",
+      heroTitleHighlight: "ઓછી રાહ.",
       heroSubtitle:
         "ઓનલાઇન OPD નિષ્ણાત બુક કરો, ઘરેથી લાઇવ ટોકન સ્થિતિ જુઓ અને તમારા લેબ રિપોર્ટ સરળ ભાષામાં English, ગુજરાતી અથવા हिंदी માં વાંચો.",
       bookAppointment: "અપોઇન્ટમેન્ટ બુક કરો",
@@ -538,7 +538,7 @@ export const TRANSLATIONS = {
       ahead: "આગળ",
       noUpcoming: "કોઈ આગામી અપોઇન્ટમેન્ટ નથી",
       noUpcomingSub: "લાઇવ OPD ટોકન મેળવવા તમારી નવી મુલાકાત બુક કરો.",
-      liveSync: "ઓટો-રિફ્રેશ: 10s",
+      liveSync: "ઓટો-રિફ્રેશ: 30s",
       serving: "ચાલુ ટોકન",
       aheadLabel: "આગળ",
       waitLabel: "રાહ",
@@ -690,8 +690,8 @@ export const TRANSLATIONS = {
     },
     home: {
       badge: "24×7 इमरजेंसी और लाइव OPD कतार",
-      heroTitleStart: "संवेदनशील देखभाल,",
-      heroTitleHighlight: "आपके समय के अनुसार व्यवस्थित।",
+      heroTitleStart: "बेहतर देखभाल.",
+      heroTitleHighlight: "कम इंतज़ार.",
       heroSubtitle:
         "ऑनलाइन OPD विशेषज्ञ बुक करें, घर से अपनी लाइव टोकन स्थिति देखें और लैब रिपोर्ट को English, ગુજરાતી या हिंदी में सरल भाषा में समझें।",
       bookAppointment: "अपॉइंटमेंट बुक करें",
@@ -867,7 +867,7 @@ export const TRANSLATIONS = {
       ahead: "आगे",
       noUpcoming: "कोई आगामी अपॉइंटमेंट नहीं",
       noUpcomingSub: "लाइव OPD टोकन पाने के लिए अपनी अगली विज़िट बुक करें।",
-      liveSync: "ऑटो-रिफ़्रेश: 10s",
+      liveSync: "ऑटो-रिफ़्रेश: 30s",
       serving: "चालू टोकन",
       aheadLabel: "आगे",
       waitLabel: "प्रतीक्षा",

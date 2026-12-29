@@ -102,11 +102,11 @@ export default function AdminDashboardPage() {
       setAppointments(appts);
       setUsers(us);
       setAuditLogs(logs);
-      if (depts.length > 0 && !newDocDeptId) setNewDocDeptId(String(depts[0].id));
+      if (depts.length > 0) setNewDocDeptId((prev) => prev || String(depts[0].id));
     } catch {
       // handled
     }
-  }, [newDocDeptId]);
+  }, []);
 
   useEffect(() => {
     portalApi
@@ -280,7 +280,7 @@ export default function AdminDashboardPage() {
 
       {/* Main Content */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-line bg-surface px-4 py-3 shadow-[0_1px_2px_rgba(15,42,54,0.05)] sm:px-6">
+        <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-line bg-surface px-3 py-2.5 shadow-[0_1px_2px_rgba(21,62,53,0.05)] sm:gap-3 sm:px-6 sm:py-3">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
@@ -315,7 +315,7 @@ export default function AdminDashboardPage() {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 space-y-5 p-4 pb-24 sm:space-y-6 sm:p-6 lg:pb-8">
+        <main className="mx-auto w-full max-w-6xl flex-1 space-y-5 overflow-x-hidden p-3.5 pb-24 sm:space-y-6 sm:p-6 lg:pb-8">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h1 className="text-xl font-bold tracking-tight text-ink sm:text-2xl">
               {t.admin.nav[section]}
@@ -339,9 +339,9 @@ export default function AdminDashboardPage() {
                   { label: t.admin.waitingNow, val: overview.counts.waiting_today, stripe: "kpi-stripe-clay" },
                   { label: t.admin.consultations, val: overview.counts.consultations, stripe: "kpi-stripe-sage" },
                 ].map((k) => (
-                  <div key={k.label} className={`clinical-card ${k.stripe} p-6`}>
+                  <div key={k.label} className={`clinical-card ${k.stripe} p-4 sm:p-6`}>
                     <p className="text-xs font-semibold text-ink-muted">{k.label}</p>
-                    <p className="font-clinical-mono mt-2 text-3xl font-semibold text-ink">
+                    <p className="font-clinical-mono mt-1.5 text-2xl font-semibold text-ink sm:mt-2 sm:text-3xl">
                       {k.val}
                     </p>
                   </div>

@@ -97,7 +97,7 @@ export default function DoctorDashboardPage() {
     try {
       const [d, q, p, c, rx] = await Promise.all([
         portalApi.doctorDashboard(),
-        portalApi.doctorQueue({ search }),
+        portalApi.doctorQueue(),
         portalApi.doctorPatients(),
         portalApi.doctorConsultations(),
         portalApi.doctorPrescriptions(),
@@ -110,7 +110,7 @@ export default function DoctorDashboardPage() {
     } catch {
       // handled
     }
-  }, [search]);
+  }, []);
 
   useEffect(() => {
     portalApi
@@ -129,8 +129,15 @@ export default function DoctorDashboardPage() {
 
   useEffect(() => {
     if (!user) return;
-    const t = setInterval(refreshData, 10000);
-    return () => clearInterval(t);
+    const poll = () => {
+      if (document.visibilityState === "visible") refreshData();
+    };
+    const t = setInterval(poll, 30000);
+    document.addEventListener("visibilitychange", poll);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener("visibilitychange", poll);
+    };
   }, [user, refreshData]);
 
   const runQueueAction = async (fn: () => Promise<any>, okMsg: string) => {
@@ -199,8 +206,18 @@ export default function DoctorDashboardPage() {
     else if (section === "consulting") base = base.filter((q) => q.status === "Consulting");
     else if (section === "completed") base = base.filter((q) => q.status === "Completed");
     else if (statusFilter !== "All") base = base.filter((q) => q.status === statusFilter);
+
+    const q = search.trim().toLowerCase();
+    if (q) {
+      base = base.filter(
+        (item) =>
+          String(item.patient_name || "").toLowerCase().includes(q) ||
+          String(item.token_label || "").toLowerCase().includes(q) ||
+          String(item.patient_code || "").toLowerCase().includes(q)
+      );
+    }
     return base;
-  }, [queue, section, statusFilter]);
+  }, [queue, section, statusFilter, search]);
 
   if (checking) {
     return (
@@ -379,7 +396,7 @@ export default function DoctorDashboardPage() {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 p-4 pb-24 sm:p-6 lg:pb-8">
+        <main className="mx-auto w-full max-w-7xl flex-1 space-y-5 overflow-x-hidden p-3.5 pb-24 sm:space-y-6 sm:p-6 lg:pb-8">
           {toast && (
             <Alert tone={toast.ok ? "ok" : "err"} className="animate-fade-in">
               {toast.msg}

@@ -268,7 +268,7 @@ function LoginContent() {
                 <p className="text-[10px] text-sidebar-muted">CarePlus Hospital · Ahmedabad</p>
               </div>
             </div>
-            <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#78DEC5]">
+            <span className="rounded-full bg-[#CBE89B] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#153E35]">
               {role}
             </span>
           </div>
@@ -302,7 +302,7 @@ function LoginContent() {
                     setMode("login");
                     setResetStep(1);
                   }}
-                  className={`btn-press flex items-center justify-center gap-1.5 rounded-md px-2 py-2 text-xs font-semibold transition-colors duration-150 sm:text-sm ${
+                  className={`btn-press flex min-h-[40px] items-center justify-center gap-1.5 truncate rounded-md px-1.5 py-2 text-xs font-semibold transition-colors duration-150 sm:px-2 sm:text-sm ${
                     active
                       ? "bg-accent text-accent-fg shadow-sm"
                       : "text-ink-muted hover:bg-surface-hover hover:text-ink"
@@ -374,7 +374,7 @@ function LoginContent() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="btn-press w-full rounded-lg bg-accent py-3 text-sm font-semibold text-accent-fg transition-colors duration-150 hover:bg-accent-hover disabled:opacity-60"
+                  className="btn-primary w-full py-3"
                 >
                   {loading ? "Sending code..." : "Send 6-Digit Reset Code"}
                 </button>
@@ -436,7 +436,7 @@ function LoginContent() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="btn-press w-full rounded-lg bg-accent py-3 text-sm font-semibold text-accent-fg transition-colors duration-150 hover:bg-accent-hover disabled:opacity-60"
+                  className="btn-primary w-full py-3"
                 >
                   {loading ? "Updating password..." : "Update Password"}
                 </button>
@@ -579,7 +579,7 @@ function LoginContent() {
               <button
                 type="submit"
                 disabled={loading}
-                className="btn-press w-full rounded-lg bg-accent py-3 text-sm font-semibold text-accent-fg transition-colors duration-150 hover:bg-accent-hover disabled:opacity-60"
+                className="btn-primary w-full py-3"
               >
                 {loading ? (
                   <span className="inline-flex items-center gap-2">

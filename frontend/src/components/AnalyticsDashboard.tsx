@@ -29,8 +29,8 @@ interface AnalyticsDashboardProps {
   onDataMutated: () => void;
 }
 
-const LIGHT_BARS = ["#14533C", "#2A7F5F", "#3C627A", "#B86C1F", "#9E3834"];
-const DARK_BARS = ["#63C9A3", "#7BE0AD", "#8AB8D8", "#F7BC68", "#F4948F"];
+const LIGHT_BARS = ["#153E35", "#296251", "#4C8570", "#B86C1F", "#9E3834"];
+const DARK_BARS = ["#6BC6A2", "#83E2B4", "#8AB8D8", "#F7BC68", "#F4948F"];
 
 export function AnalyticsDashboard({
   refreshSignal,
@@ -125,13 +125,13 @@ export function AnalyticsDashboard({
   if (!data) return null;
 
   const barColors = isDark ? DARK_BARS : LIGHT_BARS;
-  const gridStroke = isDark ? "#293831" : "#B4C3B4";
-  const axisColor = isDark ? "#9EB2A8" : "#42544B";
+  const gridStroke = isDark ? "#273832" : "#CEDBCE";
+  const axisColor = isDark ? "#9EB5AC" : "#3F574F";
   const tooltipStyle = {
-    backgroundColor: isDark ? "#16201C" : "#FAFBF8",
-    borderRadius: "8px",
-    border: `1px solid ${isDark ? "#41564D" : "#8FA08D"}`,
-    color: isDark ? "#EDF3F0" : "#17241E",
+    backgroundColor: isDark ? "#15201C" : "#FAFBF7",
+    borderRadius: "10px",
+    border: `1px solid ${isDark ? "#3D564C" : "#9AB0A0"}`,
+    color: isDark ? "#EEF4F1" : "#152B25",
     fontSize: "12px",
     fontFamily: "var(--font-mono), JetBrains Mono, monospace",
   };
@@ -139,29 +139,29 @@ export function AnalyticsDashboard({
   return (
     <div className="space-y-6">
       {/* KPI Row */}
-      <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
-        <div className="clinical-card kpi-stripe-petrol p-6">
+      <div className="grid grid-cols-2 gap-3.5 sm:gap-6 lg:grid-cols-4">
+        <div className="clinical-card kpi-stripe-petrol p-4 sm:p-6">
           <p className="text-xs font-semibold text-ink-muted">Total Visits</p>
-          <p className="font-clinical-mono mt-2 text-3xl font-semibold text-ink">
+          <p className="font-clinical-mono mt-1.5 text-2xl font-semibold text-ink sm:mt-2 sm:text-3xl">
             {data.kpis.total_records.toLocaleString()}
           </p>
         </div>
-        <div className="clinical-card kpi-stripe-sage p-6">
+        <div className="clinical-card kpi-stripe-sage p-4 sm:p-6">
           <p className="text-xs font-semibold text-ink-muted">Waiting Now</p>
-          <p className="font-clinical-mono mt-2 text-3xl font-semibold text-accent">
+          <p className="font-clinical-mono mt-1.5 text-2xl font-semibold text-accent sm:mt-2 sm:text-3xl">
             {data.kpis.active_queue}
           </p>
         </div>
-        <div className="clinical-card kpi-stripe-amber p-6">
+        <div className="clinical-card kpi-stripe-amber p-4 sm:p-6">
           <p className="text-xs font-semibold text-ink-muted">Avg Wait</p>
-          <p className="font-clinical-mono mt-2 text-3xl font-semibold text-status-warn-fg">
+          <p className="font-clinical-mono mt-1.5 text-2xl font-semibold text-status-warn-fg sm:mt-2 sm:text-3xl">
             {data.kpis.avg_wait_mins}
             <span className="ml-1 text-sm font-normal text-ink-muted">m</span>
           </p>
         </div>
-        <div className="clinical-card kpi-stripe-slate p-6">
+        <div className="clinical-card kpi-stripe-slate p-4 sm:p-6">
           <p className="text-xs font-semibold text-ink-muted">Doctors</p>
-          <p className="font-clinical-mono mt-2 text-3xl font-semibold text-ink">
+          <p className="font-clinical-mono mt-1.5 text-2xl font-semibold text-ink sm:mt-2 sm:text-3xl">
             {data.kpis.total_doctors}
           </p>
         </div>
@@ -285,7 +285,7 @@ export function AnalyticsDashboard({
                     onClick={() => resetDoctorDelay(doc)}
                     aria-label={`Reset delay for ${doc.name}`}
                     title="Reset to On Time"
-                    className="btn-secondary h-8 w-8 p-0"
+                    className="btn-secondary h-8 min-h-0 w-8 p-0"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
                   </button>
@@ -322,7 +322,7 @@ export function AnalyticsDashboard({
                   aria-label={`Decrease queue for ${st.station_name}`}
                   disabled={updatingStationId === st.id || st.current_queue_count <= 0}
                   onClick={() => adjustQueue(st.id, st.current_queue_count, -1)}
-                  className="btn-secondary h-8 w-8 p-0"
+                  className="btn-secondary h-8 min-h-0 w-8 p-0"
                 >
                   −
                 </button>
@@ -334,7 +334,7 @@ export function AnalyticsDashboard({
                   aria-label={`Increase queue for ${st.station_name}`}
                   disabled={updatingStationId === st.id}
                   onClick={() => adjustQueue(st.id, st.current_queue_count, 1)}
-                  className="btn-secondary h-8 w-8 p-0"
+                  className="btn-secondary h-8 min-h-0 w-8 p-0"
                 >
                   +
                 </button>

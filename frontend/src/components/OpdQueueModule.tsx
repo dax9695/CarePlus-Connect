@@ -111,8 +111,8 @@ export function OpdQueueModule({ refreshSignal }: OpdQueueModuleProps) {
 
   useEffect(() => {
     const timer = setInterval(() => {
-      fetchTokenQueue(activeToken, true);
-    }, 10000);
+      if (document.visibilityState === "visible") fetchTokenQueue(activeToken, true);
+    }, 30000);
     return () => clearInterval(timer);
   }, [activeToken, fetchTokenQueue]);
 

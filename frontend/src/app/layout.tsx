@@ -18,6 +18,7 @@ const dmSans = DM_Sans({
 
 const fraunces = Fraunces({
   subsets: ["latin"],
+  style: ["normal", "italic"],
   weight: ["500", "600", "700"],
   variable: "--font-display",
   display: "swap",
