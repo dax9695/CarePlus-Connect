@@ -402,7 +402,9 @@ def register_patient(
 @portal_router.post("/api/auth/login")
 def login(payload: LoginIn, request: Request, response: Response, db: Session = Depends(get_db)):
     email = payload.email.strip().lower()
-    _enforce_rate_limit(f"login:{_client_ip(request)}:{email}", max_requests=10, window_seconds=300)
+    ip = _client_ip(request)
+    _enforce_rate_limit(f"login_ip:{ip}", max_requests=30, window_seconds=300)
+    _enforce_rate_limit(f"login:{ip}:{email}", max_requests=10, window_seconds=300)
     user = db.query(User).filter(func.lower(User.email) == email).first()
     if not user or not verify_password(payload.password, user.password_hash):
         write_audit_log(
@@ -1702,9 +1704,24 @@ def admin_update_user(
     if not target:
         raise HTTPException(status_code=404, detail="User not found.")
     if payload.role in ("patient", "doctor", "admin"):
+        if target.id == user.id and payload.role != target.role:
+            raise HTTPException(status_code=400, detail="You cannot change your own role.")
+        role_changed = payload.role != target.role
         target.role = payload.role
+    else:
+        role_changed = False
+
     if payload.status in ("active", "inactive"):
+        if target.id == user.id and payload.status == "inactive":
+            raise HTTPException(status_code=400, detail="You cannot deactivate your own admin account.")
+        status_changed = payload.status != target.status
         target.status = payload.status
+    else:
+        status_changed = False
+
+    if role_changed or status_changed:
+        # Immediately revoke all active sessions on privilege or account status change
+        db.query(UserSession).filter(UserSession.user_id == target.id).delete()
     db.commit()
     write_audit_log(db, user.id, "ADMIN_UPDATE_USER", "user", str(target_user_id), f"role={target.role} status={target.status}")
     return {"updated": True}

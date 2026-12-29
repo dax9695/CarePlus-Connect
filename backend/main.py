@@ -5,20 +5,24 @@ from __future__ import annotations
 import csv
 import io
 import json
+import logging
 import os
 import re
+import threading
+import time
+from collections import defaultdict, deque
 from datetime import datetime, timedelta
 from typing import Any, Dict, List, Optional
 
 import pandas as pd
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import StreamingResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from sqlalchemy import desc
 from sqlalchemy.orm import Session, joinedload
 
 from ai_summarizer import extract_and_summarize_pdf, generate_ai_lab_summary
-from auth import IS_PRODUCTION, require_roles
+from auth import IS_PRODUCTION, SESSION_COOKIE_NAME, require_roles
 from database import Base, DB_DIALECT, SessionLocal, engine, get_db
 from lab_explainer import enrich_biomarkers, generate_explanation
 from migrations import apply_safe_migrations, ensure_portal_seed_data
@@ -28,7 +32,10 @@ from models import (
     LabReport,
     LabReportSummaryCache,
     OpdToken,
+    PasswordResetToken,
     PatientAlert,
+    UserSession,
+    utc_now,
 )
 from portal_routes import portal_router
 from router_logic import (
@@ -83,26 +90,107 @@ _env_origins = [
     if o.strip()
 ]
 
+_ALLOWED_ORIGINS = [
+    "https://careplus-frontend.onrender.com",
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    *_env_origins,
+]
+_ALLOWED_ORIGINS_SET = {o.rstrip("/") for o in _ALLOWED_ORIGINS}
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "https://careplus-frontend.onrender.com",
-        "http://localhost:3000",
-        "http://127.0.0.1:3000",
-        *_env_origins,
-    ],
+    allow_origins=_ALLOWED_ORIGINS,
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allow_headers=["Authorization", "Content-Type", "Accept"],
 )
 
+_PUBLIC_RATE_BUCKETS: Dict[str, deque[float]] = defaultdict(deque)
+_PUBLIC_RATE_LOCK = threading.Lock()
+_logger = logging.getLogger("careplus.security")
+
+
+def _sanitize_csv_text(value: str, max_len: int = 120) -> str:
+    """Prevent CSV/Excel formula injection (CWE-1236) and cap field length."""
+    cleaned = (value or "").strip()[:max_len]
+    if cleaned and cleaned[0] in ("=", "+", "-", "@", "\t", "\r"):
+        cleaned = "'" + cleaned
+    return cleaned
+
+
+def _public_rate_limit(key: str, max_requests: int, window_seconds: int) -> None:
+    now = time.monotonic()
+    cutoff = now - window_seconds
+    with _PUBLIC_RATE_LOCK:
+        bucket = _PUBLIC_RATE_BUCKETS[key]
+        while bucket and bucket[0] < cutoff:
+            bucket.popleft()
+        if len(bucket) >= max_requests:
+            raise HTTPException(
+                status_code=429,
+                detail="Too many requests. Please wait a moment and try again.",
+            )
+        bucket.append(now)
+
+
+@app.exception_handler(Exception)
+async def global_exception_handler(request: Request, exc: Exception):
+    """Never leak Python stack traces, SQL errors, or file paths to clients."""
+    _logger.exception("Unhandled error on %s %s", request.method, request.url.path)
+    return JSONResponse(
+        status_code=500,
+        content={"detail": "An internal server error occurred. Please try again later."},
+    )
+
 
 @app.middleware("http")
 async def add_security_headers(request: Request, call_next):
+    # Global request body size cap (12 MB max) to prevent memory-exhaustion DoS
+    content_length = request.headers.get("content-length")
+    if content_length and content_length.isdigit() and int(content_length) > 12 * 1024 * 1024:
+        return JSONResponse(
+            status_code=413,
+            content={"detail": "Request payload is too large."},
+        )
+
+    # Global per-IP API rate limit (excludes health probe)
+    if request.url.path.startswith("/api/") and request.url.path != "/api/health":
+        ip = request.headers.get("x-forwarded-for", "").split(",")[0].strip() or (
+            request.client.host if request.client else "unknown"
+        )
+        try:
+            _public_rate_limit(f"global:{ip}", max_requests=150, window_seconds=60)
+        except HTTPException as exc:
+            return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})
+
+    # CSRF Origin check on cookie-authenticated state-changing requests
+    if request.method in ("POST", "PUT", "DELETE", "PATCH"):
+        origin = request.headers.get("origin", "").rstrip("/")
+        has_cookie = SESSION_COOKIE_NAME in request.cookies
+        has_bearer = request.headers.get("authorization", "").lower().startswith("bearer ")
+        if origin and has_cookie and not has_bearer and origin not in _ALLOWED_ORIGINS_SET:
+            return JSONResponse(
+                status_code=403,
+                content={"detail": "Cross-site request blocked."},
+            )
+
     response = await call_next(request)
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("X-Frame-Options", "DENY")
     response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    response.headers.setdefault("X-Permitted-Cross-Domain-Policies", "none")
+    response.headers.setdefault("X-DNS-Prefetch-Control", "off")
+    response.headers.setdefault("Cross-Origin-Resource-Policy", "cross-origin")
+    response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=(), usb=()")
+    if "server" in response.headers:
+        del response.headers["server"]
+    if "x-powered-by" in response.headers:
+        del response.headers["x-powered-by"]
+    if IS_PRODUCTION:
+        response.headers.setdefault(
+            "Strict-Transport-Security", "max-age=31536000; includeSubDomains"
+        )
     if request.url.path.startswith("/api/"):
         response.headers.setdefault("Cache-Control", "no-store")
     return response
@@ -112,7 +200,7 @@ app.include_router(portal_router)
 
 @app.on_event("startup")
 def on_startup():
-    """Apply safe additive migrations, seed initial records if empty, and warm ML model."""
+    """Apply safe additive migrations, seed initial records if empty, purge stale tokens, and warm ML model."""
     apply_safe_migrations()
     db = SessionLocal()
     try:
@@ -121,6 +209,13 @@ def on_startup():
         else:
             get_model_info(db)
         ensure_portal_seed_data(db)
+        # Purge expired sessions and used/expired password reset codes
+        now = utc_now()
+        db.query(UserSession).filter(UserSession.expires_at < now).delete()
+        db.query(PasswordResetToken).filter(
+            (PasswordResetToken.expires_at < now) | (PasswordResetToken.used == True)  # noqa: E712
+        ).delete()
+        db.commit()
     finally:
         db.close()
 
@@ -308,6 +403,13 @@ def _compute_alert_time(predicted_wait_mins: float, notify_before_mins: int) -> 
     return alert_dt.strftime("%I:%M %p"), "Scheduled"
 
 
+def _mask_phone(phone: str) -> str:
+    digits = re.sub(r"\D", "", phone or "")
+    if len(digits) <= 4:
+        return "****"
+    return f"******{digits[-4:]}"
+
+
 def _build_alert_out(alert: PatientAlert, tok: Optional[OpdToken] = None) -> PatientAlertOut:
     doc_name = tok.doctor.name if (tok and tok.doctor) else "your CarePlus doctor"
     room = tok.doctor.room_number if (tok and tok.doctor) else "OPD Block A"
@@ -318,7 +420,7 @@ def _build_alert_out(alert: PatientAlert, tok: Optional[OpdToken] = None) -> Pat
     )
     return PatientAlertOut(
         token_number=alert.token_number,
-        mobile_number=alert.mobile_number,
+        mobile_number=_mask_phone(alert.mobile_number),
         notify_before_mins=alert.notify_before_mins,
         scheduled_alert_time=alert.scheduled_alert_time,
         status=alert.status,
@@ -328,8 +430,18 @@ def _build_alert_out(alert: PatientAlert, tok: Optional[OpdToken] = None) -> Pat
 
 
 @app.post("/api/alerts/subscribe", response_model=PatientAlertOut)
-def subscribe_patient_alert(payload: PatientAlertSubscribe, db: Session = Depends(get_db)):
+def subscribe_patient_alert(
+    payload: PatientAlertSubscribe,
+    request: Request,
+    db: Session = Depends(get_db),
+):
+    ip = request.headers.get("x-forwarded-for", "").split(",")[0].strip() or (
+        request.client.host if request.client else "unknown"
+    )
+    _public_rate_limit(f"alert_sub:{ip}", max_requests=10, window_seconds=600)
     tok_num = payload.token_number.strip().upper()
+    if not re.fullmatch(r"[A-Z0-9-]{2,24}", tok_num):
+        raise HTTPException(status_code=400, detail="Invalid token number format.")
     tok = (
         db.query(OpdToken)
         .options(joinedload(OpdToken.doctor))
@@ -400,10 +512,21 @@ def get_patient_alert(token_number: str, db: Session = Depends(get_db)):
 
 
 @app.delete("/api/alerts/{token_number}")
-def delete_patient_alert(token_number: str, db: Session = Depends(get_db)):
+def delete_patient_alert(
+    token_number: str,
+    request: Request,
+    db: Session = Depends(get_db),
+):
+    ip = request.headers.get("x-forwarded-for", "").split(",")[0].strip() or (
+        request.client.host if request.client else "unknown"
+    )
+    _public_rate_limit(f"alert_del:{ip}", max_requests=10, window_seconds=600)
+    clean_tok = token_number.strip().upper()
+    if not re.fullmatch(r"[A-Z0-9-]{2,24}", clean_tok):
+        raise HTTPException(status_code=400, detail="Invalid token number format.")
     alert = (
         db.query(PatientAlert)
-        .filter(PatientAlert.token_number.ilike(token_number.strip()))
+        .filter(PatientAlert.token_number.ilike(clean_tok))
         .first()
     )
     if alert:
@@ -542,6 +665,7 @@ def list_tokens(
     limit: int = Query(default=100, ge=1, le=500),
     active_only: bool = False,
     db: Session = Depends(get_db),
+    _staff=Depends(require_roles("admin", "doctor")),
 ):
     q = db.query(OpdToken).options(joinedload(OpdToken.doctor))
     if doctor_id is not None:
@@ -563,7 +687,11 @@ def list_tokens(
 
 
 @app.post("/api/tokens", response_model=TokenOut, status_code=201)
-def create_token(payload: TokenCreate, db: Session = Depends(get_db)):
+def create_token(
+    payload: TokenCreate,
+    db: Session = Depends(get_db),
+    _staff=Depends(require_roles("admin", "doctor")),
+):
     doc = db.query(Doctor).filter(Doctor.id == payload.doctor_id).first()
     if not doc:
         raise HTTPException(status_code=404, detail="Selected doctor not found")
@@ -621,7 +749,12 @@ def create_token(payload: TokenCreate, db: Session = Depends(get_db)):
 
 
 @app.put("/api/tokens/{token_id}", response_model=TokenOut)
-def update_token(token_id: int, payload: TokenUpdate, db: Session = Depends(get_db)):
+def update_token(
+    token_id: int,
+    payload: TokenUpdate,
+    db: Session = Depends(get_db),
+    _staff=Depends(require_roles("admin", "doctor")),
+):
     tok = db.query(OpdToken).options(joinedload(OpdToken.doctor)).filter(OpdToken.id == token_id).first()
     if not tok:
         raise HTTPException(status_code=404, detail="Token not found")
@@ -636,7 +769,11 @@ def update_token(token_id: int, payload: TokenUpdate, db: Session = Depends(get_
 
 
 @app.delete("/api/tokens/{token_id}")
-def delete_token(token_id: int, db: Session = Depends(get_db)):
+def delete_token(
+    token_id: int,
+    db: Session = Depends(get_db),
+    _staff=Depends(require_roles("admin", "doctor")),
+):
     tok = db.query(OpdToken).options(joinedload(OpdToken.doctor)).filter(OpdToken.id == token_id).first()
     if not tok:
         raise HTTPException(status_code=404, detail="Token not found")
@@ -805,7 +942,10 @@ def recommend_diagnostic_route(payload: RouteRequest, db: Session = Depends(get_
 
 # --- Lab Reports & Multilingual Explainer ---
 @app.get("/api/lab-reports", response_model=List[LabReportOut])
-def list_lab_reports(db: Session = Depends(get_db)):
+def list_lab_reports(
+    db: Session = Depends(get_db),
+    _staff=Depends(require_roles("admin", "doctor")),
+):
     reports = db.query(LabReport).order_by(desc(LabReport.created_at), desc(LabReport.id)).all()
     return [_lab_to_out(r) for r in reports]
 
@@ -997,6 +1137,7 @@ def explain_lab_report(
     report_id: int,
     lang: str = Query(default="en", pattern="^(en|gu|hi)$"),
     db: Session = Depends(get_db),
+    _staff=Depends(require_roles("admin", "doctor")),
 ):
     rep = db.query(LabReport).filter(LabReport.id == report_id).first()
     if not rep:
@@ -1007,11 +1148,18 @@ def explain_lab_report(
 @app.get("/api/lab-reports/lookup/{report_code}")
 def lookup_and_explain_lab_report(
     report_code: str,
+    request: Request,
     lang: str = Query(default="en", pattern="^(en|gu|hi)$"),
     db: Session = Depends(get_db),
 ):
     """Patient-facing private lookup: fetch & explain a single lab report by its exact Report Code."""
+    client_ip = request.headers.get("x-forwarded-for", "").split(",")[0].strip() or (
+        request.client.host if request.client else "unknown"
+    )
+    _public_rate_limit(f"lab_lookup:{client_ip}", max_requests=20, window_seconds=300)
     clean_code = report_code.strip().upper()
+    if not re.fullmatch(r"[A-Z0-9-]{4,32}", clean_code):
+        raise HTTPException(status_code=400, detail="Invalid report code format.")
     rep = (
         db.query(LabReport)
         .filter(LabReport.report_code.ilike(clean_code))
@@ -1027,7 +1175,10 @@ def lookup_and_explain_lab_report(
 
 # --- Pandas-Powered Analytics Dashboard ---
 @app.get("/api/analytics/overview")
-def analytics_overview(db: Session = Depends(get_db)):
+def analytics_overview(
+    db: Session = Depends(get_db),
+    _staff=Depends(require_roles("admin", "doctor")),
+):
     rows = (
         db.query(
             OpdToken.id,
@@ -1242,8 +1393,10 @@ async def upload_tokens_csv(
     now = datetime.now()
 
     for row in reader:
+        if imported >= 500:
+            break
         norm = {k.strip().lower(): (v or "").strip() for k, v in row.items() if k}
-        pname = norm.get("patient_name", "")
+        pname = _sanitize_csv_text(norm.get("patient_name", ""), 120)
         if not pname:
             continue
         dname = norm.get("doctor_name", "").lower()

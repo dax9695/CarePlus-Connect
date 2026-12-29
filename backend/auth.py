@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import hmac
 import os
 import secrets
 from datetime import timedelta
@@ -112,7 +113,7 @@ def get_current_user(request: Request, db: Session = Depends(get_db)) -> User:
 
     token_hash = _hash_session_token(raw_token)
     sess = db.query(UserSession).filter(UserSession.token_hash == token_hash).first()
-    if not sess:
+    if not sess or not hmac.compare_digest(sess.token_hash, token_hash):
         raise HTTPException(status_code=401, detail="Session expired or invalid. Please log in again.")
 
     if sess.expires_at < utc_now():
