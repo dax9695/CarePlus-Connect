@@ -208,6 +208,7 @@ const JOURNEY_STEPS = [
 export default function HomePage() {
   const { lang, t } = useAppPreferences();
   const [activeSpecialty, setActiveSpecialty] = useState<SpecialtyInfo | null>(null);
+  const [signInOpen, setSignInOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const isEn = lang === "en";
@@ -400,7 +401,7 @@ export default function HomePage() {
                     : t.home.heroSubtitle}
                 </p>
 
-                <div className="flex flex-col items-stretch gap-2.5 pt-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
+                <div className="flex flex-col items-stretch gap-2.5 pt-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3.5">
                   <Link
                     href="/book"
                     className={buttonClasses("primary", "lg", "w-full px-6 py-3.5 sm:w-auto")}
@@ -409,50 +410,24 @@ export default function HomePage() {
                     <span>{isEn ? "Book an appointment" : t.home.bookAppointment}</span>
                     <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                   </Link>
-                  <a
-                    href="#how-it-works"
-                    className="group inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 px-2 text-sm font-semibold text-hero-fg transition-colors hover:text-hero-accent sm:w-auto sm:justify-start"
+                  <button
+                    type="button"
+                    onClick={() => setSignInOpen(true)}
+                    className="btn-secondary min-h-[48px] w-full border-hero-border bg-surface/95 px-6 py-3 text-sm font-semibold text-hero-fg shadow-[0_2px_10px_-6px_rgba(21,62,53,0.2)] backdrop-blur-sm hover:-translate-y-px hover:border-accent hover:bg-surface sm:w-auto"
                   >
-                    <span>{isEn ? "How it works" : t.home.howItWorks}</span>
-                    <ArrowRight className="h-4 w-4 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
-                  </a>
+                    <User className="h-4 w-4 shrink-0 text-accent-hover" aria-hidden="true" />
+                    <span>{t.nav.signIn}</span>
+                    <ArrowUpRight className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
+                  </button>
                 </div>
 
-                {/* Role Sign-In Links right beneath Book Appointment */}
-                <div className="border-t border-hero-border/80 pt-4">
-                  <p className="mb-2.5 text-xs font-semibold text-hero-muted">
-                    {isEn ? "Sign in to your portal" : t.nav.portal}
-                  </p>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Link
-                      href="/login?role=patient"
-                      className="btn-secondary min-h-[38px] border-hero-border bg-surface/90 px-3.5 py-1.5 text-xs font-semibold text-ink shadow-[0_2px_8px_-6px_rgba(21,62,53,0.2)] backdrop-blur-sm hover:-translate-y-px hover:border-accent hover:bg-surface"
-                    >
-                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-band text-accent">
-                        <User className="h-3 w-3" aria-hidden="true" />
-                      </span>
-                      <span>{isEn ? "Patient" : t.auth.patient}</span>
-                    </Link>
-                    <Link
-                      href="/login?role=doctor"
-                      className="btn-secondary min-h-[38px] border-hero-border bg-surface/90 px-3.5 py-1.5 text-xs font-semibold text-ink shadow-[0_2px_8px_-6px_rgba(21,62,53,0.2)] backdrop-blur-sm hover:-translate-y-px hover:border-accent hover:bg-surface"
-                    >
-                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-band text-accent">
-                        <Stethoscope className="h-3 w-3" aria-hidden="true" />
-                      </span>
-                      <span>{isEn ? "Doctor" : t.auth.doctor}</span>
-                    </Link>
-                    <Link
-                      href="/login?role=admin"
-                      className="btn-secondary min-h-[38px] border-hero-border bg-surface/90 px-3.5 py-1.5 text-xs font-semibold text-ink shadow-[0_2px_8px_-6px_rgba(21,62,53,0.2)] backdrop-blur-sm hover:-translate-y-px hover:border-accent hover:bg-surface"
-                    >
-                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-band text-accent">
-                        <ShieldCheck className="h-3 w-3" aria-hidden="true" />
-                      </span>
-                      <span>{isEn ? "Admin & DB" : t.auth.admin}</span>
-                    </Link>
-                  </div>
-                </div>
+                <a
+                  href="#how-it-works"
+                  className="group inline-flex min-h-[36px] items-center gap-1.5 text-sm font-semibold text-hero-fg/85 transition-colors hover:text-hero-accent"
+                >
+                  <span>{isEn ? "How it works" : t.home.howItWorks}</span>
+                  <ArrowRight className="h-4 w-4 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
+                </a>
               </div>
 
               <div className="animate-fade-up stagger-1 relative lg:col-span-6">
@@ -761,6 +736,93 @@ export default function HomePage() {
           </div>
         </div>
       </footer>
+
+      {/* Accessible Portal Sign-In Chooser Dialog */}
+      <Dialog
+        open={signInOpen}
+        onClose={() => setSignInOpen(false)}
+        titleId="signin-portal-dialog-title"
+        maxWidthClass="max-w-lg"
+      >
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <p className="text-xs font-semibold tracking-wide text-accent-hover">
+              {t.nav.portal}
+            </p>
+            <h3
+              id="signin-portal-dialog-title"
+              className="font-display mt-1 text-2xl font-semibold text-ink"
+            >
+              {isEn ? "Choose your portal" : t.nav.signIn}
+            </h3>
+            <p className="mt-1 text-sm text-ink-muted">
+              {isEn
+                ? "Select your role to sign in securely to CarePlus Connect."
+                : t.auth.patientSub}
+            </p>
+          </div>
+          <DialogCloseButton onClose={() => setSignInOpen(false)} />
+        </div>
+
+        <div className="mt-6 space-y-3">
+          {[
+            {
+              href: "/login?role=patient",
+              icon: User,
+              tile: "tile-gastro",
+              title: isEn ? "Patient Portal" : t.nav.patientPortal,
+              desc: isEn
+                ? "Book visits, track your live queue & read lab guides."
+                : t.auth.patientSub,
+            },
+            {
+              href: "/login?role=doctor",
+              icon: Stethoscope,
+              tile: "tile-neuro",
+              title: isEn ? "Doctor Portal" : t.nav.doctorPortal,
+              desc: isEn
+                ? "Manage today's OPD queue, charts & digital prescriptions."
+                : t.auth.doctorSub,
+            },
+            {
+              href: "/login?role=admin",
+              icon: ShieldCheck,
+              tile: "tile-ortho",
+              title: isEn ? "Admin & DB Console" : t.nav.adminPortal,
+              desc: isEn
+                ? "Hospital staff, departments, analytics & lab PDF tools."
+                : t.auth.adminSub,
+            },
+          ].map((portal) => {
+            const PIcon = portal.icon;
+            return (
+              <Link
+                key={portal.href}
+                href={portal.href}
+                onClick={() => setSignInOpen(false)}
+                className="clinical-card-interactive group flex items-center justify-between gap-4 rounded-2xl p-4"
+              >
+                <div className="flex min-w-0 items-center gap-3.5">
+                  <div
+                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${portal.tile}`}
+                  >
+                    <PIcon className="h-5 w-5" strokeWidth={1.85} aria-hidden="true" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-ink">{portal.title}</p>
+                    <p className="mt-0.5 text-xs leading-snug text-ink-muted">
+                      {portal.desc}
+                    </p>
+                  </div>
+                </div>
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line text-ink-muted transition-all duration-150 group-hover:border-accent group-hover:bg-accent group-hover:text-accent-fg">
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+      </Dialog>
 
       {/* Accessible Specialty Detail Dialog */}
       <Dialog
