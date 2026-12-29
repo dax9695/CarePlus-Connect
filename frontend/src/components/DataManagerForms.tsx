@@ -450,7 +450,7 @@ export function DataManagerForms({
 
         {activeTab === "lab" && (
           <div className="space-y-6">
-            <div className="rounded-xl border border-dashed border-accent bg-accent-soft/50 p-5">
+            <div className="rounded-xl border border-dashed border-accent bg-accent-soft p-5">
               <div className="flex items-start gap-3">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-accent text-accent-fg">
                   <FileUp className="h-5 w-5" />

@@ -136,7 +136,7 @@ export function DiagnosticRouterModule({
                 onClick={() => toggleStation(st.station_name)}
               className={`btn-press flex w-full items-center justify-between rounded-lg border px-4 py-3.5 text-left transition-colors duration-150 ${
                 idx === 0
-                  ? "border-accent bg-accent-soft/60"
+                  ? "border-accent bg-accent-soft"
                   : "border-line bg-subtle hover:border-line-strong"
               }`}
             >

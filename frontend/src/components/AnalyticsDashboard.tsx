@@ -23,6 +23,7 @@ import {
 import { api } from "@/lib/api";
 import type { AnalyticsOverview, Doctor } from "@/lib/types";
 import { useAppPreferences } from "./AppPreferences";
+import { StatusBadge } from "./ui";
 
 interface AnalyticsDashboardProps {
   refreshSignal: number;
@@ -228,14 +229,14 @@ export function AnalyticsDashboard({
       <div className="clinical-card p-6">
         <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-base font-bold text-ink">
-            Staff Controls — Doctor Delays
+            Doctor Delays (Emergency Updates)
           </h2>
           <span className="pill-warn rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide">
             Admin Only
           </span>
         </div>
-        <p className="mb-4 text-xs text-ink-muted">
-          Updates persist to the database and notify patients live.
+        <p className="mb-4 text-sm text-ink-muted">
+          If a doctor is delayed by an emergency, click <strong className="text-ink">+15m</strong> to add 15 minutes to their waiting patients&apos; time. Click the reset arrow once they are back on schedule.
         </p>
 
         {adminNotice && (
@@ -298,50 +299,81 @@ export function AnalyticsDashboard({
 
       {/* Diagnostic Station Queue Controls */}
       <div className="clinical-card p-6">
-        <h2 className="mb-1 text-base font-bold text-ink">
-          Diagnostic Station Queues
-        </h2>
-        <p className="mb-4 text-xs text-ink-muted">
-          Adjust live queues to test dynamic patient checkup routing.
-        </p>
-        <div className="grid gap-3 sm:grid-cols-2">
-          {data.station_utilization.map((st) => (
-            <div
-              key={st.id}
-              className="flex items-center justify-between rounded-lg border border-line bg-subtle px-4 py-3.5"
-            >
-              <div>
-                <p className="text-sm font-semibold text-ink">{st.station_name}</p>
-                <p className="font-clinical-mono text-xs text-ink-muted">
-                  ~{Math.round(st.estimated_wait_mins)}m wait
-                </p>
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  aria-label={`Decrease queue for ${st.station_name}`}
-                  disabled={updatingStationId === st.id || st.current_queue_count <= 0}
-                  onClick={() => adjustQueue(st.id, st.current_queue_count, -1)}
-                  className="btn-secondary btn-icon"
-                >
-                  −
-                </button>
-                <span className="font-clinical-mono w-8 text-center text-sm font-semibold text-accent">
-                  {st.current_queue_count}
-                </span>
-                <button
-                  type="button"
-                  aria-label={`Increase queue for ${st.station_name}`}
-                  disabled={updatingStationId === st.id}
-                  onClick={() => adjustQueue(st.id, st.current_queue_count, 1)}
-                  className="btn-secondary btn-icon"
-                >
-                  +
-                </button>
-              </div>
-            </div>
-          ))}
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <h2 className="text-base font-bold text-ink">
+              Test Room Queues (Lab &amp; Scans)
+            </h2>
+            <p className="mt-1 text-sm text-ink-muted">
+              Set how many patients are currently waiting at each test room. The Patient Portal uses these numbers to send people to the <strong className="text-ink">shortest line first</strong>.
+            </p>
+          </div>
+          <div className="flex shrink-0 flex-wrap items-center gap-1.5 text-xs">
+            <StatusBadge tone="ok" label="Quick <25m" showIcon={false} />
+            <StatusBadge tone="warn" label="Moderate 25–59m" showIcon={false} />
+            <StatusBadge tone="err" label="Busy 60m+" showIcon={false} />
+          </div>
         </div>
+
+        <div className="mt-5 grid gap-3 sm:grid-cols-2">
+          {data.station_utilization.map((st) => {
+            const waitMins = Math.round(st.estimated_wait_mins);
+            const tone = waitMins >= 60 ? "err" : waitMins >= 25 ? "warn" : "ok";
+            const statusText = waitMins >= 60 ? "Busy" : waitMins >= 25 ? "Moderate" : "Quick";
+            return (
+              <div
+                key={st.id}
+                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-subtle px-4 py-3.5"
+              >
+                <div className="min-w-0 space-y-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="text-sm font-bold text-ink">{st.station_name}</p>
+                    <StatusBadge tone={tone} label={statusText} />
+                  </div>
+                  <p className="text-xs text-ink-muted">
+                    Est. wait:{" "}
+                    <span className="font-clinical-mono font-semibold text-ink">
+                      ~{waitMins} min
+                    </span>
+                    {st.floor ? ` · ${st.floor}` : ""}
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    aria-label={`Remove 1 waiting patient from ${st.station_name}`}
+                    title="Remove 1 patient from line"
+                    disabled={updatingStationId === st.id || st.current_queue_count <= 0}
+                    onClick={() => adjustQueue(st.id, st.current_queue_count, -1)}
+                    className="btn-secondary btn-icon"
+                  >
+                    −
+                  </button>
+                  <div className="min-w-[60px] text-center">
+                    <p className="font-clinical-mono text-base font-bold leading-none text-accent">
+                      {st.current_queue_count}
+                    </p>
+                    <p className="mt-0.5 text-xs text-ink-muted">waiting</p>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label={`Add 1 waiting patient to ${st.station_name}`}
+                    title="Add 1 patient to line"
+                    disabled={updatingStationId === st.id}
+                    onClick={() => adjustQueue(st.id, st.current_queue_count, 1)}
+                    className="btn-secondary btn-icon"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+        <p className="mt-4 border-t border-line pt-3 text-xs text-ink-muted">
+          Tip: Press <strong className="text-ink">+</strong> when a new patient joins the line, or <strong className="text-ink">−</strong> after a test is finished.
+        </p>
       </div>
 
       {/* Expandable Peak Hour Heatmap */}

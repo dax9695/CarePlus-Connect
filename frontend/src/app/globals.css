@@ -14,75 +14,75 @@
 :root {
   color-scheme: light;
 
-  /* Exact CarePlus reference palette */
-  --bg: #fafbf7;             /* Warm off-white canvas */
-  --bg-band: #eaf3e7;        /* Pale mint section tint */
-  --surface: #ffffff;        /* Crisp subtle card surface separated by thin quiet borders */
-  --surface-subtle: #f1f6ee; /* Soft pale-mint nested panels, inputs & table headers */
-  --surface-hover: #e5efe1;  /* Tactile pale-mint hover */
+  /* Zero-glare Soft Sage-Stone & Eucalyptus Linen Light Mode (NO stark #FFFFFF!) */
+  --bg: #e1e8de;             /* Calm shaded sage-stone canvas — easy on eyes */
+  --bg-band: #d2dfd0;        /* Deeper peaceful eucalyptus mint band */
+  --surface: #edf2eb;        /* Matte warm mint-linen card surface */
+  --surface-subtle: #dbe4d8; /* Nested panels, inputs & table headers */
+  --surface-hover: #ced9cb;  /* Clear tactile hover tint */
 
-  /* Quiet thin organic borders */
-  --border: #dce5d9;
-  --border-strong: #9ab0a0;
+  /* Quiet yet clearly visible organic sage borders */
+  --border: #aabda8;
+  --border-strong: #7b9478;
 
   /* Deep forest green, muted green & soft lime-mint badge accents */
   --accent: #153e35;         /* Deep forest green primary */
-  --accent-hover: #296251;   /* Muted green hover & active accent */
-  --accent-fg: #fafbf7;
-  --accent-soft: #eaf3e7;    /* Pale mint wash */
-  --accent-soft-fg: #153e35;
+  --accent-hover: #245748;   /* Muted green hover & active accent */
+  --accent-fg: #f1f6f2;
+  --accent-soft: #cde0d2;    /* Visible soft mint wash */
+  --accent-soft-fg: #10352c;
   --lime-badge: #cbe89b;     /* Lime-mint dot & step number badge on dark forest */
 
   /* Anchored Deep Forest sidebar for staff/patient portals */
   --sidebar-bg: #153e35;
   --sidebar-fg: #f3f8f4;
-  --sidebar-muted: #b2cbbe;
+  --sidebar-muted: #b8d0c4;
   --sidebar-hover: rgba(255, 255, 255, 0.09);
   --sidebar-border: #24574a;
-  --sidebar-active: #296251;
-  --sidebar-active-fg: #fafbf7;
+  --sidebar-active: #245d4c;
+  --sidebar-active-fg: #f4f9f5;
 
-  /* Pale Mint Editorial Hero & Dark Anchor tokens */
-  --hero-bg: #eaf3e7;
-  --hero-surface: #ffffff;
-  --hero-border: #c8dac4;
-  --hero-fg: #153e35;
-  --hero-muted: #35544a;
-  --hero-accent: #296251;
+  /* Soft Shaded Eucalyptus Hero tokens */
+  --hero-bg: #d4e2d2;
+  --hero-surface: #edf2eb;
+  --hero-border: #a3b9a1;
+  --hero-fg: #0e2821;
+  --hero-muted: #243b34;
+  --hero-accent: #1d5747;
 
-  /* Calm high-contrast forest ink */
-  --text: #152b25;
-  --text-muted: #3f574f;
-  --text-subtle: #5c726a;
+  /* Crisp, effortless high-contrast ink (no harsh pure black) */
+  --text: #0f1714;
+  --text-muted: #2c3d37;
+  --text-subtle: #445750;
 
-  /* Soft pastel semantic status tokens (always paired with icon + text) */
-  --status-ok-bg: #dff0e4;
-  --status-ok-fg: #153e35;
-  --status-ok-border: #98bfa5;
+  /* Rich pastel semantic status tokens (clear visible borders) */
+  --status-ok-bg: #cbe3d3;
+  --status-ok-fg: #113c2b;
+  --status-ok-border: #7eae90;
 
-  --status-warn-bg: #f8ecd2;
-  --status-warn-fg: #6f3f0c;
-  --status-warn-border: #d9b97e;
+  --status-warn-bg: #eedab4;
+  --status-warn-fg: #6b3b09;
+  --status-warn-border: #c59f61;
 
-  --status-err-bg: #f8dfdc;
-  --status-err-fg: #842323;
-  --status-err-border: #d99f98;
+  --status-err-bg: #eecbc6;
+  --status-err-fg: #7d1e1e;
+  --status-err-border: #c78880;
 
-  --status-info-bg: #e2f0ec;
-  --status-info-fg: #153e35;
-  --status-info-border: #9bc1b6;
+  --status-info-bg: #cde0db;
+  --status-info-fg: #113b33;
+  --status-info-border: #82ad9f;
 
-  --chart-grid: #cedbce;
-  --chart-axis: #3f574f;
-  --chart-tooltip-bg: #fafbf7;
-  --chart-tooltip-border: #9ab0a0;
-  --chart-tooltip-text: #152b25;
+  --chart-grid: #b4c5b2;
+  --chart-axis: #2c3d37;
+  --chart-tooltip-bg: #edf2eb;
+  --chart-tooltip-border: #7b9478;
+  --chart-tooltip-text: #0f1714;
 
-  --header-bg: rgba(250, 251, 247, 0.88);
-  --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 1px 2px rgba(21, 62, 53, 0.04), 0 8px 24px -14px rgba(21, 62, 53, 0.11);
-  --shadow-card-hover: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 4px 10px -4px rgba(21, 62, 53, 0.07), 0 18px 34px -18px rgba(21, 62, 53, 0.18);
-  --shadow-elevated: 0 2px 6px rgba(21, 62, 53, 0.05), 0 24px 48px -20px rgba(21, 62, 53, 0.24);
-  --shadow-btn: 0 1px 2px rgba(21, 62, 53, 0.14), 0 6px 14px -8px rgba(21, 62, 53, 0.35);
+  --header-bg: #e5ece2;
+  --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 1px 3px rgba(18, 48, 38, 0.08), 0 8px 22px -12px rgba(18, 48, 38, 0.16);
+  --shadow-card-hover: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 4px 12px -4px rgba(18, 48, 38, 0.12), 0 18px 34px -16px rgba(18, 48, 38, 0.22);
+  --shadow-elevated: 0 3px 8px rgba(18, 48, 38, 0.08), 0 24px 48px -18px rgba(18, 48, 38, 0.28);
+  --shadow-btn: 0 1px 2px rgba(18, 48, 38, 0.18), 0 6px 14px -8px rgba(18, 48, 38, 0.36);
 }
 
 html.dark {
@@ -115,13 +115,13 @@ html.dark {
   --hero-bg: #14251f;
   --hero-surface: #1a3028;
   --hero-border: #2b4e41;
-  --hero-fg: #eef6f2;
-  --hero-muted: #b0c9bf;
-  --hero-accent: #83d4b4;
+  --hero-fg: #f4faf7;
+  --hero-muted: #cce0d7;
+  --hero-accent: #8fe3bf;
 
-  --text: #eef4f1;
-  --text-muted: #b0c4bb;
-  --text-subtle: #889f96;
+  --text: #f3f7f5;
+  --text-muted: #c8d7d0;
+  --text-subtle: #9eb3a9;
 
   --status-ok-bg: #163226;
   --status-ok-fg: #83e2b4;
@@ -178,13 +178,13 @@ header.bg-surface {
   -webkit-backdrop-filter: saturate(1.5) blur(14px);
 }
 
-/* Sunlit pale-mint botanical hero backdrop */
+/* Shaded calm eucalyptus hero backdrop (zero glare!) */
 .hero-canvas {
   background-color: var(--bg-band);
   background-image:
-    radial-gradient(ellipse 65% 70% at 12% 18%, rgba(255, 255, 255, 0.72) 0%, transparent 62%),
-    radial-gradient(ellipse 55% 60% at 88% 82%, rgba(203, 232, 155, 0.22) 0%, transparent 65%),
-    linear-gradient(180deg, #eff6ec 0%, #e7f2e3 100%);
+    radial-gradient(ellipse 65% 70% at 12% 18%, rgba(237, 242, 235, 0.55) 0%, transparent 62%),
+    radial-gradient(ellipse 55% 65% at 88% 82%, rgba(169, 198, 165, 0.32) 0%, transparent 65%),
+    linear-gradient(180deg, #d7e3d4 0%, #c8d9c5 100%);
 }
 
 html.dark .hero-canvas {
@@ -280,10 +280,11 @@ nav.bg-surface {
   color: #153e35;
 }
 
-/* Selective Fraunces display headings (with Indic fallbacks) */
+/* Clean crisp Inter display headings (effortless on Windows, Mac & mobile) */
 .font-display {
-  font-family: var(--font-display), var(--font-gujarati), var(--font-devanagari), "Fraunces", Georgia, serif;
-  font-variation-settings: "SOFT" 45, "WONK" 0;
+  font-family: var(--font-sans), var(--font-gujarati), var(--font-devanagari), "Inter", "Segoe UI", system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.025em;
 }
 
 /* Quiet Rounded Cards */

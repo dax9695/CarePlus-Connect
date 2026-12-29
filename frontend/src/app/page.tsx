@@ -286,6 +286,9 @@ export default function HomePage() {
             <a href="#how-it-works" className="transition-colors hover:text-accent-hover">
               {isEn ? "Your visit" : t.home.stepsTag}
             </a>
+            <a href="#about" className="transition-colors hover:text-accent-hover">
+              {lang === "gu" ? "અમારા વિશે" : lang === "hi" ? "हमारे बारे में" : "About us"}
+            </a>
             <a href="#contact" className="transition-colors hover:text-accent-hover">
               {isEn ? "Contact" : t.home.emergencyTag}
             </a>
@@ -329,25 +332,32 @@ export default function HomePage() {
         {mobileMenuOpen && (
           <div className="animate-fade-in border-t border-line bg-surface px-4 py-4 lg:hidden">
             <div className="flex flex-col gap-3">
-              <div className="grid grid-cols-3 gap-2 text-center text-xs font-semibold sm:text-sm">
+              <div className="grid grid-cols-2 gap-2 text-center text-xs font-semibold sm:text-sm">
                 <a
                   href="#specialties"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="flex min-h-[40px] items-center justify-center truncate rounded-lg border border-line bg-subtle px-1.5 text-ink"
+                  className="flex min-h-[40px] items-center justify-center truncate rounded-lg border border-line bg-subtle px-2 text-ink"
                 >
                   {isEn ? "Specialties" : t.home.explore}
                 </a>
                 <a
                   href="#how-it-works"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="flex min-h-[40px] items-center justify-center truncate rounded-lg border border-line bg-subtle px-1.5 text-ink"
+                  className="flex min-h-[40px] items-center justify-center truncate rounded-lg border border-line bg-subtle px-2 text-ink"
                 >
                   {isEn ? "Your visit" : t.home.stepsTag}
                 </a>
                 <a
+                  href="#about"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex min-h-[40px] items-center justify-center truncate rounded-lg border border-line bg-subtle px-2 text-ink"
+                >
+                  {lang === "gu" ? "અમારા વિશે" : lang === "hi" ? "हमारे बारे में" : "About us"}
+                </a>
+                <a
                   href="#contact"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="flex min-h-[40px] items-center justify-center truncate rounded-lg border border-line bg-subtle px-1.5 text-ink"
+                  className="flex min-h-[40px] items-center justify-center truncate rounded-lg border border-line bg-subtle px-2 text-ink"
                 >
                   {isEn ? "Contact" : "Contact"}
                 </a>
@@ -383,14 +393,14 @@ export default function HomePage() {
           <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
             <div className="grid items-center gap-8 sm:gap-10 lg:grid-cols-12 lg:gap-12">
               <div className="animate-fade-up space-y-5 sm:space-y-6 lg:col-span-6">
-                <span className="inline-flex items-center gap-2 rounded-full border border-hero-border bg-surface/90 px-3.5 py-1.5 text-xs font-semibold text-accent shadow-[0_2px_10px_-6px_rgba(21,62,53,0.18)] backdrop-blur-sm">
+                <span className="inline-flex items-center gap-2 rounded-full border border-hero-border bg-surface px-3.5 py-1.5 text-xs font-semibold text-accent shadow-sm">
                   <MapPin className="h-3.5 w-3.5 shrink-0 text-accent-hover" aria-hidden="true" />
                   <span>CarePlus Hospital, Ahmedabad</span>
                 </span>
 
-                <h1 className="font-display text-[38px] font-semibold leading-[1.02] tracking-[-0.025em] text-hero-fg min-[380px]:text-[44px] sm:text-[60px] lg:text-[68px]">
+                <h1 className="font-display text-[36px] font-extrabold leading-[1.08] tracking-[-0.03em] text-hero-fg min-[380px]:text-[42px] sm:text-[56px] lg:text-[62px]">
                   <span className="block">{t.home.heroTitleStart}</span>
-                  <span className="block italic text-hero-accent">
+                  <span className="block text-hero-accent">
                     {t.home.heroTitleHighlight}
                   </span>
                 </h1>
@@ -413,7 +423,7 @@ export default function HomePage() {
                   <button
                     type="button"
                     onClick={() => setSignInOpen(true)}
-                    className="btn-secondary min-h-[48px] w-full border-hero-border bg-surface/95 px-6 py-3 text-sm font-semibold text-hero-fg shadow-[0_2px_10px_-6px_rgba(21,62,53,0.2)] backdrop-blur-sm hover:-translate-y-px hover:border-accent hover:bg-surface sm:w-auto"
+                    className="btn-secondary min-h-[48px] w-full border-hero-border bg-surface px-6 py-3 text-sm font-semibold text-hero-fg shadow-sm hover:-translate-y-px hover:border-accent hover:bg-subtle sm:w-auto"
                   >
                     <User className="h-4 w-4 shrink-0 text-accent-hover" aria-hidden="true" />
                     <span>{t.nav.signIn}</span>
@@ -467,7 +477,7 @@ export default function HomePage() {
                 {/* Floating Frosted Live OPD Queue Card */}
                 <Link
                   href="/login?role=patient"
-                  className="group mt-3 flex items-center justify-between gap-3.5 rounded-2xl border border-white/80 bg-surface/95 p-4 shadow-[0_20px_50px_-18px_rgba(21,62,53,0.3)] backdrop-blur-md transition-all duration-200 hover:-translate-y-1 hover:border-accent/40 dark:border-line sm:absolute sm:-bottom-6 sm:left-4 sm:mt-0 sm:w-[320px]"
+                  className="clinical-card group mt-3 flex items-center justify-between gap-3.5 rounded-2xl border-line-strong bg-surface p-4 shadow-[0_20px_44px_-18px_rgba(18,48,38,0.34)] transition-all duration-200 hover:-translate-y-1 hover:border-accent sm:absolute sm:-bottom-6 sm:left-4 sm:mt-0 sm:w-[320px]"
                 >
                   <div className="flex min-w-0 items-center gap-3.5">
                     <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-band text-accent">
@@ -505,7 +515,7 @@ export default function HomePage() {
                 <Link
                   key={item.title}
                   href={item.href}
-                  className="group flex items-center justify-between gap-4 p-5 transition-colors duration-150 hover:bg-subtle/70 sm:p-6"
+                  className="group flex items-center justify-between gap-4 p-5 transition-colors duration-150 hover:bg-subtle sm:p-6"
                 >
                   <div className="flex min-w-0 items-center gap-3.5">
                     <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-band text-accent">
@@ -563,12 +573,12 @@ export default function HomePage() {
                     >
                       <Icon className="h-5 w-5" strokeWidth={1.85} aria-hidden="true" />
                     </div>
-                    <p className="mt-4 hidden text-xs leading-relaxed text-ink-muted sm:block">
+                    <p className="mt-4 hidden text-sm leading-relaxed text-ink-muted sm:block">
                       {loc.desc}
                     </p>
                   </div>
                   <div className="mt-5 flex items-center justify-between gap-2 sm:mt-6">
-                    <span className="text-[15px] font-bold tracking-tight text-ink">
+                    <span className="text-base font-bold tracking-tight text-ink">
                       {loc.name}
                     </span>
                     <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-line text-ink-muted transition-all duration-150 group-hover:border-accent group-hover:bg-accent group-hover:text-accent-fg">
@@ -582,20 +592,20 @@ export default function HomePage() {
             {/* Balanced 6th Editorial Card (Completes symmetrical 3x2 grid) */}
             <Link
               href="/book"
-              className="group flex min-h-[140px] flex-col justify-between rounded-2xl border border-hero-border bg-band/85 p-5 transition-all duration-200 hover:-translate-y-1 hover:border-accent hover:bg-band hover:shadow-[0_18px_34px_-18px_rgba(21,62,53,0.2)] sm:min-h-[172px] sm:p-6"
+              className="group flex min-h-[140px] flex-col justify-between rounded-2xl border border-hero-border bg-band p-5 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-accent hover:shadow-[0_18px_34px_-18px_rgba(18,48,38,0.24)] sm:min-h-[172px] sm:p-6"
             >
               <div>
                 <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent text-accent-fg shadow-sm">
                   <CalendarCheck className="h-5 w-5" strokeWidth={1.85} aria-hidden="true" />
                 </div>
-                <p className="mt-4 hidden text-xs leading-relaxed text-hero-muted sm:block">
+                <p className="mt-4 hidden text-sm leading-relaxed text-hero-muted sm:block">
                   {isEn
                     ? "Not sure which department fits? Pick a convenient slot and our desk will guide you."
                     : t.home.specialtiesSubtitle}
                 </p>
               </div>
               <div className="mt-5 flex items-center justify-between gap-2 sm:mt-6">
-                <span className="text-[15px] font-bold tracking-tight text-hero-fg">
+                <span className="text-base font-bold tracking-tight text-hero-fg">
                   {isEn ? "Book a general OPD visit" : t.home.bookOpdVisit}
                 </span>
                 <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent text-accent-fg transition-transform duration-150 group-hover:translate-x-0.5">
@@ -653,6 +663,90 @@ export default function HomePage() {
                   </div>
                 );
               })}
+            </div>
+          </div>
+        </section>
+
+        {/* About Us Section */}
+        <section id="about" className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
+          <div className="clinical-card grid items-center gap-8 overflow-hidden rounded-3xl p-6 sm:p-10 lg:grid-cols-12 lg:gap-12">
+            <div className="space-y-5 lg:col-span-6">
+              <p className="flex items-center gap-3 text-xs font-semibold tracking-wide text-accent-hover">
+                <span className="h-px w-6 bg-accent-hover" aria-hidden="true" />
+                {lang === "gu" ? "અમારા વિશે" : lang === "hi" ? "हमारे बारे में" : "About us"}
+              </p>
+
+              <h2 className="font-display text-[28px] font-bold leading-[1.12] tracking-tight text-ink sm:text-[38px]">
+                {lang === "gu"
+                  ? "તમારા સમય અને આરામનું સન્માન કરતી સારવાર."
+                  : lang === "hi"
+                  ? "आपके समय और सुविधा का सम्मान करने वाली देखभाल."
+                  : "Healthcare designed around calm, clear visits."}
+              </h2>
+
+              <p className="text-[15px] leading-relaxed text-ink-muted">
+                {lang === "gu"
+                  ? "CarePlus Hospital, અમદાવાદમાં અમે માનીએ છીએ કે હોસ્પિટલની મુલાકાત તણાવપૂર્ણ ન હોવી જોઈએ. CarePlus Connect દર્દીઓ, ડૉક્ટરો અને ટેસ્ટ રૂમને એક જ સરળ પ્લેટફોર્મ પર જોડે છે."
+                  : lang === "hi"
+                  ? "CarePlus Hospital, अहमदाबाद में हमारा मानना है कि अस्पताल आना तनावपूर्ण नहीं होना चाहिए। CarePlus Connect मरीज़ों, डॉक्टरों और टेस्ट रूम को एक आसान प्लेटफ़ॉर्म पर जोड़ता है।"
+                  : "At CarePlus Hospital, Ahmedabad, we believe a hospital visit should feel clear and predictable — not crowded or confusing. CarePlus Connect brings patients, doctors, and diagnostic rooms together on one calm platform."}
+              </p>
+
+              <p className="text-[15px] leading-relaxed text-ink-muted">
+                {lang === "gu"
+                  ? "ઓનલાઇન એપોઇન્ટમેન્ટ બુકિંગ અને લાઇવ ટોકન ટ્રેકિંગથી લઈને ગુજરાતી, હિન્દી અને અંગ્રેજીમાં સરળ લેબ રિપોર્ટ માર્ગદર્શિકા સુધી — દરેક પગલું સરળ બનાવ્યું છે."
+                  : lang === "hi"
+                  ? "ऑनलाइन अपॉइंटमेंट बुकिंग और लाइव टोकन ट्रैकिंग से लेकर हिंदी, गुजराती और अंग्रेज़ी में आसान लैब रिपोर्ट गाइड तक — हर कदम सरल बनाया गया है।"
+                  : "From online slot booking and live queue visibility to test-room routing and plain-language lab report guides in English, Gujarati, and Hindi, every detail is built to reduce waiting and confusion."}
+              </p>
+
+              <div className="grid gap-3 pt-1 sm:grid-cols-3">
+                {[
+                  {
+                    title: lang === "gu" ? "લાઇવ OPD" : lang === "hi" ? "लाइव OPD" : "Live OPD sync",
+                    desc: lang === "gu" ? "દર 30 સેકન્ડે અપડેટ" : lang === "hi" ? "हर 30 सेकंड में अपडेट" : "Updated every 30s",
+                  },
+                  {
+                    title: lang === "gu" ? "3 ભાષાઓ" : lang === "hi" ? "3 भाषाएँ" : "3 languages",
+                    desc: "EN · ગુજરાતી · हिंदी",
+                  },
+                  {
+                    title: lang === "gu" ? "સુરક્ષિત પોર્ટલ" : lang === "hi" ? "सुरक्षित पोर्टल" : "Role-based access",
+                    desc: lang === "gu" ? "દર્દી · ડૉક્ટર · એડમિન" : lang === "hi" ? "मरीज़ · डॉक्टर · एडमिन" : "Patient · Doctor · Admin",
+                  },
+                ].map((item) => (
+                  <div
+                    key={item.title}
+                    className="rounded-xl border border-line bg-subtle p-3.5"
+                  >
+                    <p className="text-sm font-bold text-ink">{item.title}</p>
+                    <p className="mt-0.5 text-xs text-ink-muted">{item.desc}</p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="pt-2">
+                <Link
+                  href="/book"
+                  className={buttonClasses("primary", "md")}
+                >
+                  <Calendar className="h-4 w-4" aria-hidden="true" />
+                  <span>{isEn ? "Book a visit" : t.nav.bookVisit}</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
+
+            <div className="lg:col-span-6">
+              <div className="overflow-hidden rounded-2xl border border-line bg-subtle shadow-[0_18px_40px_-20px_rgba(18,48,38,0.25)]">
+                <img
+                  src="/images/hospital-hero.jpg"
+                  alt="CarePlus Hospital sunlit lobby and outpatient atrium in Ahmedabad"
+                  loading="lazy"
+                  decoding="async"
+                  className="h-64 w-full object-cover sm:h-[360px] lg:h-[400px]"
+                />
+              </div>
             </div>
           </div>
         </section>
@@ -831,10 +925,10 @@ export default function HomePage() {
                   <activeSpecialty.icon className="h-5 w-5" aria-hidden="true" />
                 </div>
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-accent-hover">
+                  <p className="text-xs font-semibold tracking-wide text-accent-hover">
                     {t.home.deptOverview}
                   </p>
-                  <h3 id="specialty-dialog-title" className="font-display text-2xl font-semibold text-ink">
+                  <h3 id="specialty-dialog-title" className="font-display text-2xl font-bold text-ink">
                     {t.specialties[activeSpecialty.key].name}
                   </h3>
                 </div>
@@ -842,16 +936,16 @@ export default function HomePage() {
               <DialogCloseButton onClose={() => setActiveSpecialty(null)} />
             </div>
 
-            <p className="mt-4 text-sm leading-relaxed text-ink-muted">
+            <p className="mt-4 text-[15px] leading-relaxed text-ink">
               {activeSpecialty.overview}
             </p>
 
-            <div className="mt-5 grid gap-3 text-xs sm:grid-cols-2">
-              <div className="flex items-center gap-2.5 rounded-xl border border-line bg-subtle px-3.5 py-3 text-ink">
+            <div className="mt-5 grid gap-3 text-sm sm:grid-cols-2">
+              <div className="flex items-center gap-2.5 rounded-xl border border-line bg-subtle px-3.5 py-3 font-medium text-ink">
                 <MapPin className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
                 <span>{activeSpecialty.wing}</span>
               </div>
-              <div className="flex items-center gap-2.5 rounded-xl border border-line bg-subtle px-3.5 py-3 text-ink">
+              <div className="flex items-center gap-2.5 rounded-xl border border-line bg-subtle px-3.5 py-3 font-medium text-ink">
                 <Clock className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
                 <span>{activeSpecialty.timings}</span>
               </div>
@@ -859,26 +953,26 @@ export default function HomePage() {
 
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
               <div className="rounded-xl border border-line bg-subtle p-4">
-                <p className="mb-2.5 text-xs font-bold uppercase tracking-wide text-ink">
+                <p className="mb-3 text-xs font-bold tracking-wide text-ink">
                   {t.home.conditionsTreated}
                 </p>
-                <ul className="space-y-2 text-xs text-ink-muted">
+                <ul className="space-y-2.5 text-sm text-ink-muted">
                   {activeSpecialty.conditions.map((c) => (
-                    <li key={c} className="flex items-center gap-2">
-                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
+                    <li key={c} className="flex items-center gap-2.5">
+                      <CheckCircle2 className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
                       {c}
                     </li>
                   ))}
                 </ul>
               </div>
               <div className="rounded-xl border border-line bg-subtle p-4">
-                <p className="mb-2.5 text-xs font-bold uppercase tracking-wide text-ink">
+                <p className="mb-3 text-xs font-bold tracking-wide text-ink">
                   {t.home.diagnosticsServices}
                 </p>
-                <ul className="space-y-2 text-xs text-ink-muted">
+                <ul className="space-y-2.5 text-sm text-ink-muted">
                   {activeSpecialty.services.map((s) => (
-                    <li key={s} className="flex items-center gap-2">
-                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
+                    <li key={s} className="flex items-center gap-2.5">
+                      <CheckCircle2 className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
                       {s}
                     </li>
                   ))}
@@ -887,7 +981,7 @@ export default function HomePage() {
             </div>
 
             <div className="mt-4 rounded-xl border border-line bg-subtle p-4">
-              <p className="mb-2.5 text-xs font-bold uppercase tracking-wide text-ink">
+              <p className="mb-3 text-xs font-bold tracking-wide text-ink">
                 {t.home.specialistDoctors}
               </p>
               <div className="flex flex-wrap gap-2">

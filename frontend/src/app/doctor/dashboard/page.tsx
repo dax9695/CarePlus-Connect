@@ -615,7 +615,7 @@ export default function DoctorDashboardPage() {
                           aria-current={isSpotlight ? "true" : undefined}
                           className={`transition-colors duration-150 ${
                             isSpotlight
-                              ? "border-l-[3px] border-l-accent bg-accent-soft/60"
+                              ? "border-l-[3px] border-l-accent bg-accent-soft"
                               : "hover:bg-subtle"
                           }`}
                         >

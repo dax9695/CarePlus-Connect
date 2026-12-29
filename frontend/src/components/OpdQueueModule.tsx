@@ -434,7 +434,7 @@ export function OpdQueueModule({ refreshSignal }: OpdQueueModuleProps) {
                   <div
                     key={tok.id}
                     className={`flex w-full items-center justify-between px-3 py-3.5 ${
-                      isSelected ? "rounded-lg bg-accent-soft/60" : ""
+                      isSelected ? "rounded-lg bg-accent-soft" : ""
                     }`}
                   >
                     <div className="flex items-center gap-3">
