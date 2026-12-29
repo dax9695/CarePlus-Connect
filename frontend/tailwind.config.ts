@@ -57,13 +57,12 @@ const config: Config = {
       },
       fontFamily: {
         display: [
-          "var(--font-sans)",
+          "var(--font-display)",
           "var(--font-gujarati)",
           "var(--font-devanagari)",
-          "Inter",
-          "Segoe UI",
-          "system-ui",
-          "sans-serif",
+          "Fraunces",
+          "Georgia",
+          "serif",
         ],
         sans: [
           "var(--font-sans)",

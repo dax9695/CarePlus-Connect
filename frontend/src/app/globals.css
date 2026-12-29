@@ -280,11 +280,10 @@ nav.bg-surface {
   color: #153e35;
 }
 
-/* Clean crisp Inter display headings (effortless on Windows, Mac & mobile) */
+/* Selective Fraunces display headings (body stays ultra-readable Inter!) */
 .font-display {
-  font-family: var(--font-sans), var(--font-gujarati), var(--font-devanagari), "Inter", "Segoe UI", system-ui, sans-serif;
-  font-weight: 700;
-  letter-spacing: -0.025em;
+  font-family: var(--font-display), var(--font-gujarati), var(--font-devanagari), "Fraunces", Georgia, serif;
+  font-variation-settings: "SOFT" 45, "WONK" 0;
 }
 
 /* Quiet Rounded Cards */

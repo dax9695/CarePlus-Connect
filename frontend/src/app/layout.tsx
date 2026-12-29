@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import {
+  Fraunces,
   Inter,
   JetBrains_Mono,
   Noto_Sans_Devanagari,
@@ -12,6 +13,14 @@ const inter = Inter({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700", "800"],
   variable: "--font-sans",
+  display: "swap",
+});
+
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  weight: ["500", "600", "700"],
+  variable: "--font-display",
   display: "swap",
 });
 
@@ -74,7 +83,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`light ${inter.variable} ${notoGujarati.variable} ${notoDevanagari.variable} ${jetbrainsMono.variable}`}
+      className={`light ${inter.variable} ${fraunces.variable} ${notoGujarati.variable} ${notoDevanagari.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
       <head>

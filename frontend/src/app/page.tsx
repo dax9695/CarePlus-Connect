@@ -398,9 +398,9 @@ export default function HomePage() {
                   <span>CarePlus Hospital, Ahmedabad</span>
                 </span>
 
-                <h1 className="font-display text-[36px] font-extrabold leading-[1.08] tracking-[-0.03em] text-hero-fg min-[380px]:text-[42px] sm:text-[56px] lg:text-[62px]">
+                <h1 className="font-display text-[38px] font-semibold leading-[1.03] tracking-[-0.025em] text-hero-fg min-[380px]:text-[44px] sm:text-[60px] lg:text-[68px]">
                   <span className="block">{t.home.heroTitleStart}</span>
-                  <span className="block text-hero-accent">
+                  <span className="block italic text-hero-accent">
                     {t.home.heroTitleHighlight}
                   </span>
                 </h1>
