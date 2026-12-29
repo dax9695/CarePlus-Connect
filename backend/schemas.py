@@ -1,4 +1,4 @@
-"""Pydantic request and response schemas for ZydusCare Flow API."""
+"""Pydantic request and response schemas for CarePlus Connect API."""
 
 from datetime import datetime
 from typing import Any, List, Optional
@@ -129,7 +129,7 @@ class StationOut(StationBase):
 
 class RouteRequest(BaseModel):
     completed_station_names: List[str] = Field(default_factory=list)
-    package_name: str = Field(default="Zydus Gold Wellness Checkup")
+    package_name: str = Field(default="CarePlus Gold Wellness Checkup")
 
 
 class RouteRecommendation(BaseModel):

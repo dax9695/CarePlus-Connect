@@ -16,10 +16,21 @@ export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
 
 async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
+  let token: string | null = null;
+  if (typeof window !== "undefined") {
+    try {
+      token = window.sessionStorage.getItem("careplus_session_token");
+    } catch {
+      token = null;
+    }
+  }
+
   const res = await fetch(`${API_BASE_URL}${path}`, {
     ...init,
+    credentials: "include",
     headers: {
       ...(init?.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(init?.headers || {}),
     },
     cache: "no-store",
@@ -129,7 +140,7 @@ export const api = {
       method: "POST",
       body: JSON.stringify({
         completed_station_names: completedStationNames,
-        package_name: "Zydus Gold Wellness Checkup",
+        package_name: "CarePlus Gold Wellness Checkup",
       }),
     }),
 

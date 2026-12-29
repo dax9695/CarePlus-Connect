@@ -549,7 +549,7 @@ function BookAppointmentContent() {
                           type="email"
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
-                          placeholder="patient@zydus.local"
+                          placeholder="patient@careplus.local"
                           className="w-full rounded-lg border py-2.5 pl-10 pr-3.5 text-sm"
                         />
                       </div>
@@ -694,8 +694,8 @@ function BookAppointmentContent() {
                           type="button"
                           onClick={() => {
                             setAuthMode("login");
-                            setEmail("patient@zydus.local");
-                            setPassword("Patient@Zydus2026");
+                            setEmail("patient@careplus.local");
+                            setPassword("Patient@CarePlus2026");
                             setError(null);
                             setAuthNotice(null);
                           }}

@@ -724,15 +724,6 @@ export default function HomePage() {
               <Phone className="h-3.5 w-3.5" aria-hidden="true" />
               +91 79 0000 1000
             </a>
-            <Link href="/login?role=patient" className="transition-colors hover:text-accent-hover">
-              {isEn ? "Patient portal" : t.nav.patientPortal}
-            </Link>
-            <Link href="/login?role=doctor" className="transition-colors hover:text-accent-hover">
-              {isEn ? "Doctor portal" : t.nav.doctorPortal}
-            </Link>
-            <Link href="/login?role=admin" className="transition-colors hover:text-accent-hover">
-              {isEn ? "Admin & DB" : t.nav.adminPortal}
-            </Link>
           </div>
         </div>
       </footer>

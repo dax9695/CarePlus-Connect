@@ -60,8 +60,8 @@ Open **`http://localhost:3000/`**.
 
 ## Local Development Test Accounts
 *(Pre-seeded idempotently for testing — change passwords in production.)*
-- **Admin:** `admin@zydus.local` / `Admin@Zydus2026`
-- **Doctor:** `dr.sameer@zydus.local` / `Doctor@Zydus2026`
-- **Doctor 2:** `dr.neha@zydus.local` / `Doctor@Zydus2026`
-- **Patient:** `patient@zydus.local` / `Patient@Zydus2026`
-- **Patient 2:** `meera@zydus.local` / `Patient@Zydus2026`
+- **Admin:** `admin@careplus.local` / `Admin@CarePlus2026`
+- **Doctor:** `dr.sameer@careplus.local` / `Doctor@CarePlus2026`
+- **Doctor 2:** `dr.neha@careplus.local` / `Doctor@CarePlus2026`
+- **Patient:** `patient@careplus.local` / `Patient@CarePlus2026`
+- **Patient 2:** `meera@careplus.local` / `Patient@CarePlus2026`

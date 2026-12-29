@@ -1,4 +1,4 @@
-"""Seed script for ZydusCare Flow: initializes zydus_hospital.db with 2,000 realistic
+"""Seed script for CarePlus Connect: initializes careplus_hospital.db with 2,000 realistic
 Ahmedabad OPD records and auto-trains the Scikit-Learn wait-time model.
 """
 
@@ -49,7 +49,7 @@ DOCTORS_SEED = [
     ("Dr. Vikram Patel", "Orthopedics", "Block A - 110", 12.0, "Available"),
     ("Dr. Hardik Solanki", "Orthopedics", "Block A - 112", 10.0, "Available"),
     ("Dr. Anjali Dave", "Orthopedics", "Block A - 114", 11.0, "Available"),
-    # Oncology (Zydus Cancer Hospital Wing)
+    # Oncology (CarePlus Oncology Wing)
     ("Dr. Devendra Pandya", "Oncology", "Cancer Wing - 102", 18.0, "Available"),
     ("Dr. Aditi Kulkarni", "Oncology", "Cancer Wing - 105", 20.0, "Available"),
     ("Dr. Rohan Choksi", "Oncology", "Cancer Wing - 201", 17.0, "Available"),

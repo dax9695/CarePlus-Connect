@@ -1,6 +1,6 @@
 import { API_BASE_URL } from "./api";
 
-const SESSION_KEY = "zydus_session_token";
+const SESSION_KEY = "careplus_session_token";
 
 export interface AuthUser {
   id: number;

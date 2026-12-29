@@ -42,8 +42,8 @@ const ROLE_CONFIG: Record<
   patient: {
     title: "Patient Sign In",
     subtitle: "Book appointments, track your live token & read lab reports.",
-    demoEmail: "patient@zydus.local",
-    demoPass: "Patient@Zydus2026",
+    demoEmail: "patient@careplus.local",
+    demoPass: "Patient@CarePlus2026",
     image: "/images/portal-patient.jpg",
     tagline: "Comfort, clarity, and real-time updates from check-in to care.",
     icon: User,
@@ -51,8 +51,8 @@ const ROLE_CONFIG: Record<
   doctor: {
     title: "Clinician Sign In",
     subtitle: "Manage today's OPD queue, patient records & prescriptions.",
-    demoEmail: "dr.sameer@zydus.local",
-    demoPass: "Doctor@Zydus2026",
+    demoEmail: "dr.sameer@careplus.local",
+    demoPass: "Doctor@CarePlus2026",
     image: "/images/portal-doctor.jpg",
     tagline: "A focused clinical workspace built for calm, decisive care.",
     icon: Stethoscope,
@@ -60,8 +60,8 @@ const ROLE_CONFIG: Record<
   admin: {
     title: "Admin & DB Sign In",
     subtitle: "Manage hospital staff, departments, analytics & audit logs.",
-    demoEmail: "admin@zydus.local",
-    demoPass: "Admin@Zydus2026",
+    demoEmail: "admin@careplus.local",
+    demoPass: "Admin@CarePlus2026",
     image: "/images/portal-admin.jpg",
     tagline: "Real-time hospital operations, PDF AI ingestion & auditability.",
     icon: ShieldCheck,

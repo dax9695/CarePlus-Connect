@@ -49,12 +49,12 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     try {
-      const savedTheme = localStorage.getItem("zydus_theme") as ThemeMode | null;
+      const savedTheme = localStorage.getItem("careplus_theme") as ThemeMode | null;
       const initialTheme: ThemeMode = savedTheme === "dark" ? "dark" : "light";
       setThemeState(initialTheme);
       applyThemeToDom(initialTheme);
 
-      const savedLang = localStorage.getItem("zydus_lang") as AppLanguage | null;
+      const savedLang = localStorage.getItem("careplus_lang") as AppLanguage | null;
       if (savedLang === "en" || savedLang === "gu" || savedLang === "hi") {
         setLangState(savedLang);
         applyLangToDom(savedLang);
@@ -68,7 +68,7 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
     setThemeState(next);
     applyThemeToDom(next);
     try {
-      localStorage.setItem("zydus_theme", next);
+      localStorage.setItem("careplus_theme", next);
     } catch {
       // ignore storage failure
     }
@@ -79,7 +79,7 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
       const next: ThemeMode = prev === "light" ? "dark" : "light";
       applyThemeToDom(next);
       try {
-        localStorage.setItem("zydus_theme", next);
+        localStorage.setItem("careplus_theme", next);
       } catch {
         // ignore storage failure
       }
@@ -91,7 +91,7 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
     setLangState(next);
     applyLangToDom(next);
     try {
-      localStorage.setItem("zydus_lang", next);
+      localStorage.setItem("careplus_lang", next);
     } catch {
       // ignore storage failure
     }

@@ -11,7 +11,7 @@ from sqlalchemy.orm import declarative_base, sessionmaker
 
 BASE_DIR = Path(__file__).resolve().parent
 ENV_PATH = BASE_DIR / ".env"
-SQLITE_DB_PATH = BASE_DIR / "zydus_hospital.db"
+SQLITE_DB_PATH = BASE_DIR / "careplus_hospital.db"
 
 
 def load_env_file() -> None:

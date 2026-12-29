@@ -60,12 +60,12 @@ export const metadata: Metadata = {
 const themeInitScript = `
 (function() {
   try {
-    var saved = localStorage.getItem('zydus_theme');
+    var saved = localStorage.getItem('careplus_theme');
     var mode = saved === 'dark' ? 'dark' : 'light';
     var root = document.documentElement;
     root.classList.toggle('dark', mode === 'dark');
     root.classList.toggle('light', mode === 'light');
-    var lang = localStorage.getItem('zydus_lang');
+    var lang = localStorage.getItem('careplus_lang');
     if (lang === 'en' || lang === 'gu' || lang === 'hi') {
       root.lang = lang;
     }

@@ -17,6 +17,9 @@ import os
 import re
 import secrets
 import smtplib
+import threading
+import time
+from collections import defaultdict, deque
 from email.message import EmailMessage
 from datetime import date, datetime, timedelta
 from typing import Any, List, Optional
@@ -277,7 +280,7 @@ class AdminCreatePatientIn(BaseModel):
     name: str
     email: str
     phone: str = ""
-    password: str = "Patient@Zydus2026"
+    password: str = "Patient@CarePlus2026"
     date_of_birth: Optional[date] = None
     gender: Optional[str] = "Male"
     address: Optional[str] = ""
@@ -297,7 +300,7 @@ class AdminCreateDoctorIn(BaseModel):
     name: str
     email: str
     phone: str = ""
-    password: str = "Doctor@Zydus2026"
+    password: str = "Doctor@CarePlus2026"
     department_id: int
     room_number: str = "Block A - 210"
     specialization: str = ""
@@ -317,10 +320,42 @@ class AdminUpdateUserIn(BaseModel):
 
 
 # ============================================================
+_RATE_LIMIT_BUCKETS: dict[str, deque[float]] = defaultdict(deque)
+_RATE_LIMIT_LOCK = threading.Lock()
+
+
+def _client_ip(request: Request) -> str:
+    fwd = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
+    if fwd:
+        return fwd
+    return request.client.host if request.client else "unknown"
+
+
+def _enforce_rate_limit(key: str, max_requests: int, window_seconds: int) -> None:
+    now = time.monotonic()
+    cutoff = now - window_seconds
+    with _RATE_LIMIT_LOCK:
+        bucket = _RATE_LIMIT_BUCKETS[key]
+        while bucket and bucket[0] < cutoff:
+            bucket.popleft()
+        if len(bucket) >= max_requests:
+            raise HTTPException(
+                status_code=429,
+                detail="Too many attempts. Please wait a few minutes and try again.",
+            )
+        bucket.append(now)
+
+
 # 1. AUTH ROUTES (/api/auth/*)
 # ============================================================
 @portal_router.post("/api/auth/register", status_code=201)
-def register_patient(payload: RegisterPatientIn, response: Response, db: Session = Depends(get_db)):
+def register_patient(
+    payload: RegisterPatientIn,
+    request: Request,
+    response: Response,
+    db: Session = Depends(get_db),
+):
+    _enforce_rate_limit(f"register:{_client_ip(request)}", max_requests=5, window_seconds=600)
     _validate_strong_password(payload.password)
     email = payload.email.strip().lower()
     if db.query(User).filter(func.lower(User.email) == email).first():
@@ -365,11 +400,19 @@ def register_patient(payload: RegisterPatientIn, response: Response, db: Session
 
 
 @portal_router.post("/api/auth/login")
-def login(payload: LoginIn, response: Response, db: Session = Depends(get_db)):
+def login(payload: LoginIn, request: Request, response: Response, db: Session = Depends(get_db)):
     email = payload.email.strip().lower()
+    _enforce_rate_limit(f"login:{_client_ip(request)}:{email}", max_requests=10, window_seconds=300)
     user = db.query(User).filter(func.lower(User.email) == email).first()
     if not user or not verify_password(payload.password, user.password_hash):
-        write_audit_log(db, None, "LOGIN_FAILED", "user", email, "Invalid email or password")
+        write_audit_log(
+            db,
+            None,
+            "LOGIN_FAILED",
+            "user",
+            email,
+            f"Invalid email or password (ip={_client_ip(request)})",
+        )
         raise HTTPException(status_code=401, detail="Invalid email or password.")
 
     if user.status != "active":
@@ -406,9 +449,10 @@ def logout(request: Request, response: Response, db: Session = Depends(get_db)):
 
 
 @portal_router.post("/api/auth/forgot-password")
-def forgot_password(payload: ForgotPasswordIn, db: Session = Depends(get_db)):
+def forgot_password(payload: ForgotPasswordIn, request: Request, db: Session = Depends(get_db)):
     """Generate a CSPRNG 6-digit password reset code (hashed in DB) and email it via SMTP."""
     email = payload.email.strip().lower()
+    _enforce_rate_limit(f"forgot:{_client_ip(request)}:{email}", max_requests=5, window_seconds=600)
     user = db.query(User).filter(func.lower(User.email) == email).first()
     if not user:
         return {
@@ -437,6 +481,12 @@ def forgot_password(payload: ForgotPasswordIn, db: Session = Depends(get_db)):
     db.commit()
 
     emailed = _send_reset_email(user.email, user.name, code)
+    is_render = os.environ.get("RENDER", "").lower() == "true"
+    allow_dev_code = (
+        not emailed
+        and not is_render
+        and os.environ.get("ENABLE_DEV_RESET_CODE", "").lower() == "true"
+    )
     write_audit_log(db, user.id, "FORGOT_PASSWORD_REQUEST", "user", str(user.id), f"smtp={emailed}")
     return {
         "sent": True,
@@ -444,18 +494,18 @@ def forgot_password(payload: ForgotPasswordIn, db: Session = Depends(get_db)):
         "message": (
             f"A 6-digit reset code has been emailed to {user.email}. Valid for 15 minutes."
             if emailed
-            else "SMTP email is not configured yet in backend/.env. Use the preview code below for local testing."
+            else "If an account exists for this email and SMTP is configured, a 6-digit reset code has been sent."
         ),
-        # Only returned when SMTP is NOT configured so local demos still work end-to-end
-        "dev_reset_code": None if emailed else code,
+        "dev_reset_code": code if allow_dev_code else None,
     }
 
 
 @portal_router.post("/api/auth/reset-password")
-def reset_password(payload: ResetPasswordIn, db: Session = Depends(get_db)):
+def reset_password(payload: ResetPasswordIn, request: Request, db: Session = Depends(get_db)):
     """Verify hashed 6-digit code + expiry, enforce strong password, update bcrypt hash & revoke sessions."""
-    _validate_strong_password(payload.new_password)
     email = payload.email.strip().lower()
+    _enforce_rate_limit(f"reset:{_client_ip(request)}:{email}", max_requests=5, window_seconds=600)
+    _validate_strong_password(payload.new_password)
     user = db.query(User).filter(func.lower(User.email) == email).first()
     if not user:
         raise HTTPException(status_code=400, detail="Invalid email or reset code.")

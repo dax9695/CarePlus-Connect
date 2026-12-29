@@ -142,7 +142,7 @@ def generate_ai_lab_summary(
         for b in biomarkers
     )
 
-    prompt = f"""You are a compassionate, thorough senior patient-education doctor at Zydus Hospitals, Ahmedabad.
+    prompt = f"""You are a compassionate, thorough senior patient-education doctor at CarePlus Hospital, Ahmedabad.
 Explain EVERY detail of this lab report clearly in simple, warm, reassuring {lang_name} that any patient or family member can easily understand (no scary jargon, no definitive diagnosis, practical Indian/Ahmedabad context where helpful).
 
 Patient: {patient_name}
@@ -184,12 +184,12 @@ Return ONLY valid JSON with this EXACT structure (all text values strictly in {l
     "Warning symptom 2",
     "Warning symptom 3"
   ],
-  "recommended_specialist": "Which Zydus specialist/department to consult (e.g., Internal Medicine / Diabetology / Cardiology / Hematology, OPD Block A)",
+  "recommended_specialist": "Which CarePlus specialist/department to consult (e.g., Internal Medicine / Diabetology / Cardiology / Hematology, OPD Block A)",
   "smart_questions": [
-    "Smart question 1 to ask the Zydus specialist",
-    "Smart question 2 to ask the Zydus specialist",
-    "Smart question 3 to ask the Zydus specialist",
-    "Smart question 4 to ask the Zydus specialist"
+    "Smart question 1 to ask the CarePlus specialist",
+    "Smart question 2 to ask the CarePlus specialist",
+    "Smart question 3 to ask the CarePlus specialist",
+    "Smart question 4 to ask the CarePlus specialist"
   ]
 }}"""
 
@@ -251,7 +251,7 @@ def extract_and_summarize_pdf(
         )
     hints = "\n".join(hint_lines)
 
-    prompt = f"""You are a compassionate, thorough senior patient-education doctor at Zydus Hospitals, Ahmedabad.
+    prompt = f"""You are a compassionate, thorough senior patient-education doctor at CarePlus Hospital, Ahmedabad.
 Read the attached medical lab report PDF carefully — extract every important numeric finding and explain EVERYTHING clearly in warm, simple English so the patient fully understands their report and what to do next.
 {hints}
 
@@ -300,7 +300,7 @@ Return ONLY valid JSON with this exact schema:
     "Warning sign 2",
     "Warning sign 3"
   ],
-  "recommended_specialist": "Recommended Zydus department & specialist",
+  "recommended_specialist": "Recommended CarePlus department & specialist",
   "smart_questions": [
     "Smart question 1",
     "Smart question 2",
@@ -360,7 +360,7 @@ Return ONLY valid JSON with this exact schema:
 
     summary = str(parsed.get("compassionate_summary", "")).strip()
     if not summary:
-        summary = "Your lab report has been read successfully. Please review these values calmly with your Zydus specialist."
+        summary = "Your lab report has been read successfully. Please review these values calmly with your CarePlus specialist."
 
     questions = _clean_str_list(parsed.get("smart_questions"), 5)
     while len(questions) < 3:

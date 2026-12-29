@@ -1,4 +1,4 @@
-"""Dynamic greedy diagnostic router for the Zydus Gold Wellness Checkup."""
+"""Dynamic greedy diagnostic router for the CarePlus Gold Wellness Checkup."""
 
 from __future__ import annotations
 
@@ -54,7 +54,7 @@ def compute_station_utilization(station: DiagnosticStation) -> float:
 def compute_greedy_route(
     stations: List[DiagnosticStation],
     completed_station_names: List[str],
-    package_name: str = "Zydus Gold Wellness Checkup",
+    package_name: str = "CarePlus Gold Wellness Checkup",
 ) -> Dict[str, Any]:
     """
     Greedy shortest-expected-wait routing algorithm.

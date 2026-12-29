@@ -1,5 +1,5 @@
 """One-command safe migration script: copies ALL existing SQLite rows from
-`zydus_hospital.db` into your MySQL 8.0 InnoDB database without data loss.
+`careplus_hospital.db` into your MySQL 8.0 InnoDB database without data loss.
 
 Usage:
   1. Add MySQL credentials to backend/.env:
@@ -7,7 +7,7 @@ Usage:
        MYSQL_PORT=3306
        MYSQL_USER=root
        MYSQL_PASSWORD=your_password_here
-       MYSQL_DATABASE=zydus_hospital
+       MYSQL_DATABASE=careplus_hospital
   2. Run:
        python migrate_sqlite_to_mysql.py
 """
@@ -28,7 +28,7 @@ import models  # noqa: F401 - register all ORM tables
 import os
 
 BASE_DIR = Path(__file__).resolve().parent
-SQLITE_PATH = BASE_DIR / "zydus_hospital.db"
+SQLITE_PATH = BASE_DIR / "careplus_hospital.db"
 
 COPY_ORDER = [
     "departments",
@@ -56,7 +56,7 @@ def main() -> None:
     port = int(os.environ.get("MYSQL_PORT", "3306"))
     user = os.environ.get("MYSQL_USER", "")
     password = os.environ.get("MYSQL_PASSWORD", "")
-    database = os.environ.get("MYSQL_DATABASE", "zydus_hospital")
+    database = os.environ.get("MYSQL_DATABASE", "careplus_hospital")
 
     if not user:
         raise SystemExit(
@@ -70,7 +70,7 @@ def main() -> None:
     # 1. Timestamped safety backup of SQLite
     backup_dir = BASE_DIR / "backups"
     backup_dir.mkdir(exist_ok=True)
-    backup_path = backup_dir / f"zydus_hospital_{datetime.now().strftime('%Y%m%d_%H%M%S')}.db"
+    backup_path = backup_dir / f"careplus_hospital_{datetime.now().strftime('%Y%m%d_%H%M%S')}.db"
     shutil.copy2(SQLITE_PATH, backup_path)
     print(f"[Backup] Created {backup_path}")
 

@@ -1,4 +1,4 @@
-"""SQLAlchemy ORM models for ZydusCare Flow 3-Portal Hospital OPD System.
+"""SQLAlchemy ORM models for CarePlus Connect 3-Portal Hospital OPD System.
 
 Preserves all existing tables (`doctors`, `opd_tokens`, `diagnostic_stations`,
 `lab_reports`, `patient_alerts`, `lab_report_summaries`) and adds normalized
@@ -259,7 +259,7 @@ class AuditLog(Base):
 
 
 # ============================================================
-# 5. EXISTING ZYDUSCARE FLOW TABLES (100% PRESERVED)
+# 5. EXISTING CAREPLUS CONNECT TABLES (100% PRESERVED)
 # ============================================================
 class OpdToken(Base):
     __tablename__ = "opd_tokens"

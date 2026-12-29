@@ -35,7 +35,7 @@ DEPARTMENT_DESCRIPTIONS = {
     "Neurology": "Brain, spine, stroke recovery, headache & neuromuscular specialist clinic.",
     "Gastroenterology": "Digestive health, liver care, endoscopy & metabolic nutrition services.",
     "Orthopedics": "Joint replacement, sports injury, fracture care & spine rehabilitation.",
-    "Oncology": "Zydus Cancer Hospital Wing — medical, surgical & radiation oncology.",
+    "Oncology": "CarePlus Oncology Wing — medical, surgical & radiation oncology.",
 }
 
 
@@ -103,7 +103,7 @@ def ensure_portal_seed_data(db: Session) -> dict:
             doc.specialization = doc.department
             changed = True
         if not doc.qualification:
-            doc.qualification = "MBBS, MD (Zydus Faculty)"
+            doc.qualification = "MBBS, MD (CarePlus Faculty)"
             changed = True
         if not doc.consultation_duration:
             doc.consultation_duration = int(round(doc.avg_consultation_mins or 15))
@@ -112,13 +112,13 @@ def ensure_portal_seed_data(db: Session) -> dict:
             db.flush()
 
     # 2. Seed Admin User (idempotent)
-    admin = db.query(User).filter(User.email == "admin@zydus.local").first()
+    admin = db.query(User).filter(User.email == "admin@careplus.local").first()
     if not admin:
         admin = User(
             name="Hospital Administrator",
-            email="admin@zydus.local",
+            email="admin@careplus.local",
             phone="+91 79 6619 0201",
-            password_hash=hash_password("Admin@Zydus2026"),
+            password_hash=hash_password("Admin@CarePlus2026"),
             role="admin",
             status="active",
         )
@@ -132,13 +132,13 @@ def ensure_portal_seed_data(db: Session) -> dict:
         or (doctors[0] if doctors else None)
     )
     if doc_sameer:
-        u_doc1 = db.query(User).filter(User.email == "dr.sameer@zydus.local").first()
+        u_doc1 = db.query(User).filter(User.email == "dr.sameer@careplus.local").first()
         if not u_doc1:
             u_doc1 = User(
                 name=doc_sameer.name,
-                email="dr.sameer@zydus.local",
+                email="dr.sameer@careplus.local",
                 phone="+91 98250 10001",
-                password_hash=hash_password("Doctor@Zydus2026"),
+                password_hash=hash_password("Doctor@CarePlus2026"),
                 role="doctor",
                 status="active",
             )
@@ -153,13 +153,13 @@ def ensure_portal_seed_data(db: Session) -> dict:
         or (doctors[1] if len(doctors) > 1 else None)
     )
     if doc_neha and doc_neha.id != (doc_sameer.id if doc_sameer else None):
-        u_doc2 = db.query(User).filter(User.email == "dr.neha@zydus.local").first()
+        u_doc2 = db.query(User).filter(User.email == "dr.neha@careplus.local").first()
         if not u_doc2:
             u_doc2 = User(
                 name=doc_neha.name,
-                email="dr.neha@zydus.local",
+                email="dr.neha@careplus.local",
                 phone="+91 98250 10002",
-                password_hash=hash_password("Doctor@Zydus2026"),
+                password_hash=hash_password("Doctor@CarePlus2026"),
                 role="doctor",
                 status="active",
             )
@@ -173,7 +173,7 @@ def ensure_portal_seed_data(db: Session) -> dict:
     sample_patients = [
         {
             "name": "Devansh Desai",
-            "email": "patient@zydus.local",
+            "email": "patient@careplus.local",
             "phone": "+91 98765 43210",
             "patient_code": "PAT-1001",
             "dob": date(1992, 6, 14),
@@ -185,7 +185,7 @@ def ensure_portal_seed_data(db: Session) -> dict:
         },
         {
             "name": "Meera Parikh",
-            "email": "meera@zydus.local",
+            "email": "meera@careplus.local",
             "phone": "+91 98250 22002",
             "patient_code": "PAT-1002",
             "dob": date(1988, 11, 3),
@@ -197,7 +197,7 @@ def ensure_portal_seed_data(db: Session) -> dict:
         },
         {
             "name": "Pravinbhai Shah",
-            "email": "pravin@zydus.local",
+            "email": "pravin@careplus.local",
             "phone": "+91 98250 33003",
             "patient_code": "PAT-1003",
             "dob": date(1961, 3, 21),
@@ -209,7 +209,7 @@ def ensure_portal_seed_data(db: Session) -> dict:
         },
         {
             "name": "Hetal Joshi",
-            "email": "hetal@zydus.local",
+            "email": "hetal@careplus.local",
             "phone": "+91 98250 44004",
             "patient_code": "PAT-1004",
             "dob": date(1975, 9, 9),
@@ -229,7 +229,7 @@ def ensure_portal_seed_data(db: Session) -> dict:
                 name=sp["name"],
                 email=sp["email"],
                 phone=sp["phone"],
-                password_hash=hash_password("Patient@Zydus2026"),
+                password_hash=hash_password("Patient@CarePlus2026"),
                 role="patient",
                 status="active",
             )

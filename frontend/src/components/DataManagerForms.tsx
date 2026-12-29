@@ -650,7 +650,7 @@ export function DataManagerForms({
             <div className="grid gap-3 pt-2">
               <a
                 href={api.csvTemplateUrl()}
-                download="zydus_opd_bulk_template.csv"
+                download="careplus_opd_bulk_template.csv"
                 className="btn-press inline-flex items-center justify-center gap-2 rounded-lg border border-line-strong bg-surface py-3 text-sm font-semibold text-ink transition-colors hover:bg-subtle"
               >
                 <Download className="h-4 w-4 text-accent" />

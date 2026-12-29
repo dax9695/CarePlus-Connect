@@ -269,13 +269,13 @@ def generate_explanation(
                 }[lang]
             elif direction == "high":
                 note = {
-                    "en": "This value is above the usual reference range. Please discuss it calmly with your Zydus specialist.",
+                    "en": "This value is above the usual reference range. Please discuss it calmly with your CarePlus specialist.",
                     "gu": "આ મૂલ્ય સામાન્ય કરતાં વધારે છે. કૃપા કરીને તમારા ઝાયડસ નિષ્ણાત ડૉક્ટર સાથે શાંતિથી ચર્ચા કરો.",
                     "hi": "यह मान सामान्य सीमा से अधिक है। कृपया अपने ज़ायडस विशेषज्ञ डॉक्टर से इसकी शांत मन से चर्चा करें।",
                 }[lang]
             else:
                 note = {
-                    "en": "This value is below the usual reference range. Your Zydus specialist can advise the next best step.",
+                    "en": "This value is below the usual reference range. Your CarePlus specialist can advise the next best step.",
                     "gu": "આ મૂલ્ય સામાન્ય કરતાં ઓછું છે. તમારા ઝાયડસ નિષ્ણાત ડૉક્ટર આગળનું યોગ્ય માર્ગદર્શન આપશે.",
                     "hi": "यह मान सामान्य सीमा से कम है। आपके ज़ायडस विशेषज्ञ डॉक्टर अगला सही कदम बताएंगे।",
                 }[lang]
@@ -284,13 +284,13 @@ def generate_explanation(
 
     if not attention and not borderline:
         summary = {
-            "en": f"Good news, {patient_name}! All markers in your {test_category} report are within the healthy Zydus NABL reference range. Keep up your balanced routine and continue annual preventive checkups.",
+            "en": f"Good news, {patient_name}! All markers in your {test_category} report are within the healthy CarePlus NABL reference range. Keep up your balanced routine and continue annual preventive checkups.",
             "gu": f"સારા સમાચાર, {patient_name}! તમારા {test_category} રિપોર્ટના તમામ માપદંડો ઝાયડસ NABL ની તંદુરસ્ત શ્રેણીમાં છે. તમારી સારી જીવનશૈલી ચાલુ રાખો.",
             "hi": f"अच्छी खबर है, {patient_name}! आपकी {test_category} रिपोर्ट के सभी पैरामीटर ज़ायडस NABL की स्वस्थ सीमा में हैं। अपनी संतुलित दिनचर्या जारी रखें।",
         }[lang]
         questions = {
             "en": [
-                f"When should I schedule my next routine {test_category} screening at Zydus?",
+                f"When should I schedule my next routine {test_category} screening at CarePlus?",
                 "Are there any age-specific preventive tests you recommend alongside these results?",
                 "What diet or exercise habits will help me keep these levels optimal over the next year?",
             ],
@@ -309,7 +309,7 @@ def generate_explanation(
         highlighted = ", ".join(flagged_names[:3])
         if attention:
             summary = {
-                "en": f"Dear {patient_name}, please don't worry — most lab findings improve smoothly with timely care. In your {test_category} report, {len(attention)} value(s) need attention ({highlighted}). Please review them with your Zydus specialist at OPD Block A so they can tailor a clear next plan.",
+                "en": f"Dear {patient_name}, please don't worry — most lab findings improve smoothly with timely care. In your {test_category} report, {len(attention)} value(s) need attention ({highlighted}). Please review them with your CarePlus specialist at OPD Block A so they can tailor a clear next plan.",
                 "gu": f"પ્રિય {patient_name}, ચિંતા કરવાની જરૂર નથી — સમયસર કાળજીથી મોટાભાગના રિપોર્ટ સારી રીતે સુધરી જાય છે. તમારા {test_category} રિપોર્ટમાં {len(attention)} માપદંડો ({highlighted}) પર ધ્યાન આપવાની જરૂર છે. કૃપા કરીને ઝાયડસ OPD બ્લોક A ના નિષ્ણાત ડૉક્ટર સાથે સલાહ લો.",
                 "hi": f"प्रिय {patient_name}, चिंता न करें — समय पर देखभाल से अधिकांश रिपोर्ट में अच्छा सुधार होता है। आपकी {test_category} रिपोर्ट में {len(attention)} मान ({highlighted}) पर ध्यान देने की आवश्यकता है। कृपया ज़ायडस OPD ब्लॉक A में अपने विशेषज्ञ डॉक्टर से सलाह लें।",
             }[lang]
@@ -324,7 +324,7 @@ def generate_explanation(
             "en": [
                 f"What is the most likely reason my {flagged_names[0]} is outside the normal range?",
                 "Should we repeat this test after making diet/lifestyle changes, or is medication needed now?",
-                "Which specific daily symptoms should I watch for before my follow-up visit at Zydus?",
+                "Which specific daily symptoms should I watch for before my follow-up visit at CarePlus?",
             ],
             "gu": [
                 f"મારું {flagged_names[0]} સામાન્ય શ્રેણીની બહાર હોવાનું મુખ્ય કારણ શું હોઈ શકે?",
@@ -369,7 +369,7 @@ def generate_explanation(
 
     default_next_steps = {
         "en": [
-            "Book or attend a consultation at Zydus OPD Block A to review this report alongside your symptoms and history.",
+            "Book or attend a consultation at CarePlus OPD Block A to review this report alongside your symptoms and history.",
             "Bring any current medicines, previous lab reports, and home blood pressure/sugar logs.",
             "Ask your specialist whether a repeat test is recommended in 6–12 weeks to track progress.",
         ],
@@ -422,7 +422,7 @@ def generate_explanation(
     }[lang]
 
     default_specialist = {
-        "en": "Internal Medicine / General Physician (OPD Block A, Zydus Hospitals)",
+        "en": "Internal Medicine / General Physician (OPD Block A, CarePlus Hospital)",
         "gu": "ઇન્ટરનલ મેડિસિન / જનરલ ફિઝિશિયન (OPD બ્લોક A, ઝાયડસ હોસ્પિટલ)",
         "hi": "इंटरनल मेडिसिन / जनरल फिजिशियन (OPD ब्लॉक A, ज़ायडस हॉस्पिटल)",
     }[lang]
@@ -478,7 +478,7 @@ def generate_explanation(
         "ai_powered": ai_powered,
         "ai_model": ai_model_name,
         "disclaimer": {
-            "en": "AI-assisted plain-language companion for educational clarity only. Always follow your Zydus physician's clinical advice.",
+            "en": "AI-assisted plain-language companion for educational clarity only. Always follow your CarePlus physician's clinical advice.",
             "gu": "આ સરળ સમજૂતી ફક્ત માહિતી અને માર્ગદર્શન માટે છે. અંતિમ નિર્ણય માટે હંમેશા તમારા ઝાયડસ ડૉક્ટરની સલાહ લો.",
             "hi": "यह सरल व्याख्या केवल जानकारी के उद्देश्य से है। अंतिम चिकित्सकीय सलाह के लिए हमेशा अपने ज़ायडस डॉक्टर से परामर्श लें।",
         }[lang],

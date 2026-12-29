@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import os
 import secrets
 from datetime import timedelta
 from typing import Callable, Optional
@@ -14,8 +15,13 @@ from sqlalchemy.orm import Session
 from database import get_db
 from models import AuditLog, Notification, User, UserSession, utc_now
 
-SESSION_COOKIE_NAME = "zydus_session"
+SESSION_COOKIE_NAME = "careplus_session"
 SESSION_TTL_HOURS = 12
+IS_PRODUCTION = (
+    os.environ.get("RENDER", "").lower() == "true"
+    or os.environ.get("ENVIRONMENT", "").lower() == "production"
+    or os.environ.get("COOKIE_SECURE", "").lower() == "true"
+)
 
 
 def hash_password(plain_password: str) -> str:
@@ -63,15 +69,20 @@ def set_session_cookie(response: Response, raw_token: str) -> None:
         key=SESSION_COOKIE_NAME,
         value=raw_token,
         httponly=True,
-        samesite="lax",
-        secure=False,  # Set True behind HTTPS in production
+        samesite="none" if IS_PRODUCTION else "lax",
+        secure=IS_PRODUCTION,
         max_age=SESSION_TTL_HOURS * 3600,
         path="/",
     )
 
 
 def clear_session_cookie(response: Response) -> None:
-    response.delete_cookie(key=SESSION_COOKIE_NAME, path="/")
+    response.delete_cookie(
+        key=SESSION_COOKIE_NAME,
+        path="/",
+        secure=IS_PRODUCTION,
+        samesite="none" if IS_PRODUCTION else "lax",
+    )
 
 
 def extract_session_token(request: Request) -> Optional[str]:

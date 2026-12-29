@@ -150,7 +150,7 @@ export default function AdminDashboardPage() {
       });
       setNewDocName("");
       setNewDocEmail("");
-      notify(true, "Doctor account created (default pass: Doctor@Zydus2026).");
+      notify(true, "Doctor account created (default pass: Doctor@CarePlus2026).");
       await refreshData();
     } catch (err) {
       notify(false, err instanceof Error ? err.message : "Failed");
@@ -168,7 +168,7 @@ export default function AdminDashboardPage() {
       setNewPatName("");
       setNewPatEmail("");
       setNewPatPhone("");
-      notify(true, "Patient registered (default pass: Patient@Zydus2026).");
+      notify(true, "Patient registered (default pass: Patient@CarePlus2026).");
       await refreshData();
     } catch (err) {
       notify(false, err instanceof Error ? err.message : "Failed");

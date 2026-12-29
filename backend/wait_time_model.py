@@ -1,4 +1,4 @@
-"""Scikit-Learn real-time OPD wait-time prediction model for ZydusCare Flow."""
+"""Scikit-Learn real-time OPD wait-time prediction model for CarePlus Connect."""
 
 from __future__ import annotations
 

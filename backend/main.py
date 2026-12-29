@@ -1,4 +1,4 @@
-"""FastAPI backend for ZydusCare Flow: Smart OPD Queue & Patient Journey Companion."""
+"""FastAPI backend for CarePlus Connect: Smart OPD Queue & Patient Journey Companion."""
 
 from __future__ import annotations
 
@@ -11,13 +11,14 @@ from datetime import datetime, timedelta
 from typing import Any, Dict, List, Optional
 
 import pandas as pd
-from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, UploadFile
+from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from sqlalchemy import desc
 from sqlalchemy.orm import Session, joinedload
 
 from ai_summarizer import extract_and_summarize_pdf, generate_ai_lab_summary
+from auth import IS_PRODUCTION, require_roles
 from database import Base, DB_DIALECT, SessionLocal, engine, get_db
 from lab_explainer import enrich_biomarkers, generate_explanation
 from migrations import apply_safe_migrations, ensure_portal_seed_data
@@ -68,9 +69,12 @@ app = FastAPI(
     title="CarePlus Connect API",
     description=(
         "Smart OPD Queue, ML Wait-Time Predictor, Dynamic Diagnostic Router, "
-        "Multilingual Lab Explainer & Hospital Operations API for Zydus Hospitals, Ahmedabad."
+        "Multilingual Lab Explainer & Hospital Operations API for CarePlus Hospital, Ahmedabad."
     ),
     version="1.0.0",
+    docs_url=None if IS_PRODUCTION else "/docs",
+    redoc_url=None if IS_PRODUCTION else "/redoc",
+    openapi_url=None if IS_PRODUCTION else "/openapi.json",
 )
 
 _env_origins = [
@@ -82,15 +86,26 @@ _env_origins = [
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
+        "https://careplus-frontend.onrender.com",
         "http://localhost:3000",
         "http://127.0.0.1:3000",
         *_env_origins,
     ],
-    allow_origin_regex=r"https://.*\.onrender\.com",
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type", "Accept"],
 )
+
+
+@app.middleware("http")
+async def add_security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    if request.url.path.startswith("/api/"):
+        response.headers.setdefault("Cache-Control", "no-store")
+    return response
 
 app.include_router(portal_router)
 
@@ -259,7 +274,7 @@ def health_check(db: Session = Depends(get_db)):
     return {
         "status": "ok",
         "db_dialect": DB_DIALECT,
-        "hospital": "Zydus Hospitals, Ahmedabad (S.G. Highway Main Campus & Cancer Hospital)",
+        "hospital": "CarePlus Hospital, Ahmedabad (Main Campus & Oncology Wing)",
         "counts": {
             "doctors": db.query(Doctor).count(),
             "opd_tokens": db.query(OpdToken).count(),
@@ -294,7 +309,7 @@ def _compute_alert_time(predicted_wait_mins: float, notify_before_mins: int) -> 
 
 
 def _build_alert_out(alert: PatientAlert, tok: Optional[OpdToken] = None) -> PatientAlertOut:
-    doc_name = tok.doctor.name if (tok and tok.doctor) else "your Zydus doctor"
+    doc_name = tok.doctor.name if (tok and tok.doctor) else "your CarePlus doctor"
     room = tok.doctor.room_number if (tok and tok.doctor) else "OPD Block A"
     pname = tok.patient_name if tok else "Patient"
     preview = (
@@ -414,7 +429,11 @@ def list_doctors(department: Optional[str] = None, db: Session = Depends(get_db)
 
 
 @app.post("/api/doctors", response_model=DoctorOut, status_code=201)
-def create_doctor(payload: DoctorCreate, db: Session = Depends(get_db)):
+def create_doctor(
+    payload: DoctorCreate,
+    db: Session = Depends(get_db),
+    _admin=Depends(require_roles("admin")),
+):
     doc = Doctor(
         name=payload.name.strip(),
         department=payload.department.strip(),
@@ -429,7 +448,12 @@ def create_doctor(payload: DoctorCreate, db: Session = Depends(get_db)):
 
 
 @app.put("/api/doctors/{doctor_id}", response_model=DoctorOut)
-def update_doctor(doctor_id: int, payload: DoctorUpdate, db: Session = Depends(get_db)):
+def update_doctor(
+    doctor_id: int,
+    payload: DoctorUpdate,
+    db: Session = Depends(get_db),
+    _admin=Depends(require_roles("admin")),
+):
     doc = db.query(Doctor).filter(Doctor.id == doctor_id).first()
     if not doc:
         raise HTTPException(status_code=404, detail="Doctor not found")
@@ -442,7 +466,11 @@ def update_doctor(doctor_id: int, payload: DoctorUpdate, db: Session = Depends(g
 
 
 @app.delete("/api/doctors/{doctor_id}")
-def delete_doctor(doctor_id: int, db: Session = Depends(get_db)):
+def delete_doctor(
+    doctor_id: int,
+    db: Session = Depends(get_db),
+    _admin=Depends(require_roles("admin")),
+):
     doc = db.query(Doctor).filter(Doctor.id == doctor_id).first()
     if not doc:
         raise HTTPException(status_code=404, detail="Doctor not found")
@@ -453,7 +481,10 @@ def delete_doctor(doctor_id: int, db: Session = Depends(get_db)):
 
 @app.post("/api/doctors/{doctor_id}/simulate-delay", response_model=DoctorDelayResponse)
 def simulate_doctor_delay(
-    doctor_id: int, payload: DoctorDelayRequest, db: Session = Depends(get_db)
+    doctor_id: int,
+    payload: DoctorDelayRequest,
+    db: Session = Depends(get_db),
+    _admin=Depends(require_roles("admin")),
 ):
     """Simulate a doctor emergency delay (+15 mins default), update DB, and recalculate all active tokens."""
     doc = db.query(Doctor).filter(Doctor.id == doctor_id).first()
@@ -485,7 +516,11 @@ def simulate_doctor_delay(
 
 
 @app.post("/api/doctors/{doctor_id}/clear-delay", response_model=DoctorOut)
-def clear_doctor_delay(doctor_id: int, db: Session = Depends(get_db)):
+def clear_doctor_delay(
+    doctor_id: int,
+    db: Session = Depends(get_db),
+    _admin=Depends(require_roles("admin")),
+):
     """Restore a delayed doctor back to Available status and recalculate queue wait times."""
     doc = db.query(Doctor).filter(Doctor.id == doctor_id).first()
     if not doc:
@@ -728,7 +763,11 @@ def list_stations(db: Session = Depends(get_db)):
 
 
 @app.post("/api/stations", response_model=StationOut, status_code=201)
-def create_station(payload: StationCreate, db: Session = Depends(get_db)):
+def create_station(
+    payload: StationCreate,
+    db: Session = Depends(get_db),
+    _admin=Depends(require_roles("admin")),
+):
     st = DiagnosticStation(**payload.model_dump())
     db.add(st)
     db.commit()
@@ -737,7 +776,12 @@ def create_station(payload: StationCreate, db: Session = Depends(get_db)):
 
 
 @app.put("/api/stations/{station_id}", response_model=StationOut)
-def update_station(station_id: int, payload: StationUpdate, db: Session = Depends(get_db)):
+def update_station(
+    station_id: int,
+    payload: StationUpdate,
+    db: Session = Depends(get_db),
+    _admin=Depends(require_roles("admin")),
+):
     st = db.query(DiagnosticStation).filter(DiagnosticStation.id == station_id).first()
     if not st:
         raise HTTPException(status_code=404, detail="Diagnostic station not found")
@@ -829,7 +873,11 @@ def _get_or_create_explanation(db: Session, rep: LabReport, lang: str) -> Dict[s
 
 
 @app.post("/api/lab-reports", response_model=LabReportOut, status_code=201)
-def create_lab_report(payload: LabReportCreate, db: Session = Depends(get_db)):
+def create_lab_report(
+    payload: LabReportCreate,
+    db: Session = Depends(get_db),
+    _admin=Depends(require_roles("admin")),
+):
     code = payload.report_code.strip().upper() if payload.report_code else _generate_next_report_code(db)
     if db.query(LabReport).filter(LabReport.report_code == code).first():
         code = _generate_next_report_code(db)
@@ -857,6 +905,7 @@ async def upload_lab_report_pdf(
     patient_name: str = Form(default=""),
     test_category: str = Form(default=""),
     db: Session = Depends(get_db),
+    _admin=Depends(require_roles("admin")),
 ):
     """Upload a lab report PDF: Gemini extracts biomarkers, writes a simple patient summary,
     saves the report in SQLite, and returns the generated Report Code.
@@ -864,11 +913,13 @@ async def upload_lab_report_pdf(
     if not file.filename or not file.filename.lower().endswith(".pdf"):
         raise HTTPException(status_code=400, detail="Please upload a valid .pdf lab report file.")
 
-    pdf_bytes = await file.read()
+    pdf_bytes = await file.read(10 * 1024 * 1024 + 1)
     if len(pdf_bytes) == 0:
         raise HTTPException(status_code=400, detail="The uploaded PDF file is empty.")
     if len(pdf_bytes) > 10 * 1024 * 1024:
         raise HTTPException(status_code=400, detail="PDF file must be under 10 MB.")
+    if not pdf_bytes.startswith(b"%PDF-"):
+        raise HTTPException(status_code=400, detail="Uploaded file is not a valid PDF document.")
 
     ai_parsed = extract_and_summarize_pdf(
         pdf_bytes=pdf_bytes,
@@ -925,7 +976,11 @@ async def upload_lab_report_pdf(
 
 
 @app.delete("/api/lab-reports/{report_id}")
-def delete_lab_report(report_id: int, db: Session = Depends(get_db)):
+def delete_lab_report(
+    report_id: int,
+    db: Session = Depends(get_db),
+    _admin=Depends(require_roles("admin")),
+):
     rep = db.query(LabReport).filter(LabReport.id == report_id).first()
     if not rep:
         raise HTTPException(status_code=404, detail="Lab report not found")
@@ -965,7 +1020,7 @@ def lookup_and_explain_lab_report(
     if not rep:
         raise HTTPException(
             status_code=404,
-            detail=f"No lab report found for '{clean_code}'. Please double-check the report code on your Zydus receipt.",
+            detail=f"No lab report found for '{clean_code}'. Please double-check the report code on your CarePlus receipt.",
         )
     return _get_or_create_explanation(db, rep, lang)
 
@@ -1126,7 +1181,10 @@ def analytics_overview(db: Session = Depends(get_db)):
 
 # --- ML Retrain, CSV Template, Bulk Upload & Reset ---
 @app.post("/api/admin/retrain-model")
-def retrain_model(db: Session = Depends(get_db)):
+def retrain_model(
+    db: Session = Depends(get_db),
+    _admin=Depends(require_roles("admin")),
+):
     try:
         meta = train_wait_time_model(db)
         return {"status": "retrained", "model": meta}
@@ -1148,16 +1206,23 @@ def download_csv_template(db: Session = Depends(get_db)):
     return StreamingResponse(
         iter([output.getvalue()]),
         media_type="text/csv",
-        headers={"Content-Disposition": "attachment; filename=zydus_opd_bulk_template.csv"},
+        headers={"Content-Disposition": "attachment; filename=careplus_opd_bulk_template.csv"},
     )
 
 
 @app.post("/api/admin/upload-csv")
-async def upload_tokens_csv(file: UploadFile = File(...), db: Session = Depends(get_db)):
+async def upload_tokens_csv(
+    file: UploadFile = File(...),
+    db: Session = Depends(get_db),
+    _admin=Depends(require_roles("admin")),
+):
     if not file.filename or not file.filename.lower().endswith(".csv"):
         raise HTTPException(status_code=400, detail="Please upload a valid .csv file.")
 
-    content = (await file.read()).decode("utf-8-sig", errors="replace")
+    raw_csv = await file.read(5 * 1024 * 1024 + 1)
+    if len(raw_csv) > 5 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="CSV file must be under 5 MB.")
+    content = raw_csv.decode("utf-8-sig", errors="replace")
     reader = csv.DictReader(io.StringIO(content))
     required_cols = {"patient_name"}
     if not reader.fieldnames or not required_cols.issubset({c.strip().lower() for c in reader.fieldnames}):
@@ -1239,7 +1304,7 @@ async def upload_tokens_csv(file: UploadFile = File(...), db: Session = Depends(
 
 
 @app.post("/api/admin/reset-demo-data")
-def reset_demo_data():
+def reset_demo_data(_admin=Depends(require_roles("admin"))):
     """Reset SQLite database cleanly back to 2,000 realistic default records and retrain ML model."""
     summary = seed_database(reset=True, target_tokens=2000)
     return summary
