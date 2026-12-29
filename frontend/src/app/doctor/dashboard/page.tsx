@@ -29,6 +29,7 @@ import { useAppPreferences } from "@/components/AppPreferences";
 import { CarePlusLogo } from "@/components/CarePlusLogo";
 import { LanguageSelector } from "@/components/LanguageSelector";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { Alert, Dialog, DialogCloseButton, EmptyState } from "@/components/ui";
 import { portalApi, type AuthUser } from "@/lib/portal-api";
 
 type Section =
@@ -380,18 +381,9 @@ export default function DoctorDashboardPage() {
 
         <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 p-4 pb-24 sm:p-6 lg:pb-8">
           {toast && (
-            <div
-              className={`animate-fade-in flex items-center gap-2 rounded-lg px-4 py-3 text-sm font-medium ${
-                toast.ok ? "pill-ok" : "pill-err"
-              }`}
-            >
-              {toast.ok ? (
-                <CheckCircle2 className="h-4 w-4 shrink-0" />
-              ) : (
-                <AlertTriangle className="h-4 w-4 shrink-0" />
-              )}
+            <Alert tone={toast.ok ? "ok" : "err"} className="animate-fade-in">
               {toast.msg}
-            </div>
+            </Alert>
           )}
 
           {section === "dashboard" && (
@@ -570,9 +562,12 @@ export default function DoctorDashboardPage() {
                     </div>
                   ))}
                   {filteredQueue.length === 0 && (
-                    <p className="py-10 text-center text-sm text-ink-muted">
-                      No patients match this filter.
-                    </p>
+                    <EmptyState
+                      icon={<Clock className="h-5 w-5" aria-hidden="true" />}
+                      title="No patients match this filter"
+                      description="Try clearing the search query or switching to a different queue status."
+                      className="my-2"
+                    />
                   )}
                 </div>
 
@@ -718,9 +713,12 @@ export default function DoctorDashboardPage() {
                     </tbody>
                   </table>
                   {filteredQueue.length === 0 && (
-                    <div className="py-12 text-center text-sm text-ink-muted">
-                      No patients match this queue filter.
-                    </div>
+                    <EmptyState
+                      icon={<Clock className="h-5 w-5" aria-hidden="true" />}
+                      title="No patients match this queue filter"
+                      description="Try clearing the search query or switching to All statuses."
+                      className="my-4"
+                    />
                   )}
                 </div>
               </div>
@@ -926,16 +924,20 @@ export default function DoctorDashboardPage() {
         </main>
       </div>
 
-      {/* Patient Detail Modal */}
-      {selectedPatient && (
-        <div className="animate-fade-in fixed inset-0 z-50 flex items-end justify-center bg-black/45 p-0 backdrop-blur-[2px] sm:items-center sm:p-4">
-          <div className="clinical-card animate-scale-in max-h-[88dvh] w-full max-w-2xl overflow-y-auto rounded-b-none p-6 sm:rounded-xl">
-            <div className="flex items-start justify-between">
+      {/* Patient Detail Dialog */}
+      <Dialog
+        open={Boolean(selectedPatient)}
+        onClose={() => setSelectedPatient(null)}
+        titleId="doctor-patient-dialog-title"
+      >
+        {selectedPatient && (
+          <>
+            <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="font-clinical-mono text-xs font-semibold text-accent">
                   {selectedPatient.patient.patient_code}
                 </p>
-                <h3 className="text-xl font-bold text-ink">
+                <h3 id="doctor-patient-dialog-title" className="text-xl font-bold text-ink">
                   {selectedPatient.patient.name}
                 </h3>
                 <p className="font-clinical-mono text-xs text-ink-muted">
@@ -943,17 +945,12 @@ export default function DoctorDashboardPage() {
                   {selectedPatient.patient.phone}
                 </p>
               </div>
-              <button
-                onClick={() => setSelectedPatient(null)}
-                className="rounded-lg p-1.5 text-ink-muted hover:bg-subtle hover:text-ink"
-              >
-                <X className="h-5 w-5" />
-              </button>
+              <DialogCloseButton onClose={() => setSelectedPatient(null)} />
             </div>
             <div className="mt-5 grid gap-3 text-xs sm:grid-cols-2">
-              <div className="pill-err rounded-lg p-3.5">
+              <Alert tone="err">
                 <strong>Allergies:</strong> {selectedPatient.patient.allergies}
-              </div>
+              </Alert>
               <div className="rounded-lg border border-line bg-subtle p-3.5 text-ink">
                 <strong className="text-accent">Medical History:</strong>{" "}
                 {selectedPatient.patient.medical_history}
@@ -987,33 +984,28 @@ export default function DoctorDashboardPage() {
                 </p>
               )}
             </div>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </Dialog>
 
-      {/* Consultation & Rx Modal */}
-      {consultAppt && (
-        <div className="animate-fade-in fixed inset-0 z-50 flex items-end justify-center bg-black/45 p-0 backdrop-blur-[2px] sm:items-center sm:p-4">
-          <form
-            onSubmit={submitConsultation}
-            className="clinical-card animate-scale-in max-h-[90dvh] w-full max-w-2xl space-y-4 overflow-y-auto rounded-b-none p-6 sm:rounded-xl"
-          >
-            <div className="flex items-start justify-between">
+      {/* Consultation & Rx Dialog */}
+      <Dialog
+        open={Boolean(consultAppt)}
+        onClose={() => setConsultAppt(null)}
+        titleId="doctor-consult-dialog-title"
+      >
+        {consultAppt && (
+          <form onSubmit={submitConsultation} className="space-y-4">
+            <div className="flex items-start justify-between gap-3">
               <div>
-                <span className="pill-info font-clinical-mono rounded-md px-2 py-0.5 text-[11px] font-semibold">
+                <span className="pill-info font-clinical-mono rounded-md px-2 py-0.5 text-xs font-semibold">
                   {consultAppt.token_label}
                 </span>
-                <h3 className="mt-1.5 text-lg font-bold text-ink">
+                <h3 id="doctor-consult-dialog-title" className="mt-1.5 text-lg font-bold text-ink">
                   Consultation — {consultAppt.patient_name}
                 </h3>
               </div>
-              <button
-                type="button"
-                onClick={() => setConsultAppt(null)}
-                className="rounded-lg p-1.5 text-ink-muted hover:bg-subtle hover:text-ink"
-              >
-                <X className="h-5 w-5" />
-              </button>
+              <DialogCloseButton onClose={() => setConsultAppt(null)} />
             </div>
             <input
               required
@@ -1123,13 +1115,13 @@ export default function DoctorDashboardPage() {
 
             <button
               type="submit"
-              className="btn-press w-full rounded-lg bg-accent py-3 text-sm font-semibold text-accent-fg transition-colors hover:bg-accent-hover"
+              className="btn-primary w-full py-3"
             >
               Save Consultation &amp; Generate Prescription
             </button>
           </form>
-        </div>
-      )}
+        )}
+      </Dialog>
 
       {/* Mobile Bottom Navigation */}
       <nav

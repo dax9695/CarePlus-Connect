@@ -21,6 +21,7 @@ import { useAppPreferences } from "@/components/AppPreferences";
 import { CarePlusLogo } from "@/components/CarePlusLogo";
 import { LanguageSelector } from "@/components/LanguageSelector";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { Alert, Button, buttonClasses } from "@/components/ui";
 import { portalApi } from "@/lib/portal-api";
 
 type RoleTab = "patient" | "doctor" | "admin";
@@ -247,7 +248,7 @@ function LoginContent() {
               <Icon className="h-3.5 w-3.5" />
               {role} portal
             </span>
-            <h2 className="mt-3 text-xl font-bold leading-snug text-white">
+            <h2 className="font-display mt-3 text-2xl font-semibold leading-snug text-white">
               {cfg.tagline}
             </h2>
             <p className="mt-2 text-xs text-white/80">
@@ -275,9 +276,9 @@ function LoginContent() {
           <div className="mb-5 flex items-center justify-between gap-2 sm:mb-6">
             <Link
               href="/"
-              className="btn-press inline-flex items-center gap-1.5 rounded-lg border border-line bg-subtle px-3 py-1.5 text-xs font-semibold text-ink-muted transition-colors duration-150 hover:text-ink"
+              className={buttonClasses("secondary", "sm")}
             >
-              <ArrowLeft className="h-3.5 w-3.5" />
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               {t.nav.home}
             </Link>
             <div className="flex items-center gap-2">
@@ -314,7 +315,7 @@ function LoginContent() {
             })}
           </div>
 
-          <h1 className="text-2xl font-bold text-ink">
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-ink sm:text-[28px]">
             {mode === "register"
               ? t.auth.registerTitle
               : mode === "forgot"
@@ -335,24 +336,20 @@ function LoginContent() {
               : t.auth.adminSub}
           </p>
 
-          {error && (
-            <div className="pill-err mt-4 rounded-lg px-4 py-3 text-sm font-medium">
-              {error}
-            </div>
-          )}
+          {error && <Alert tone="err" className="mt-4">{error}</Alert>}
 
           {infoMsg && (
-            <div className="pill-ok mt-4 space-y-1 rounded-lg px-4 py-3 text-sm font-medium">
+            <Alert tone="ok" className="mt-4">
               <p>{infoMsg}</p>
               {devCodeHint && (
-                <p className="text-xs">
+                <p className="mt-1 text-xs">
                   Local Dev Reset Code:{" "}
                   <span className="font-clinical-mono font-semibold tracking-widest">
                     {devCodeHint}
                   </span>
                 </p>
               )}
-            </div>
+            </Alert>
           )}
 
           {mode === "forgot" ? (
@@ -633,13 +630,14 @@ function LoginContent() {
                 {cfg.demoEmail} · {cfg.demoPass}
               </p>
             </div>
-            <button
-              type="button"
+            <Button
+              variant="secondary"
+              size="sm"
               onClick={fillDemo}
-              className="btn-press w-full shrink-0 rounded-lg border border-line-strong bg-surface px-3 py-2 font-semibold text-ink transition-colors duration-150 hover:bg-surface-hover sm:w-auto sm:py-1.5"
+              className="w-full shrink-0 sm:w-auto"
             >
               {t.auth.autoFill}
-            </button>
+            </Button>
           </div>
         </div>
       </div>

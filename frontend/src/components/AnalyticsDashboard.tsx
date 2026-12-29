@@ -29,8 +29,8 @@ interface AnalyticsDashboardProps {
   onDataMutated: () => void;
 }
 
-const LIGHT_BARS = ["#0F5666", "#1F7A5C", "#2A5C8A", "#C26D1F", "#9E3834"];
-const DARK_BARS = ["#4DB8A8", "#68D391", "#78A8D6", "#F6AD55", "#E88A84"];
+const LIGHT_BARS = ["#14533C", "#2A7F5F", "#3C627A", "#B86C1F", "#9E3834"];
+const DARK_BARS = ["#63C9A3", "#7BE0AD", "#8AB8D8", "#F7BC68", "#F4948F"];
 
 export function AnalyticsDashboard({
   refreshSignal,
@@ -125,13 +125,13 @@ export function AnalyticsDashboard({
   if (!data) return null;
 
   const barColors = isDark ? DARK_BARS : LIGHT_BARS;
-  const gridStroke = isDark ? "#29343E" : "#9EB3BF";
-  const axisColor = isDark ? "#98A6B3" : "#3C505D";
+  const gridStroke = isDark ? "#293831" : "#B4C3B4";
+  const axisColor = isDark ? "#9EB2A8" : "#42544B";
   const tooltipStyle = {
-    backgroundColor: isDark ? "#171E24" : "#EDF2F3",
+    backgroundColor: isDark ? "#16201C" : "#FAFBF8",
     borderRadius: "8px",
-    border: `1.25px solid ${isDark ? "#435260" : "#6C8593"}`,
-    color: isDark ? "#EDF2F5" : "#14232C",
+    border: `1px solid ${isDark ? "#41564D" : "#8FA08D"}`,
+    color: isDark ? "#EDF3F0" : "#17241E",
     fontSize: "12px",
     fontFamily: "var(--font-mono), JetBrains Mono, monospace",
   };

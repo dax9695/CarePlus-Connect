@@ -25,6 +25,7 @@ import { DataManagerForms } from "@/components/DataManagerForms";
 import { LanguageSelector } from "@/components/LanguageSelector";
 import { RoleSwitcher } from "@/components/RoleSwitcher";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { Alert, StatusBadge, type SemanticTone } from "@/components/ui";
 import { portalApi, type AuthUser } from "@/lib/portal-api";
 
 type Section =
@@ -190,6 +191,13 @@ export default function AdminDashboardPage() {
     router.replace("/login?role=admin");
   };
 
+  const apptTone = (status: string): SemanticTone => {
+    if (status === "Completed") return "ok";
+    if (status === "Waiting") return "warn";
+    if (status === "Cancelled") return "err";
+    return "info";
+  };
+
   if (checking) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-canvas text-ink-muted">
@@ -314,13 +322,9 @@ export default function AdminDashboardPage() {
             </h1>
           </div>
           {toast && (
-            <div
-              className={`animate-fade-in rounded-lg px-4 py-3 text-sm font-medium ${
-                toast.ok ? "pill-ok" : "pill-err"
-              }`}
-            >
+            <Alert tone={toast.ok ? "ok" : "err"} className="animate-fade-in">
               {toast.msg}
-            </div>
+            </Alert>
           )}
 
           {section === "dashboard" && overview && (
@@ -602,19 +606,7 @@ export default function AdminDashboardPage() {
                       <span className="pill-info font-clinical-mono rounded-md px-2 py-0.5 text-xs font-semibold">
                         {a.token_label}
                       </span>
-                      <span
-                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                          a.status === "Completed"
-                            ? "pill-ok"
-                            : a.status === "Waiting"
-                            ? "pill-warn"
-                            : a.status === "Cancelled"
-                            ? "pill-err"
-                            : "pill-info"
-                        }`}
-                      >
-                        {a.status}
-                      </span>
+                      <StatusBadge tone={apptTone(a.status)} label={a.status} />
                     </div>
                     <p className="mt-2 text-sm font-semibold text-ink">
                       {a.patient_name}{" "}
@@ -659,19 +651,7 @@ export default function AdminDashboardPage() {
                         {a.date} {a.time}
                       </td>
                       <td className="py-3.5">
-                        <span
-                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                            a.status === "Completed"
-                              ? "pill-ok"
-                              : a.status === "Waiting"
-                              ? "pill-warn"
-                              : a.status === "Cancelled"
-                              ? "pill-err"
-                              : "pill-info"
-                          }`}
-                        >
-                          {a.status}
-                        </span>
+                        <StatusBadge tone={apptTone(a.status)} label={a.status} />
                       </td>
                     </tr>
                   ))}
@@ -691,13 +671,11 @@ export default function AdminDashboardPage() {
                         <p className="truncate text-sm font-semibold text-ink">{u.name}</p>
                         <p className="break-all text-xs text-ink-muted">{u.email}</p>
                       </div>
-                      <span
-                        className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                          u.status === "active" ? "pill-ok" : "pill-err"
-                        }`}
-                      >
-                        {u.status}
-                      </span>
+                      <StatusBadge
+                        tone={u.status === "active" ? "ok" : "err"}
+                        label={u.status}
+                        className="shrink-0"
+                      />
                     </div>
                     <div className="mt-3 flex items-center justify-between gap-2">
                       <span className="pill-info rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide">
@@ -742,13 +720,10 @@ export default function AdminDashboardPage() {
                         </span>
                       </td>
                       <td className="py-3.5 pr-4">
-                        <span
-                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                            u.status === "active" ? "pill-ok" : "pill-err"
-                          }`}
-                        >
-                          {u.status}
-                        </span>
+                        <StatusBadge
+                          tone={u.status === "active" ? "ok" : "err"}
+                          label={u.status}
+                        />
                       </td>
                       <td className="py-3.5 text-right">
                         <button

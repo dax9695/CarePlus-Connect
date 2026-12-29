@@ -29,6 +29,13 @@ import { CarePlusLogo } from "@/components/CarePlusLogo";
 import { LanguageSelector } from "@/components/LanguageSelector";
 import { RoleSwitcher } from "@/components/RoleSwitcher";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import {
+  Button,
+  buttonClasses,
+  Dialog,
+  DialogCloseButton,
+  StatusBadge,
+} from "@/components/ui";
 
 type SpecialtyKey = "cardiac" | "neuro" | "gastro" | "ortho" | "onco";
 type ServiceKey = "queue" | "consult" | "labs";
@@ -402,34 +409,34 @@ export default function HomePage() {
           <div className="hero-panel hero-grid animate-fade-up relative overflow-hidden rounded-2xl p-5 sm:p-10 lg:p-12">
             <div className="relative z-10 grid items-center gap-7 lg:grid-cols-12 lg:gap-10">
               <div className="space-y-5 sm:space-y-6 lg:col-span-6">
-                <span className="inline-flex items-center gap-2 rounded-full border border-[#68D3B8]/55 bg-[#68D3B8]/20 px-3 py-1 text-[11px] font-semibold text-[#C8FAF0] sm:text-xs">
-                  <span className="h-2 w-2 rounded-full bg-[#68D3B8]" />
+                <span className="inline-flex items-center gap-2 rounded-full border border-[#7CE0B9]/55 bg-[#7CE0B9]/18 px-3 py-1 text-xs font-semibold text-[#D6FAEC]">
+                  <span className="h-2 w-2 rounded-full bg-[#7CE0B9]" aria-hidden="true" />
                   {t.home.badge}
                 </span>
 
-                <h1 className="text-[28px] font-bold leading-[1.16] text-white sm:text-[42px]">
+                <h1 className="font-display text-[30px] font-semibold leading-[1.12] tracking-tight text-white sm:text-[46px]">
                   {t.home.heroTitleStart}{" "}
-                  <span className="text-[#7FE5C9]">
+                  <span className="text-[#8AE8C5]">
                     {t.home.heroTitleHighlight}
                   </span>
                 </h1>
 
-                <p className="max-w-lg text-sm leading-relaxed text-[#DCE9ED] sm:text-[15px]">
+                <p className="max-w-lg text-sm leading-relaxed text-[#DDEBE4] sm:text-[15px]">
                   {t.home.heroSubtitle}
                 </p>
 
                 <div className="flex flex-col items-stretch gap-2.5 pt-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
                   <Link
                     href="/book"
-                    className="btn-press inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#68D3B8] px-5 py-3 text-sm font-bold text-[#0A292B] shadow-sm transition-colors duration-150 hover:bg-[#82E2CA] sm:w-auto"
+                    className="btn-press inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#7CE0B9] px-5 py-3 text-sm font-bold text-[#0C2B1F] shadow-sm transition-colors duration-150 hover:bg-[#93EACA] sm:w-auto"
                   >
-                    <CalendarCheck className="h-4 w-4" />
+                    <CalendarCheck className="h-4 w-4" aria-hidden="true" />
                     {t.home.bookAppointment}
-                    <ArrowRight className="h-4 w-4" />
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </Link>
                   <Link
                     href="/login?role=patient"
-                    className="btn-press inline-flex w-full items-center justify-center gap-2 rounded-lg border border-white/35 bg-white/15 px-5 py-3 text-sm font-semibold text-white transition-colors duration-150 hover:bg-white/25 sm:w-auto"
+                    className="btn-press inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg border border-white/35 bg-white/12 px-5 py-3 text-sm font-semibold text-white transition-colors duration-150 hover:bg-white/22 sm:w-auto"
                   >
                     {t.home.signInPortal}
                   </Link>
@@ -440,19 +447,19 @@ export default function HomePage() {
                     <p className="font-clinical-mono text-xl font-semibold text-white sm:text-2xl">
                       15+
                     </p>
-                    <p className="mt-0.5 text-[11px] text-[#C8DDE4] sm:text-xs">{t.home.statSpecialists}</p>
+                    <p className="mt-0.5 text-xs text-[#CBE0D7]">{t.home.statSpecialists}</p>
                   </div>
                   <div>
                     <p className="font-clinical-mono text-xl font-semibold text-white sm:text-2xl">
                       24×7
                     </p>
-                    <p className="mt-0.5 text-[11px] text-[#C8DDE4] sm:text-xs">{t.home.statEmergency}</p>
+                    <p className="mt-0.5 text-xs text-[#CBE0D7]">{t.home.statEmergency}</p>
                   </div>
                   <div>
-                    <p className="font-clinical-mono text-xl font-semibold text-[#7FE5C9] sm:text-2xl">
+                    <p className="font-clinical-mono text-xl font-semibold text-[#8AE8C5] sm:text-2xl">
                       3 Lang
                     </p>
-                    <p className="mt-0.5 text-[11px] text-[#C8DDE4] sm:text-xs">{t.home.statLanguages}</p>
+                    <p className="mt-0.5 text-xs text-[#CBE0D7]">{t.home.statLanguages}</p>
                   </div>
                 </div>
               </div>
@@ -474,14 +481,12 @@ export default function HomePage() {
                     </div>
                     <div>
                       <p className="text-xs font-bold text-ink">{t.home.opdOpen}</p>
-                      <p className="text-[11px] text-ink-muted">
+                      <p className="text-xs text-ink-muted">
                         {t.home.tokenSync}
                       </p>
                     </div>
                   </div>
-                  <span className="pill-ok rounded-full px-2.5 py-0.5 font-clinical-mono text-[11px] font-semibold">
-                    {t.brand.live}
-                  </span>
+                  <StatusBadge tone="ok" label={t.brand.live} className="font-clinical-mono" />
                 </div>
               </div>
             </div>
@@ -495,7 +500,7 @@ export default function HomePage() {
               <p className="text-xs font-bold uppercase tracking-wider text-accent">
                 {t.home.specialtiesTag}
               </p>
-              <h2 className="mt-1 text-2xl font-bold tracking-tight text-ink sm:text-[28px]">
+              <h2 className="font-display mt-1 text-2xl font-semibold tracking-tight text-ink sm:text-[32px]">
                 {t.home.specialtiesTitle}
               </h2>
             </div>
@@ -546,7 +551,7 @@ export default function HomePage() {
                 <p className="text-xs font-bold uppercase tracking-wider text-accent">
                   {t.home.servicesTag}
                 </p>
-                <h2 className="mt-1 text-2xl font-bold tracking-tight text-ink sm:text-[28px]">
+                <h2 className="font-display mt-1 text-2xl font-semibold tracking-tight text-ink sm:text-[32px]">
                   {t.home.servicesTitle}
                 </h2>
               </div>
@@ -610,10 +615,10 @@ export default function HomePage() {
         <section id="how-it-works" className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
           <div className="hero-panel rounded-2xl p-6 sm:p-10">
             <div className="mb-8">
-              <p className="text-xs font-bold uppercase tracking-wider text-[#78DEC5]">
+              <p className="text-xs font-bold uppercase tracking-wider text-[#8AE8C5]">
                 {t.home.stepsTag}
               </p>
-              <h2 className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-[28px]">
+              <h2 className="font-display mt-1 text-2xl font-semibold tracking-tight text-white sm:text-[32px]">
                 {t.home.stepsTitle}
               </h2>
             </div>
@@ -627,7 +632,7 @@ export default function HomePage() {
                     className="rounded-xl border border-white/15 bg-white/[0.07] p-6 backdrop-blur-sm"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="font-clinical-mono text-2xl font-semibold text-[#78DEC5]">
+                      <span className="font-clinical-mono text-2xl font-semibold text-[#8AE8C5]">
                         {st.num}
                       </span>
                       <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/20 bg-white/10 text-white">
@@ -637,7 +642,7 @@ export default function HomePage() {
                     <h3 className="mt-4 text-base font-bold text-white">
                       {st.title}
                     </h3>
-                    <p className="mt-1.5 text-sm leading-relaxed text-[#C2D5DC]">
+                    <p className="mt-1.5 text-sm leading-relaxed text-[#CFE0D9]">
                       {st.desc}
                     </p>
                   </div>
@@ -654,7 +659,7 @@ export default function HomePage() {
               <span className="inline-flex rounded-full bg-[#922323] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white dark:bg-[#B83B3B]">
                 {t.home.emergencyTag}
               </span>
-              <h2 className="text-xl font-bold tracking-tight text-status-err-fg sm:text-2xl">
+              <h2 className="font-display text-xl font-semibold tracking-tight text-status-err-fg sm:text-[28px]">
                 {t.home.emergencyTitle}
               </h2>
               <p className="flex items-center gap-1.5 text-sm text-ink">
@@ -708,39 +713,31 @@ export default function HomePage() {
         </div>
       </footer>
 
-      {/* Specialty Detail Modal (Bottom sheet on mobile) */}
-      {activeSpecialty && (
-        <div
-          onClick={() => setActiveSpecialty(null)}
-          className="animate-fade-in fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="clinical-card animate-scale-in max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-b-none rounded-t-2xl p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:rounded-xl sm:p-8"
-          >
+      {/* Specialty Detail Dialog (Accessible modal / mobile bottom sheet) */}
+      <Dialog
+        open={Boolean(activeSpecialty)}
+        onClose={() => setActiveSpecialty(null)}
+        titleId="specialty-dialog-title"
+      >
+        {activeSpecialty && (
+          <>
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-center gap-3.5">
                 <div
                   className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${activeSpecialty.tileClass}`}
                 >
-                  <activeSpecialty.icon className="h-5 w-5" />
+                  <activeSpecialty.icon className="h-5 w-5" aria-hidden="true" />
                 </div>
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-accent">
+                  <p className="text-xs font-bold uppercase tracking-wider text-accent">
                     {t.home.deptOverview}
                   </p>
-                  <h3 className="text-xl font-bold text-ink">
+                  <h3 id="specialty-dialog-title" className="font-display text-xl font-semibold text-ink">
                     {t.specialties[activeSpecialty.key].name}
                   </h3>
                 </div>
               </div>
-              <button
-                onClick={() => setActiveSpecialty(null)}
-                aria-label="Close modal"
-                className="rounded-lg border border-line bg-subtle p-1.5 text-ink-muted transition-colors hover:text-ink"
-              >
-                <X className="h-4 w-4" />
-              </button>
+              <DialogCloseButton onClose={() => setActiveSpecialty(null)} />
             </div>
 
             <p className="mt-4 text-sm leading-relaxed text-ink-muted">
@@ -749,11 +746,11 @@ export default function HomePage() {
 
             <div className="mt-5 grid gap-3 text-xs sm:grid-cols-2">
               <div className="flex items-center gap-2.5 rounded-lg border border-line bg-subtle px-3.5 py-3 text-ink">
-                <MapPin className="h-4 w-4 shrink-0 text-accent" />
+                <MapPin className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
                 <span>{activeSpecialty.wing}</span>
               </div>
               <div className="flex items-center gap-2.5 rounded-lg border border-line bg-subtle px-3.5 py-3 text-ink">
-                <Clock className="h-4 w-4 shrink-0 text-accent" />
+                <Clock className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
                 <span>{activeSpecialty.timings}</span>
               </div>
             </div>
@@ -766,7 +763,7 @@ export default function HomePage() {
                 <ul className="space-y-2 text-xs text-ink-muted">
                   {activeSpecialty.conditions.map((c) => (
                     <li key={c} className="flex items-center gap-2">
-                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-accent" />
+                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
                       {c}
                     </li>
                   ))}
@@ -779,7 +776,7 @@ export default function HomePage() {
                 <ul className="space-y-2 text-xs text-ink-muted">
                   {activeSpecialty.services.map((s) => (
                     <li key={s} className="flex items-center gap-2">
-                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-accent" />
+                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
                       {s}
                     </li>
                   ))}
@@ -793,42 +790,35 @@ export default function HomePage() {
               </p>
               <div className="flex flex-wrap gap-2">
                 {activeSpecialty.doctors.map((d) => (
-                  <span key={d} className="pill-info rounded-full px-3 py-1 text-xs font-semibold">
-                    {d}
-                  </span>
+                  <StatusBadge key={d} tone="info" label={d} showIcon={false} />
                 ))}
               </div>
             </div>
 
             <div className="mt-6 flex flex-wrap items-center justify-end gap-3 border-t border-line pt-5">
-              <button
-                onClick={() => setActiveSpecialty(null)}
-                className="btn-press rounded-lg border border-line-strong bg-surface px-4 py-2 text-xs font-semibold text-ink hover:bg-subtle"
-              >
+              <Button variant="secondary" size="sm" onClick={() => setActiveSpecialty(null)}>
                 {t.home.close}
-              </button>
+              </Button>
               <Link
                 href={`/book?dept=${encodeURIComponent(activeSpecialty.name)}`}
-                className="btn-press inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-2 text-xs font-semibold text-accent-fg hover:bg-accent-hover"
+                className={buttonClasses("primary", "sm")}
               >
-                <CalendarCheck className="h-4 w-4" />
+                <CalendarCheck className="h-4 w-4" aria-hidden="true" />
                 {t.home.bookAppointment}
               </Link>
             </div>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </Dialog>
 
-      {/* Service Detail Modal (Bottom sheet on mobile) */}
-      {activeService && (
-        <div
-          onClick={() => setActiveService(null)}
-          className="animate-fade-in fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="clinical-card animate-scale-in max-h-[90dvh] w-full max-w-2xl overflow-hidden overflow-y-auto rounded-b-none rounded-t-2xl pb-[env(safe-area-inset-bottom)] sm:rounded-xl sm:pb-0"
-          >
+      {/* Service Detail Dialog (Accessible modal / mobile bottom sheet) */}
+      <Dialog
+        open={Boolean(activeService)}
+        onClose={() => setActiveService(null)}
+        titleId="service-dialog-title"
+      >
+        {activeService && (
+          <div className="-m-5 overflow-hidden sm:-m-8">
             <div className="relative h-44 w-full border-b border-line bg-subtle">
               <img
                 src={activeService.image}
@@ -837,14 +827,15 @@ export default function HomePage() {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent" />
               <button
+                type="button"
                 onClick={() => setActiveService(null)}
-                aria-label="Close modal"
+                aria-label="Close dialog"
                 className="absolute right-4 top-4 rounded-lg bg-black/45 p-2 text-white backdrop-blur-sm hover:bg-black/65"
               >
-                <X className="h-4 w-4" />
+                <X className="h-4 w-4" aria-hidden="true" />
               </button>
               <div className="absolute bottom-4 left-6 right-6">
-                <h3 className="text-xl font-bold text-white">
+                <h3 id="service-dialog-title" className="font-display text-xl font-semibold text-white">
                   {t.services[activeService.key].title}
                 </h3>
               </div>
@@ -862,7 +853,7 @@ export default function HomePage() {
                 <ul className="space-y-2 text-sm text-ink-muted">
                   {activeService.highlights.map((h) => (
                     <li key={h} className="flex items-start gap-2.5">
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
                       <span>{h}</span>
                     </li>
                   ))}
@@ -876,7 +867,7 @@ export default function HomePage() {
                 <ol className="space-y-2.5 text-sm text-ink-muted">
                   {activeService.steps.map((s, i) => (
                     <li key={s} className="flex items-start gap-3">
-                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent font-clinical-mono text-[11px] font-semibold text-accent-fg">
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent font-clinical-mono text-xs font-semibold text-accent-fg">
                         {i + 1}
                       </span>
                       <span>{s}</span>
@@ -886,24 +877,21 @@ export default function HomePage() {
               </div>
 
               <div className="flex flex-wrap items-center justify-end gap-3 border-t border-line pt-4">
-                <button
-                  onClick={() => setActiveService(null)}
-                  className="btn-press rounded-lg border border-line-strong bg-surface px-4 py-2 text-xs font-semibold text-ink hover:bg-subtle"
-                >
+                <Button variant="secondary" size="sm" onClick={() => setActiveService(null)}>
                   {t.home.close}
-                </button>
+                </Button>
                 <Link
                   href={activeService.ctaHref}
-                  className="btn-press inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-2 text-xs font-semibold text-accent-fg hover:bg-accent-hover"
+                  className={buttonClasses("primary", "sm")}
                 >
                   {t.services[activeService.key].cta}
-                  <ArrowRight className="h-4 w-4" />
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </Dialog>
     </div>
   );
 }

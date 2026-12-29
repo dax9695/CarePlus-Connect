@@ -12,6 +12,7 @@ import {
 import { api } from "@/lib/api";
 import type { RouteRecommendation } from "@/lib/types";
 import { useAppPreferences } from "./AppPreferences";
+import { Alert, Button } from "./ui";
 
 const PACKAGE_STATIONS = [
   "Fasting Blood Sample",
@@ -54,11 +55,7 @@ export function DiagnosticRouterModule({
 
   return (
     <div className="space-y-6">
-      {error && (
-        <div className="pill-err rounded-xl px-4 py-3 text-sm font-medium">
-          {error}
-        </div>
-      )}
+      {error && <Alert tone="err">{error}</Alert>}
 
       {route?.all_completed ? (
         <div className="clinical-card p-10 text-center">
@@ -72,13 +69,10 @@ export function DiagnosticRouterModule({
             Your CarePlus Gold Wellness results will appear in{" "}
             <strong className="text-ink">Lab Reports</strong> shortly.
           </p>
-          <button
-            onClick={() => setCompleted([])}
-            className="btn-press mt-6 inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-accent-fg transition-colors hover:bg-accent-hover"
-          >
-            <RotateCcw className="h-4 w-4" />
+          <Button onClick={() => setCompleted([])} className="mt-6">
+            <RotateCcw className="h-4 w-4" aria-hidden="true" />
             Start Over
-          </button>
+          </Button>
         </div>
       ) : (
         route?.recommended_next && (
@@ -103,13 +97,14 @@ export function DiagnosticRouterModule({
               </div>
             </div>
 
-            <button
+            <Button
+              size="lg"
               onClick={() => toggleStation(route.recommended_next!.station_name)}
-              className="btn-press inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-accent px-6 py-3 text-sm font-semibold text-accent-fg transition-colors hover:bg-accent-hover"
+              className="shrink-0"
             >
-              <Check className="h-4 w-4" />
+              <Check className="h-4 w-4" aria-hidden="true" />
               {t.modules.markDone}
-            </button>
+            </Button>
           </div>
         )
       )}
@@ -134,9 +129,11 @@ export function DiagnosticRouterModule({
 
         <div className="space-y-2.5">
           {route?.ordered_remaining.map((st, idx) => (
-            <button
-              key={st.station_name}
-              onClick={() => toggleStation(st.station_name)}
+              <button
+                key={st.station_name}
+                type="button"
+                aria-pressed={false}
+                onClick={() => toggleStation(st.station_name)}
               className={`btn-press flex w-full items-center justify-between rounded-lg border px-4 py-3.5 text-left transition-colors duration-150 ${
                 idx === 0
                   ? "border-accent bg-accent-soft/60"
@@ -161,6 +158,8 @@ export function DiagnosticRouterModule({
           {completed.map((name) => (
             <button
               key={name}
+              type="button"
+              aria-pressed={true}
               onClick={() => toggleStation(name)}
               className="pill-ok flex w-full items-center justify-between rounded-lg px-4 py-3.5 text-left transition-opacity hover:opacity-85"
             >

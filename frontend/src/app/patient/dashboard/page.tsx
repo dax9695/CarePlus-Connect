@@ -27,6 +27,7 @@ import { LabExplainerModule } from "@/components/LabExplainerModule";
 import { LanguageSelector } from "@/components/LanguageSelector";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { TimeSlotPicker } from "@/components/TimeSlotPicker";
+import { Alert, Button, EmptyState, StatusBadge, type SemanticTone } from "@/components/ui";
 import { portalApi, type AuthUser } from "@/lib/portal-api";
 
 type Section =
@@ -54,11 +55,11 @@ const NAV: Array<{ id: Section; label: string; icon: typeof LayoutDashboard }> =
   { id: "notifications", label: "Notifications", icon: Bell },
 ];
 
-function statusPillClass(status?: string) {
-  if (status === "Completed") return "pill-ok";
-  if (status === "Waiting") return "pill-warn";
-  if (status === "Cancelled" || status === "Skipped") return "pill-err";
-  return "pill-info";
+function statusTone(status?: string): SemanticTone {
+  if (status === "Completed") return "ok";
+  if (status === "Waiting") return "warn";
+  if (status === "Cancelled" || status === "Skipped") return "err";
+  return "info";
 }
 
 export default function PatientDashboardPage() {
@@ -298,7 +299,7 @@ export default function PatientDashboardPage() {
               <p className="truncate text-sm font-bold text-ink sm:text-base">
                 {user?.name}
               </p>
-              <p className="font-clinical-mono truncate text-[11px] text-ink-muted">
+              <p className="font-clinical-mono truncate text-xs text-ink-muted">
                 ID: {dash?.patient?.patient_code || user?.patient_code}
               </p>
             </div>
@@ -321,13 +322,9 @@ export default function PatientDashboardPage() {
 
         <main className="mx-auto w-full max-w-5xl flex-1 space-y-5 p-4 pb-24 sm:space-y-6 sm:p-6 lg:pb-8">
           {toast && (
-            <div
-              className={`animate-fade-in rounded-lg px-4 py-3 text-sm font-medium ${
-                toast.ok ? "pill-ok" : "pill-err"
-              }`}
-            >
+            <Alert tone={toast.ok ? "ok" : "err"} className="animate-fade-in">
               {toast.msg}
-            </div>
+            </Alert>
           )}
 
           {/* DASHBOARD */}
@@ -565,13 +562,7 @@ export default function PatientDashboardPage() {
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span
-                        className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${statusPillClass(
-                          a.status
-                        )}`}
-                      >
-                        {a.status}
-                      </span>
+                      <StatusBadge tone={statusTone(a.status)} label={a.status} />
                       {a.status === "Waiting" && (
                         <button
                           type="button"
@@ -585,9 +576,17 @@ export default function PatientDashboardPage() {
                   </div>
                 ))}
                 {appointments.length === 0 && (
-                  <p className="py-10 text-center text-sm text-ink-muted">
-                    {t.patient.noAppointments}
-                  </p>
+                  <EmptyState
+                    icon={<Calendar className="h-5 w-5" aria-hidden="true" />}
+                    title={t.patient.noAppointments}
+                    description="Book an OPD visit to receive a live token and estimated call time."
+                    className="mt-2"
+                    action={
+                      <Button size="sm" onClick={() => setSection("book")}>
+                        {t.patient.nav.book}
+                      </Button>
+                    }
+                  />
                 )}
               </div>
             </div>
@@ -613,19 +612,19 @@ export default function PatientDashboardPage() {
                     </div>
                     <div className="grid w-full grid-cols-3 gap-2 text-center sm:w-auto sm:gap-3">
                       <div className="rounded-lg border border-line bg-subtle px-2.5 py-3 sm:px-4">
-                        <p className="text-[11px] text-ink-muted">{t.patient.serving}</p>
+                        <p className="text-xs text-ink-muted">{t.patient.serving}</p>
                         <p className="font-clinical-mono mt-0.5 truncate text-sm font-semibold text-status-ok-fg sm:text-base">
                           {q.currently_serving}
                         </p>
                       </div>
                       <div className="rounded-lg border border-line bg-subtle px-2.5 py-3 sm:px-4">
-                        <p className="text-[11px] text-ink-muted">{t.patient.aheadLabel}</p>
+                        <p className="text-xs text-ink-muted">{t.patient.aheadLabel}</p>
                         <p className="font-clinical-mono mt-0.5 text-sm font-semibold text-ink sm:text-base">
                           {q.patients_ahead}
                         </p>
                       </div>
                       <div className="rounded-lg border border-line bg-subtle px-2.5 py-3 sm:px-4">
-                        <p className="text-[11px] text-ink-muted">{t.patient.waitLabel}</p>
+                        <p className="text-xs text-ink-muted">{t.patient.waitLabel} (est.)</p>
                         <p className="font-clinical-mono mt-0.5 text-sm font-semibold text-status-warn-fg sm:text-base">
                           {q.estimated_wait_mins}m
                         </p>
@@ -638,9 +637,17 @@ export default function PatientDashboardPage() {
                 </div>
               ))}
               {liveQueue.length === 0 && (
-                <div className="clinical-card p-10 text-center text-sm text-ink-muted">
-                  {t.patient.noQueue}
-                </div>
+                <EmptyState
+                  icon={<Clock className="h-5 w-5" aria-hidden="true" />}
+                  title={t.patient.noQueue}
+                  description="When you have an active appointment today, your token position and estimated wait appear here."
+                  className="clinical-card py-12"
+                  action={
+                    <Button size="sm" onClick={() => setSection("book")}>
+                      {t.patient.nav.book}
+                    </Button>
+                  }
+                />
               )}
             </div>
           )}

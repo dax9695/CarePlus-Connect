@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import {
-  Inter,
+  DM_Sans,
+  Fraunces,
   JetBrains_Mono,
   Noto_Sans_Devanagari,
   Noto_Sans_Gujarati,
@@ -8,10 +9,17 @@ import {
 import { AppPreferencesProvider } from "@/components/AppPreferences";
 import "./globals.css";
 
-const inter = Inter({
+const dmSans = DM_Sans({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-sans",
+  display: "swap",
+});
+
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-display",
   display: "swap",
 });
 
@@ -43,9 +51,9 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "CarePlus Connect | Enterprise OPD Queue & Clinical Portal",
+  title: "CarePlus Connect | CarePlus Hospital, Ahmedabad",
   description:
-    "Live OPD queue tracking, ML wait-time prediction, dynamic diagnostic routing, campus wayfinding, and multilingual lab report explanations for CarePlus Connect Hospital, Ahmedabad.",
+    "Plan outpatient visits, track live OPD queues, navigate the campus, and read multilingual lab report guides at CarePlus Hospital, Ahmedabad.",
 };
 
 const themeInitScript = `
@@ -74,7 +82,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`light ${inter.variable} ${notoGujarati.variable} ${notoDevanagari.variable} ${jetbrainsMono.variable}`}
+      className={`light ${dmSans.variable} ${fraunces.variable} ${notoGujarati.variable} ${notoDevanagari.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
       <head>

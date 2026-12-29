@@ -26,6 +26,7 @@ import { CarePlusLogo } from "@/components/CarePlusLogo";
 import { LanguageSelector } from "@/components/LanguageSelector";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { TimeSlotPicker } from "@/components/TimeSlotPicker";
+import { Alert, Button, buttonClasses } from "@/components/ui";
 import { portalApi, type AuthUser } from "@/lib/portal-api";
 
 function format12Hour(hhmm: string): string {
@@ -326,21 +327,17 @@ function BookAppointmentContent() {
             <LanguageSelector compact />
             <ThemeToggle />
             {user && (
-              <button
-                type="button"
-                onClick={handleSignOut}
-                className="btn-press inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-ink-muted transition-colors duration-150 hover:text-ink"
-              >
-                <LogOut className="h-3.5 w-3.5" />
+              <Button variant="secondary" size="sm" onClick={handleSignOut}>
+                <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                 <span className="hidden sm:inline">Sign Out</span>
-              </button>
+              </Button>
             )}
             <Link
               href="/"
               aria-label="Back to home"
-              className="btn-press inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs font-semibold text-ink-muted transition-colors duration-150 hover:text-ink sm:px-3"
+              className={buttonClasses("secondary", "sm")}
             >
-              <ArrowLeft className="h-3.5 w-3.5" />
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">Back</span>
             </Link>
           </div>
@@ -360,8 +357,8 @@ function BookAppointmentContent() {
             <p className="mt-4 text-xs font-semibold uppercase tracking-wider text-accent">
               Appointment Confirmed
             </p>
-            <h1 className="mt-1 font-clinical-mono text-3xl font-semibold text-ink">
-              Token {booked.token_label}
+            <h1 className="font-display mt-1 text-3xl font-semibold text-ink">
+              Token <span className="font-clinical-mono">{booked.token_label}</span>
             </h1>
             <p className="mt-2 text-sm font-medium text-ink">
               {booked.doctor_name} · {booked.department}
@@ -384,32 +381,25 @@ function BookAppointmentContent() {
                 </p>
               </div>
             </div>
-            <button
+            <Button
+              size="lg"
               onClick={() => router.push("/patient/dashboard")}
-              className="btn-press mt-6 w-full rounded-lg bg-accent py-3 text-sm font-semibold text-accent-fg transition-colors duration-150 hover:bg-accent-hover"
+              className="mt-6 w-full"
             >
-              Track Live Queue in Dashboard
-            </button>
+              Track my queue
+            </Button>
           </div>
         ) : !user ? (
           <div className="animate-fade-up mx-auto max-w-2xl space-y-5">
-            <div className="pill-warn flex items-start gap-3 rounded-xl p-4">
-              <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" />
-              <div className="space-y-0.5">
-                <p className="text-sm font-semibold">
-                  Sign in or register required to book
-                </p>
-                <p className="text-xs opacity-90">
-                  Please sign in as a patient to receive your personal OPD token.
-                  {initialDeptName ? (
-                    <>
-                      {" "}
-                      Selected department: <strong>{initialDeptName}</strong>.
-                    </>
-                  ) : null}
-                </p>
-              </div>
-            </div>
+            <Alert tone="warn" title="Sign in or register required to book">
+              Please sign in as a patient to receive your personal OPD token.
+              {initialDeptName ? (
+                <>
+                  {" "}
+                  Selected department: <strong>{initialDeptName}</strong>.
+                </>
+              ) : null}
+            </Alert>
 
             <div className="clinical-card overflow-hidden">
               <div className="grid sm:grid-cols-12">
@@ -427,7 +417,7 @@ function BookAppointmentContent() {
                     </span>
                   </div>
                   <div className="relative space-y-1.5">
-                    <h2 className="text-lg font-bold leading-snug text-white">
+                    <h2 className="font-display text-xl font-semibold leading-snug text-white">
                       Book Your OPD Visit
                     </h2>
                     <p className="text-xs leading-relaxed text-white/85">
@@ -440,7 +430,7 @@ function BookAppointmentContent() {
                   <p className="text-[11px] font-semibold uppercase tracking-wider text-accent">
                     Patient Account
                   </p>
-                  <h1 className="mt-0.5 text-xl font-bold text-ink">
+                  <h1 className="font-display mt-0.5 text-2xl font-semibold text-ink">
                     {authMode === "login"
                       ? "Patient Sign In"
                       : authMode === "register"
@@ -485,17 +475,9 @@ function BookAppointmentContent() {
                     </div>
                   )}
 
-                  {error && (
-                    <div className="pill-err mt-4 rounded-lg px-3.5 py-2.5 text-xs font-medium">
-                      {error}
-                    </div>
-                  )}
+                  {error && <Alert tone="err" className="mt-4">{error}</Alert>}
 
-                  {authNotice && (
-                    <div className="pill-ok mt-4 rounded-lg px-3.5 py-2.5 text-xs font-medium">
-                      {authNotice}
-                    </div>
-                  )}
+                  {authNotice && <Alert tone="ok" className="mt-4">{authNotice}</Alert>}
 
                   <form onSubmit={handlePatientAuth} className="mt-4 space-y-3.5">
                     {authMode === "register" && (
@@ -737,7 +719,7 @@ function BookAppointmentContent() {
                 <CalendarCheck className="h-3.5 w-3.5" />
                 {t.book.badge}
               </span>
-              <h1 className="mt-2 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+              <h1 className="font-display mt-2 text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
                 {t.book.title}
               </h1>
               <p className="mt-1 text-sm text-ink-muted">
@@ -745,11 +727,7 @@ function BookAppointmentContent() {
               </p>
             </div>
 
-            {error && (
-              <div className="pill-err rounded-lg px-4 py-3 text-sm font-medium">
-                {error}
-              </div>
-            )}
+            {error && <Alert tone="err">{error}</Alert>}
 
             <form
               onSubmit={handleConfirmBooking}
@@ -843,22 +821,23 @@ function BookAppointmentContent() {
                 />
               </div>
 
-              <button
+              <Button
                 type="submit"
+                size="lg"
                 disabled={loading || !doctorId || !selectedSlot}
-                className="btn-press w-full rounded-lg bg-accent py-3.5 text-sm font-semibold text-accent-fg transition-colors duration-150 hover:bg-accent-hover disabled:opacity-50"
+                className="w-full"
               >
                 {loading ? (
                   <span className="inline-flex items-center gap-2">
-                    <RefreshCw className="h-4 w-4 animate-spin" />
-                    ...
+                    <RefreshCw className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    Booking...
                   </span>
                 ) : selectedSlot ? (
                   `${t.book.confirm} (${format12Hour(selectedSlot)})`
                 ) : (
                   t.book.selectSlot
                 )}
-              </button>
+              </Button>
             </form>
           </div>
         )}

@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { api } from "@/lib/api";
 import type { Doctor, LabReport } from "@/lib/types";
+import { Alert, Button } from "./ui";
 
 const DEPARTMENTS = [
   "Cardiac Sciences",
@@ -263,32 +264,29 @@ export function DataManagerForms({
   return (
     <div className="space-y-6">
       {toast && (
-        <div
-          role="status"
-          className={`flex items-center gap-2 rounded-lg px-4 py-3 text-sm font-medium ${
-            toast.type === "ok" ? "pill-ok" : "pill-err"
-          }`}
-        >
-          <CheckCircle2 className="h-4 w-4 shrink-0" />
+        <Alert tone={toast.type}>
           {toast.text}
-        </div>
+        </Alert>
       )}
 
-      <div className="clinical-card grid grid-cols-2 gap-1.5 p-1.5 sm:grid-cols-4">
+      <div role="tablist" aria-label="Data management tools" className="clinical-card grid grid-cols-2 gap-1.5 p-1.5 sm:grid-cols-4">
         {PILLS.map((p) => {
           const Icon = p.icon;
           const active = activeTab === p.id;
           return (
             <button
               key={p.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
               onClick={() => setActiveTab(p.id)}
-              className={`btn-press flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2.5 text-xs font-semibold transition-colors duration-150 sm:gap-2 sm:px-3 sm:text-sm ${
+              className={`btn-ghost px-2.5 py-2.5 text-xs font-semibold sm:px-3 sm:text-sm ${
                 active
-                  ? "bg-accent text-accent-fg"
-                  : "text-ink-muted hover:bg-subtle hover:text-ink"
+                  ? "bg-accent text-accent-fg hover:bg-accent-hover hover:text-accent-fg"
+                  : ""
               }`}
             >
-              <Icon className="h-4 w-4 shrink-0" />
+              <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span className="truncate">{p.label}</span>
             </button>
           );
@@ -370,13 +368,14 @@ export function DataManagerForms({
                 />
               </div>
             </div>
-            <button
+            <Button
               type="submit"
+              size="lg"
               disabled={busy}
-              className="btn-press mt-2 w-full rounded-lg bg-accent py-3 text-sm font-semibold text-accent-fg transition-colors hover:bg-accent-hover disabled:opacity-60"
+              className="mt-2 w-full"
             >
               {busy ? "Creating..." : "Create Live Token"}
-            </button>
+            </Button>
           </form>
         )}
 
@@ -438,13 +437,14 @@ export function DataManagerForms({
                 />
               </div>
             </div>
-            <button
+            <Button
               type="submit"
+              size="lg"
               disabled={busy}
-              className="btn-press mt-2 w-full rounded-lg bg-accent py-3 text-sm font-semibold text-accent-fg transition-colors hover:bg-accent-hover disabled:opacity-60"
+              className="mt-2 w-full"
             >
               {busy ? "Saving..." : "Save Doctor"}
-            </button>
+            </Button>
           </form>
         )}
 
@@ -582,13 +582,14 @@ export function DataManagerForms({
                 ))}
               </div>
 
-              <button
+              <Button
                 type="submit"
+                size="lg"
                 disabled={busy}
-                className="btn-press w-full rounded-lg bg-accent py-3 text-sm font-semibold text-accent-fg transition-colors hover:bg-accent-hover disabled:opacity-60"
+                className="w-full"
               >
                 {busy ? "Saving..." : "Save Report & Generate Summary"}
-              </button>
+              </Button>
 
               {reports.length > 0 && (
                 <div className="mt-6 space-y-2 border-t border-line pt-5">
@@ -613,18 +614,20 @@ export function DataManagerForms({
                           <button
                             type="button"
                             onClick={() => handleCopyCode(rep.report_code)}
+                            aria-label={`Copy report code ${rep.report_code}`}
                             title="Copy Report Code"
-                            className="rounded-lg border border-line bg-surface p-1.5 text-ink-muted hover:text-ink"
+                            className="btn-secondary h-8 w-8 p-0"
                           >
-                            <Copy className="h-3.5 w-3.5" />
+                            <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                           </button>
                           <button
                             type="button"
                             onClick={() => handleDeleteReport(rep.id)}
+                            aria-label={`Delete report ${rep.report_code}`}
                             title="Delete Report"
-                            className="rounded-lg p-1.5 text-ink-muted hover:bg-status-err hover:text-status-err-fg"
+                            className="btn-danger h-8 w-8 p-0"
                           >
-                            <Trash2 className="h-3.5 w-3.5" />
+                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                           </button>
                         </div>
                       </div>
@@ -663,18 +666,20 @@ export function DataManagerForms({
                   className="hidden"
                 />
               </label>
-              <button
+              <Button
+                variant="danger"
+                size="lg"
                 onClick={handleReset}
                 disabled={busy}
-                className="btn-press pill-err inline-flex items-center justify-center gap-2 rounded-lg py-3 text-sm font-semibold"
+                className="w-full text-sm"
               >
                 {busy ? (
-                  <RefreshCw className="h-4 w-4 animate-spin" />
+                  <RefreshCw className="h-4 w-4 animate-spin" aria-hidden="true" />
                 ) : (
-                  <RotateCcw className="h-4 w-4" />
+                  <RotateCcw className="h-4 w-4" aria-hidden="true" />
                 )}
                 Reset to 2,000 Default Records
-              </button>
+              </Button>
             </div>
           </div>
         )}

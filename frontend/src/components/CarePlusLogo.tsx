@@ -24,12 +24,12 @@ export function CarePlusLogo({
 }: CarePlusLogoProps) {
   const isMint = variant === "mint";
 
-  const bgStart = isMint ? "#74DEC3" : "#156370";
-  const bgEnd = isMint ? "#4EB89F" : "#0C3B47";
-  const crossFill = isMint ? "#0D343E" : "#EEF6F5";
-  const pulseStroke = isMint ? "#7CE8CC" : "#0E4A59";
-  const nodeFill = isMint ? "#0D343E" : "#68D3B8";
-  const ringStroke = isMint ? "rgba(13,52,62,0.16)" : "rgba(255,255,255,0.18)";
+  const bgStart = isMint ? "#80E4BC" : "#1B6B4D";
+  const bgEnd = isMint ? "#52BA94" : "#0F3A2A";
+  const crossFill = isMint ? "#0F3426" : "#EEF6F2";
+  const pulseStroke = isMint ? "#80E4BC" : "#14533C";
+  const nodeFill = isMint ? "#0F3426" : "#7CE0B9";
+  const ringStroke = isMint ? "rgba(15,52,38,0.16)" : "rgba(255,255,255,0.18)";
   const uid = useId().replace(/:/g, "");
   const gradId = `${isMint ? "cp-mint" : "cp-brand"}-${uid}`;
 

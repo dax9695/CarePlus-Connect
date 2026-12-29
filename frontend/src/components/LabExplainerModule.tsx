@@ -20,6 +20,7 @@ import {
 import { api } from "@/lib/api";
 import type { LabExplanation } from "@/lib/types";
 import { useAppPreferences, type AppLanguage } from "./AppPreferences";
+import { Alert, Button, EmptyState, StatusBadge, type SemanticTone } from "./ui";
 
 interface LabExplainerModuleProps {
   refreshSignal: number;
@@ -70,6 +71,12 @@ export function LabExplainerModule({ refreshSignal }: LabExplainerModuleProps) {
     }
   }, [lang, activeCode, refreshSignal, fetchByCode]);
 
+  const statusTone = (status?: string): SemanticTone => {
+    if (status === "Attention Needed") return "err";
+    if (status === "Borderline") return "warn";
+    return "ok";
+  };
+
   const badge = (status?: string) => {
     if (status === "Attention Needed") {
       return {
@@ -114,27 +121,30 @@ export function LabExplainerModule({ refreshSignal }: LabExplainerModuleProps) {
             <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle" />
             <input
               type="text"
+              aria-label={t.modules.labPlaceholder}
               value={codeInput}
               onChange={(e) => setCodeInput(e.target.value.toUpperCase())}
               placeholder={t.modules.labPlaceholder}
-              className="font-clinical-mono w-full rounded-lg border py-2.5 pl-10 pr-4 text-sm font-medium uppercase placeholder:font-sans placeholder:normal-case"
+              className="font-clinical-mono min-h-[42px] w-full rounded-lg border py-2.5 pl-10 pr-4 text-sm font-medium uppercase placeholder:font-sans placeholder:normal-case"
             />
           </div>
-          <button
+          <Button
             type="submit"
             disabled={loading || !codeInput.trim()}
-            className="btn-press rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-accent-fg transition-colors duration-150 hover:bg-accent-hover disabled:opacity-50"
+            className="shrink-0"
           >
-            {loading ? <RefreshCw className="h-4 w-4 animate-spin" /> : t.modules.labLookup}
-          </button>
+            {loading ? <RefreshCw className="h-4 w-4 animate-spin" aria-hidden="true" /> : t.modules.labLookup}
+          </Button>
         </form>
 
-        <div className="inline-flex shrink-0 rounded-lg border border-line bg-subtle p-0.5">
+        <div role="group" aria-label="Explanation language" className="inline-flex shrink-0 rounded-lg border border-line bg-subtle p-0.5">
           {LANGS.map((l) => (
             <button
               key={l.code}
+              type="button"
+              aria-pressed={lang === l.code}
               onClick={() => setLang(l.code)}
-              className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors duration-150 ${
+              className={`min-h-[34px] rounded-md px-3 py-1.5 text-xs font-semibold transition-colors duration-150 ${
                 lang === l.code
                   ? "bg-surface text-ink shadow-[0_1px_2px_rgba(0,0,0,0.06)] ring-1 ring-line"
                   : "text-ink-muted hover:text-ink"
@@ -146,28 +156,21 @@ export function LabExplainerModule({ refreshSignal }: LabExplainerModuleProps) {
         </div>
       </div>
 
-      {error && (
-        <div className="pill-err rounded-xl px-4 py-3.5 text-sm font-medium">
-          {error}
-        </div>
-      )}
+      {error && <Alert tone="err">{error}</Alert>}
 
       {!explanation && !loading && !error && (
-        <div className="clinical-card px-6 py-14 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-accent-soft text-accent-soft-fg">
-            <FileSearch className="h-6 w-6" />
-          </div>
-          <h2 className="mt-4 text-lg font-bold text-ink">
-            {t.modules.labTitle}
-          </h2>
-          <p className="mx-auto mt-1.5 max-w-md text-sm text-ink-muted">
-            {t.modules.labSub}
-          </p>
-          <p className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-line bg-subtle px-3 py-1 text-xs text-ink-muted">
-            <Lock className="h-3 w-3 text-accent" />
-            {t.modules.labPrivacy}
-          </p>
-        </div>
+        <EmptyState
+          icon={<FileSearch className="h-5 w-5" aria-hidden="true" />}
+          title={t.modules.labTitle}
+          description={t.modules.labSub}
+          className="clinical-card py-14"
+          action={
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-subtle px-3 py-1 text-xs text-ink-muted">
+              <Lock className="h-3 w-3 text-accent" aria-hidden="true" />
+              {t.modules.labPrivacy}
+            </span>
+          }
+        />
       )}
 
       {loading && (
@@ -199,15 +202,15 @@ export function LabExplainerModule({ refreshSignal }: LabExplainerModuleProps) {
                   {explanation.patient_name} · {explanation.test_category}
                 </h2>
               </div>
-              <span
-                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
-                  badge(explanation.overall_status).cls
-                }`}
-              >
-                {badge(explanation.overall_status).icon}
-                {explanation.overall_status}
-              </span>
+              <StatusBadge
+                tone={statusTone(explanation.overall_status)}
+                label={explanation.overall_status}
+              />
             </div>
+
+            <Alert tone="info" className="mt-4">
+              Plain-language educational guide only — not an official lab report or medical diagnosis. Always review final results with your doctor.
+            </Alert>
 
             <p className="mt-4 text-[15px] leading-relaxed text-ink">
               {explanation.compassionate_summary}
@@ -268,12 +271,10 @@ export function LabExplainerModule({ refreshSignal }: LabExplainerModuleProps) {
                           {bm.unit}
                         </span>
                       </span>
-                      <span
-                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${st.cls}`}
-                      >
-                        {st.icon}
-                        {bm.status}
-                      </span>
+                      <StatusBadge
+                        tone={statusTone(bm.status)}
+                        label={bm.status || "Normal"}
+                      />
                     </div>
                   </div>
 
