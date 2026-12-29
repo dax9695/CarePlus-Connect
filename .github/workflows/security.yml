@@ -1,0 +1,76 @@
+name: Security Checks
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  secret-and-file-scan:
+    name: Secret & Tracked File Scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Block tracked secrets, databases, and keys
+        run: |
+          set -euo pipefail
+          BAD_FILES="$(git ls-files | grep -E '(^|/)\.env($|\.)|\.(db|sqlite|sqlite3|pem|key|p12|pfx)$' || true)"
+          if [ -n "$BAD_FILES" ]; then
+            echo "::error::Sensitive files are tracked in git:"
+            echo "$BAD_FILES"
+            exit 1
+          fi
+          if git grep -nE 'BEGIN (RSA |EC |OPENSSH |DSA )?PRIVATE KEY|AIza[0-9A-Za-z_-]{35}|AKIA[0-9A-Z]{16}' -- ':!.github/workflows/security.yml'; then
+            echo "::error::Potential hardcoded secret or private key detected."
+            exit 1
+          fi
+          echo "No tracked sensitive files or hardcoded key patterns found."
+
+  backend-security:
+    name: Backend Syntax & Dependency Audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Compile all backend Python files
+        run: python -m py_compile backend/*.py
+
+      - name: Audit Python dependencies (advisory report)
+        run: |
+          python -m pip install --upgrade pip pip-audit
+          pip-audit -r backend/requirements.txt || echo "::warning::Review pip-audit advisories above."
+
+  frontend-security:
+    name: Frontend Typecheck & Audit
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript check
+        run: npx tsc --noEmit
+
+      - name: Audit production dependencies (critical gate)
+        run: |
+          npm audit --omit=dev --audit-level=critical
+          npm audit --omit=dev --audit-level=high || echo "::warning::Review high-severity advisories above."
