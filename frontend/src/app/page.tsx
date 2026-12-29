@@ -494,9 +494,9 @@ export default function HomePage() {
         <section id="specialties" className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-20">
           <div className="mb-8 flex flex-col justify-between gap-3 md:mb-10 md:flex-row md:items-end">
             <div>
-              <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.14em] text-accent-hover">
+              <p className="flex items-center gap-3 text-xs font-semibold tracking-wide text-accent-hover">
                 <span className="h-px w-6 bg-accent-hover" aria-hidden="true" />
-                {isEn ? "Medical Specialties" : t.home.specialtiesTag}
+                {isEn ? "Medical specialties" : t.home.specialtiesTag}
               </p>
               <h2 className="font-display mt-2.5 text-[30px] font-semibold leading-[1.1] tracking-tight text-ink sm:mt-3 sm:text-[46px]">
                 {isEn ? "Find the right care." : t.home.specialtiesTitle}
@@ -543,8 +543,8 @@ export default function HomePage() {
         {/* Full-Bleed Deep Forest Band — Your Outpatient Visit */}
         <section id="how-it-works" className="bg-[#153E35] py-12 text-white dark:bg-[#10241E] sm:py-24">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#CBE89B]">
-              {isEn ? "Your Outpatient Visit" : t.home.stepsTag}
+            <p className="text-xs font-semibold tracking-wide text-[#CBE89B]">
+              {isEn ? "Your outpatient visit" : t.home.stepsTag}
             </p>
             <h2 className="font-display mt-2.5 text-[30px] font-semibold leading-[1.08] tracking-tight text-white sm:mt-3 sm:text-[48px]">
               {isEn ? "From booking to follow-up." : t.home.stepsTitle}

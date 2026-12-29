@@ -417,6 +417,9 @@ summary:focus-visible {
   .btn-danger {
     @apply inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-full border border-status-err-line bg-status-err px-3.5 py-1.5 text-xs font-semibold text-status-err-fg transition-opacity duration-150 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-55;
   }
+  .btn-icon {
+    @apply h-8 min-h-0 w-8 shrink-0 p-0;
+  }
 }
 
 /* Clean table styling */
