@@ -224,8 +224,8 @@ function LoginContent() {
   );
 
   return (
-    <div className="flex min-h-[100dvh] items-center justify-center bg-canvas px-3.5 py-6 sm:px-4 sm:py-10">
-      <div className="clinical-card animate-fade-up grid w-full max-w-5xl overflow-hidden lg:grid-cols-12">
+    <div className="auth-canvas flex min-h-[100dvh] items-center justify-center px-3.5 py-6 sm:px-4 sm:py-10">
+      <div className="clinical-card animate-fade-up grid w-full max-w-5xl overflow-hidden rounded-3xl shadow-[0_24px_60px_-24px_rgba(21,62,53,0.22)] lg:grid-cols-12">
         {/* Visual Side Panel */}
         <div className="relative hidden min-h-[600px] overflow-hidden border-r border-line bg-subtle lg:col-span-5 lg:block">
           <img

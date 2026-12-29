@@ -17,7 +17,9 @@ import {
   Menu,
   Phone,
   Ribbon,
+  ShieldCheck,
   Stethoscope,
+  User,
   X,
 } from "lucide-react";
 import { useAppPreferences } from "@/components/AppPreferences";
@@ -245,7 +247,7 @@ export default function HomePage() {
       <div className="bg-[#153E35] text-white dark:bg-[#0B1411]">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-2 text-[11px] font-medium sm:px-6 sm:text-xs">
           <div className="flex min-w-0 items-center gap-2">
-            <span className="h-2 w-2 shrink-0 rounded-full bg-[#CBE89B]" aria-hidden="true" />
+            <span className="live-dot h-2 w-2 shrink-0 rounded-full bg-[#CBE89B]" aria-hidden="true" />
             <span className="truncate">{isEn ? "24/7 emergency care" : t.home.badge}</span>
           </div>
           <a
@@ -375,24 +377,24 @@ export default function HomePage() {
       </header>
 
       <main className="flex-1">
-        {/* Full-Bleed Pale Mint Hero (#EAF3E7) */}
-        <section className="relative bg-band pb-14 pt-7 sm:pb-24 sm:pt-14 lg:pb-28 lg:pt-16">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <div className="grid items-center gap-7 sm:gap-10 lg:grid-cols-12 lg:gap-12">
-              <div className="space-y-4 sm:space-y-6 lg:col-span-6">
-                <span className="inline-flex items-center gap-2 rounded-full border border-hero-border bg-surface/85 px-3 py-1.5 text-xs font-semibold text-accent">
+        {/* Full-Bleed Sunlit Pale Mint Hero */}
+        <section className="hero-canvas hero-grid relative overflow-x-clip pb-14 pt-7 sm:pb-24 sm:pt-14 lg:pb-28 lg:pt-16">
+          <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
+            <div className="grid items-center gap-8 sm:gap-10 lg:grid-cols-12 lg:gap-12">
+              <div className="animate-fade-up space-y-5 sm:space-y-6 lg:col-span-6">
+                <span className="inline-flex items-center gap-2 rounded-full border border-hero-border bg-surface/90 px-3.5 py-1.5 text-xs font-semibold text-accent shadow-[0_2px_10px_-6px_rgba(21,62,53,0.18)] backdrop-blur-sm">
                   <MapPin className="h-3.5 w-3.5 shrink-0 text-accent-hover" aria-hidden="true" />
                   <span>CarePlus Hospital, Ahmedabad</span>
                 </span>
 
-                <h1 className="font-display text-[36px] font-semibold leading-[1.04] tracking-tight text-hero-fg min-[380px]:text-[42px] sm:text-[58px] lg:text-[64px]">
+                <h1 className="font-display text-[38px] font-semibold leading-[1.02] tracking-[-0.025em] text-hero-fg min-[380px]:text-[44px] sm:text-[60px] lg:text-[68px]">
                   <span className="block">{t.home.heroTitleStart}</span>
                   <span className="block italic text-hero-accent">
                     {t.home.heroTitleHighlight}
                   </span>
                 </h1>
 
-                <p className="max-w-md text-[15px] leading-relaxed text-hero-muted sm:text-[17px]">
+                <p className="max-w-md text-[15px] leading-[1.6] text-hero-muted sm:text-[17px]">
                   {isEn
                     ? "Book an OPD visit, check your place in the queue, and find your lab results in one place."
                     : t.home.heroSubtitle}
@@ -401,7 +403,7 @@ export default function HomePage() {
                 <div className="flex flex-col items-stretch gap-2.5 pt-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
                   <Link
                     href="/book"
-                    className={buttonClasses("primary", "lg", "w-full px-6 py-3.5 shadow-sm sm:w-auto")}
+                    className={buttonClasses("primary", "lg", "w-full px-6 py-3.5 sm:w-auto")}
                   >
                     <Calendar className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>{isEn ? "Book an appointment" : t.home.bookAppointment}</span>
@@ -409,47 +411,107 @@ export default function HomePage() {
                   </Link>
                   <a
                     href="#how-it-works"
-                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 px-2 text-sm font-semibold text-hero-fg transition-colors hover:text-hero-accent sm:w-auto sm:justify-start"
+                    className="group inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 px-2 text-sm font-semibold text-hero-fg transition-colors hover:text-hero-accent sm:w-auto sm:justify-start"
                   >
                     <span>{isEn ? "How it works" : t.home.howItWorks}</span>
-                    <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <ArrowRight className="h-4 w-4 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
                   </a>
+                </div>
+
+                {/* Role Sign-In Links right beneath Book Appointment */}
+                <div className="border-t border-hero-border/80 pt-4">
+                  <p className="mb-2.5 text-xs font-semibold text-hero-muted">
+                    {isEn ? "Sign in to your portal" : t.nav.portal}
+                  </p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Link
+                      href="/login?role=patient"
+                      className="btn-secondary min-h-[38px] border-hero-border bg-surface/90 px-3.5 py-1.5 text-xs font-semibold text-ink shadow-[0_2px_8px_-6px_rgba(21,62,53,0.2)] backdrop-blur-sm hover:-translate-y-px hover:border-accent hover:bg-surface"
+                    >
+                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-band text-accent">
+                        <User className="h-3 w-3" aria-hidden="true" />
+                      </span>
+                      <span>{isEn ? "Patient" : t.auth.patient}</span>
+                    </Link>
+                    <Link
+                      href="/login?role=doctor"
+                      className="btn-secondary min-h-[38px] border-hero-border bg-surface/90 px-3.5 py-1.5 text-xs font-semibold text-ink shadow-[0_2px_8px_-6px_rgba(21,62,53,0.2)] backdrop-blur-sm hover:-translate-y-px hover:border-accent hover:bg-surface"
+                    >
+                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-band text-accent">
+                        <Stethoscope className="h-3 w-3" aria-hidden="true" />
+                      </span>
+                      <span>{isEn ? "Doctor" : t.auth.doctor}</span>
+                    </Link>
+                    <Link
+                      href="/login?role=admin"
+                      className="btn-secondary min-h-[38px] border-hero-border bg-surface/90 px-3.5 py-1.5 text-xs font-semibold text-ink shadow-[0_2px_8px_-6px_rgba(21,62,53,0.2)] backdrop-blur-sm hover:-translate-y-px hover:border-accent hover:bg-surface"
+                    >
+                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-band text-accent">
+                        <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+                      </span>
+                      <span>{isEn ? "Admin & DB" : t.auth.admin}</span>
+                    </Link>
+                  </div>
                 </div>
               </div>
 
-              <div className="relative lg:col-span-6">
-                {/* Delicate architectural offset frame */}
+              <div className="animate-fade-up stagger-1 relative lg:col-span-6">
+                {/* Soft sunlit mint ambient glow behind clinician frame */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute -right-3 -top-3 hidden h-48 w-64 rounded-tr-[116px] border-r border-t border-hero-border sm:block"
+                  className="pointer-events-none absolute -inset-6 rounded-full opacity-80"
+                  style={{
+                    background:
+                      "radial-gradient(circle, rgba(203,232,155,0.28) 0%, rgba(41,98,81,0.08) 45%, transparent 72%)",
+                  }}
                 />
-                <div className="relative overflow-hidden rounded-3xl rounded-tr-[64px] border border-hero-border bg-surface shadow-[0_20px_48px_-24px_rgba(21,62,53,0.3)] sm:rounded-tr-[112px]">
+                {/* Architectural double offset line frames */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -right-3 -top-3 hidden h-52 w-64 rounded-tr-[120px] border-r border-t border-accent-hover/35 sm:block"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -bottom-3 -left-3 hidden h-28 w-36 rounded-bl-[44px] border-b border-l border-accent-hover/25 sm:block"
+                />
+                <div className="relative overflow-hidden rounded-3xl rounded-tr-[68px] border border-hero-border bg-surface shadow-[0_26px_60px_-24px_rgba(21,62,53,0.34)] sm:rounded-tr-[116px]">
                   <img
                     src="/images/portal-doctor.jpg"
                     alt="CarePlus Hospital doctor reviewing outpatient schedule on a tablet"
                     loading="eager"
                     fetchPriority="high"
                     decoding="async"
-                    className="h-60 w-full object-cover object-top min-[420px]:h-72 sm:h-[380px] lg:h-[400px]"
+                    className="h-64 w-full object-cover object-top min-[420px]:h-72 sm:h-[400px] lg:h-[420px]"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#153E35]/18 to-transparent"
                   />
                 </div>
 
-                {/* Floating Live OPD Queue Card */}
+                {/* Floating Frosted Live OPD Queue Card */}
                 <Link
                   href="/login?role=patient"
-                  className="clinical-card group mt-3 flex items-center gap-3.5 rounded-2xl border-line bg-surface p-4 shadow-[0_14px_34px_-16px_rgba(21,62,53,0.28)] transition-transform duration-150 hover:-translate-y-0.5 sm:absolute sm:-bottom-6 sm:left-4 sm:mt-0 sm:w-[300px]"
+                  className="group mt-3 flex items-center justify-between gap-3.5 rounded-2xl border border-white/80 bg-surface/95 p-4 shadow-[0_20px_50px_-18px_rgba(21,62,53,0.3)] backdrop-blur-md transition-all duration-200 hover:-translate-y-1 hover:border-accent/40 dark:border-line sm:absolute sm:-bottom-6 sm:left-4 sm:mt-0 sm:w-[320px]"
                 >
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-band text-accent">
-                    <Clock className="h-5 w-5" aria-hidden="true" />
+                  <div className="flex min-w-0 items-center gap-3.5">
+                    <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-band text-accent">
+                      <Clock className="h-5 w-5" aria-hidden="true" />
+                      <span
+                        aria-hidden="true"
+                        className="live-dot absolute right-0.5 top-0.5 h-2.5 w-2.5 rounded-full border-2 border-surface bg-[#2A8A62]"
+                      />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold text-ink">
+                        {isEn ? "Live OPD queue" : t.home.opdOpen}
+                      </p>
+                      <p className="truncate text-xs text-ink-muted">
+                        {isEn ? "Check your token before you leave" : t.home.tokenSync}
+                      </p>
+                    </div>
                   </div>
-                  <div className="min-w-0">
-                    <p className="text-sm font-bold text-ink">
-                      {isEn ? "Live OPD queue" : t.home.opdOpen}
-                    </p>
-                    <p className="text-xs text-ink-muted">
-                      {isEn ? "Check your token before you leave" : t.home.tokenSync}
-                    </p>
-                  </div>
+                  <ArrowUpRight className="h-4 w-4 shrink-0 text-ink-muted transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent" aria-hidden="true" />
                 </Link>
               </div>
             </div>
@@ -509,7 +571,7 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-3.5 min-[420px]:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 sm:gap-5 lg:grid-cols-3">
             {SPECIALTIES.map((sp) => {
               const Icon = sp.icon;
               const loc = t.specialties[sp.key];
@@ -518,53 +580,145 @@ export default function HomePage() {
                   key={sp.key}
                   type="button"
                   onClick={() => setActiveSpecialty(sp)}
-                  className="clinical-card-interactive group flex min-h-[118px] flex-col justify-between rounded-2xl p-4 text-left sm:min-h-[146px] sm:p-6"
+                  className="clinical-card-interactive group flex min-h-[140px] flex-col justify-between rounded-2xl p-5 text-left sm:min-h-[172px] sm:p-6"
                 >
-                  <div
-                    className={`flex h-10 w-10 items-center justify-center rounded-xl sm:h-11 sm:w-11 ${sp.tileClass}`}
-                  >
-                    <Icon className="h-5 w-5" strokeWidth={1.85} aria-hidden="true" />
+                  <div>
+                    <div
+                      className={`flex h-11 w-11 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-105 ${sp.tileClass}`}
+                    >
+                      <Icon className="h-5 w-5" strokeWidth={1.85} aria-hidden="true" />
+                    </div>
+                    <p className="mt-4 hidden text-xs leading-relaxed text-ink-muted sm:block">
+                      {loc.desc}
+                    </p>
                   </div>
-                  <div className="mt-5 flex items-center justify-between gap-2 sm:mt-8">
-                    <span className="text-sm font-bold text-ink sm:text-[15px]">
+                  <div className="mt-5 flex items-center justify-between gap-2 sm:mt-6">
+                    <span className="text-[15px] font-bold tracking-tight text-ink">
                       {loc.name}
                     </span>
-                    <ArrowUpRight
-                      className="h-4 w-4 shrink-0 text-ink-muted transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent"
-                      aria-hidden="true"
-                    />
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-line text-ink-muted transition-all duration-150 group-hover:border-accent group-hover:bg-accent group-hover:text-accent-fg">
+                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </span>
                   </div>
                 </button>
               );
             })}
+
+            {/* Balanced 6th Editorial Card (Completes symmetrical 3x2 grid) */}
+            <Link
+              href="/book"
+              className="group flex min-h-[140px] flex-col justify-between rounded-2xl border border-hero-border bg-band/85 p-5 transition-all duration-200 hover:-translate-y-1 hover:border-accent hover:bg-band hover:shadow-[0_18px_34px_-18px_rgba(21,62,53,0.2)] sm:min-h-[172px] sm:p-6"
+            >
+              <div>
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent text-accent-fg shadow-sm">
+                  <CalendarCheck className="h-5 w-5" strokeWidth={1.85} aria-hidden="true" />
+                </div>
+                <p className="mt-4 hidden text-xs leading-relaxed text-hero-muted sm:block">
+                  {isEn
+                    ? "Not sure which department fits? Pick a convenient slot and our desk will guide you."
+                    : t.home.specialtiesSubtitle}
+                </p>
+              </div>
+              <div className="mt-5 flex items-center justify-between gap-2 sm:mt-6">
+                <span className="text-[15px] font-bold tracking-tight text-hero-fg">
+                  {isEn ? "Book a general OPD visit" : t.home.bookOpdVisit}
+                </span>
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent text-accent-fg transition-transform duration-150 group-hover:translate-x-0.5">
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
+              </div>
+            </Link>
           </div>
         </section>
 
         {/* Full-Bleed Deep Forest Band — Your Outpatient Visit */}
-        <section id="how-it-works" className="bg-[#153E35] py-12 text-white dark:bg-[#10241E] sm:py-24">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <p className="text-xs font-semibold tracking-wide text-[#CBE89B]">
-              {isEn ? "Your outpatient visit" : t.home.stepsTag}
-            </p>
-            <h2 className="font-display mt-2.5 text-[30px] font-semibold leading-[1.08] tracking-tight text-white sm:mt-3 sm:text-[48px]">
-              {isEn ? "From booking to follow-up." : t.home.stepsTitle}
-            </h2>
-
-            <div className="mt-8 grid gap-8 sm:mt-12 md:grid-cols-3 md:gap-8">
-              {stepsToRender.map((st) => (
-                <div key={st.num} className="border-t border-white/25 pt-6">
-                  <span className="badge-lime inline-flex items-center justify-center rounded-full px-3 py-1 font-clinical-mono text-xs font-semibold">
-                    {st.num}
-                  </span>
-                  <h3 className="mt-5 text-lg font-bold text-white">
-                    {st.title}
-                  </h3>
-                  <p className="mt-2 max-w-xs text-sm leading-relaxed text-[#D0E2DA]">
-                    {st.desc}
-                  </p>
-                </div>
-              ))}
+        <section id="how-it-works" className="forest-canvas hero-grid overflow-hidden py-14 text-white sm:py-24">
+          <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
+            <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+              <div>
+                <p className="flex items-center gap-3 text-xs font-semibold tracking-wide text-[#CBE89B]">
+                  <span className="h-px w-6 bg-[#CBE89B]" aria-hidden="true" />
+                  {isEn ? "Your outpatient visit" : t.home.stepsTag}
+                </p>
+                <h2 className="font-display mt-3 text-[32px] font-semibold leading-[1.06] tracking-[-0.02em] text-white sm:text-[48px]">
+                  {isEn ? "From booking to follow-up." : t.home.stepsTitle}
+                </h2>
+              </div>
+              <Link
+                href="/book"
+                className="inline-flex min-h-[44px] w-fit items-center gap-2 rounded-full bg-[#CBE89B] px-6 py-2.5 text-sm font-bold text-[#153E35] shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#D8F0AF]"
+              >
+                <span>{isEn ? "Book a visit" : t.nav.bookVisit}</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
             </div>
+
+            <div className="mt-10 grid gap-5 sm:mt-14 md:grid-cols-3 md:gap-6">
+              {stepsToRender.map((st, idx) => {
+                const StepIcon = idx === 0 ? Calendar : idx === 1 ? Clock : FileText;
+                return (
+                  <div
+                    key={st.num}
+                    className="group rounded-2xl border border-white/12 bg-white/[0.045] p-6 backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#CBE89B]/45 hover:bg-white/[0.08] sm:p-7"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="badge-lime inline-flex items-center justify-center rounded-full px-3 py-1 font-clinical-mono text-xs font-semibold">
+                        {st.num}
+                      </span>
+                      <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/[0.07] text-[#CBE89B] transition-transform duration-200 group-hover:scale-105">
+                        <StepIcon className="h-4 w-4" strokeWidth={1.85} aria-hidden="true" />
+                      </span>
+                    </div>
+                    <h3 className="mt-5 text-lg font-bold tracking-tight text-white">
+                      {st.title}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-[#D0E2DA]">
+                      {st.desc}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* Quiet Editorial Trust & At-a-Glance Strip */}
+        <section aria-label="CarePlus highlights" className="border-b border-line bg-surface">
+          <div className="mx-auto grid max-w-6xl grid-cols-2 divide-x divide-y divide-line md:grid-cols-4 md:divide-y-0">
+            {[
+              {
+                num: "15+",
+                label: t.home.statSpecialists,
+                sub: isEn ? "Across 5 departments" : t.home.specialtiesTag,
+              },
+              {
+                num: "24×7",
+                label: isEn ? "Emergency care" : t.home.statEmergency,
+                sub: isEn ? "Dedicated desk & helpline" : t.home.emergencyTag,
+              },
+              {
+                num: "3",
+                label: isEn ? "Supported languages" : t.home.statLanguages,
+                sub: "English · ગુજરાતી · हिंदी",
+              },
+              {
+                num: "Live",
+                label: isEn ? "OPD queue updates" : t.home.opdOpen,
+                sub: isEn ? "Synced every 30 seconds" : t.home.tokenSync,
+              },
+            ].map((item) => (
+              <div key={item.num} className="px-5 py-7 text-center sm:px-6 sm:py-9">
+                <p className="font-display text-[32px] font-semibold leading-none tracking-tight text-accent sm:text-[38px]">
+                  {item.num}
+                </p>
+                <p className="mt-2 text-xs font-bold text-ink sm:text-sm">
+                  {item.label}
+                </p>
+                <p className="mt-0.5 text-xs text-ink-muted">
+                  {item.sub}
+                </p>
+              </div>
+            ))}
           </div>
         </section>
       </main>

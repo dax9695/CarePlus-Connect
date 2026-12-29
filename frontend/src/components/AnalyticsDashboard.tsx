@@ -273,9 +273,9 @@ export function AnalyticsDashboard({
                   type="button"
                   disabled={busyDoctorId === doc.id}
                   onClick={() => triggerDoctorDelay(doc)}
-                  className="btn-danger font-clinical-mono px-2.5 py-1.5 disabled:opacity-60"
+                  className="btn-danger tabular-nums"
                 >
-                  <AlertTriangle className="h-3.5 w-3.5" />
+                  <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
                   +15m
                 </button>
                 {doc.delay_mins > 0 && (
@@ -285,7 +285,7 @@ export function AnalyticsDashboard({
                     onClick={() => resetDoctorDelay(doc)}
                     aria-label={`Reset delay for ${doc.name}`}
                     title="Reset to On Time"
-                    className="btn-secondary h-8 min-h-0 w-8 p-0"
+                    className="btn-secondary btn-icon"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
                   </button>
@@ -322,7 +322,7 @@ export function AnalyticsDashboard({
                   aria-label={`Decrease queue for ${st.station_name}`}
                   disabled={updatingStationId === st.id || st.current_queue_count <= 0}
                   onClick={() => adjustQueue(st.id, st.current_queue_count, -1)}
-                  className="btn-secondary h-8 min-h-0 w-8 p-0"
+                  className="btn-secondary btn-icon"
                 >
                   −
                 </button>
@@ -334,7 +334,7 @@ export function AnalyticsDashboard({
                   aria-label={`Increase queue for ${st.station_name}`}
                   disabled={updatingStationId === st.id}
                   onClick={() => adjustQueue(st.id, st.current_queue_count, 1)}
-                  className="btn-secondary h-8 min-h-0 w-8 p-0"
+                  className="btn-secondary btn-icon"
                 >
                   +
                 </button>
@@ -345,23 +345,21 @@ export function AnalyticsDashboard({
       </div>
 
       {/* Expandable Peak Hour Heatmap */}
-      <div className="clinical-card p-6">
-        <button
-          type="button"
-          aria-expanded={showHeatmap}
-          onClick={() => setShowHeatmap((v) => !v)}
-          className="btn-ghost w-full justify-between px-0 py-0 text-left font-bold text-ink hover:bg-transparent"
-        >
-          <span className="flex items-center gap-2 text-base font-bold text-ink">
-            <Flame className="h-4 w-4 text-status-warn-fg" />
+      <details
+        className="clinical-card group p-6"
+        open={showHeatmap}
+        onToggle={(e) => setShowHeatmap(e.currentTarget.open)}
+      >
+        <summary className="flex cursor-pointer list-none items-center justify-between text-base font-bold text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+          <span className="flex items-center gap-2">
+            <Flame className="h-4 w-4 text-status-warn-fg" aria-hidden="true" />
             Peak Hour Heatmap (9 AM – 6 PM)
           </span>
-          {showHeatmap ? (
-            <ChevronUp className="h-4 w-4 text-ink-muted" />
-          ) : (
-            <ChevronDown className="h-4 w-4 text-ink-muted" />
-          )}
-        </button>
+          <ChevronDown
+            className="h-4 w-4 text-ink-muted transition-transform group-open:rotate-180"
+            aria-hidden="true"
+          />
+        </summary>
 
         {showHeatmap && (
           <div className="mt-4 overflow-x-auto">
@@ -403,7 +401,7 @@ export function AnalyticsDashboard({
             </table>
           </div>
         )}
-      </div>
+      </details>
     </div>
   );
 }

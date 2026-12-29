@@ -78,10 +78,11 @@
   --chart-tooltip-border: #9ab0a0;
   --chart-tooltip-text: #152b25;
 
-  --header-bg: #fafbf7;
-  --shadow-card: 0 1px 2px rgba(21, 62, 53, 0.04), 0 4px 14px -8px rgba(21, 62, 53, 0.09);
-  --shadow-card-hover: 0 8px 22px -10px rgba(21, 62, 53, 0.16), 0 2px 4px rgba(21, 62, 53, 0.06);
-  --shadow-elevated: 0 16px 36px -14px rgba(21, 62, 53, 0.22);
+  --header-bg: rgba(250, 251, 247, 0.88);
+  --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 1px 2px rgba(21, 62, 53, 0.04), 0 8px 24px -14px rgba(21, 62, 53, 0.11);
+  --shadow-card-hover: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 4px 10px -4px rgba(21, 62, 53, 0.07), 0 18px 34px -18px rgba(21, 62, 53, 0.18);
+  --shadow-elevated: 0 2px 6px rgba(21, 62, 53, 0.05), 0 24px 48px -20px rgba(21, 62, 53, 0.24);
+  --shadow-btn: 0 1px 2px rgba(21, 62, 53, 0.14), 0 6px 14px -8px rgba(21, 62, 53, 0.35);
 }
 
 html.dark {
@@ -144,10 +145,11 @@ html.dark {
   --chart-tooltip-border: #3d564c;
   --chart-tooltip-text: #eef4f1;
 
-  --header-bg: #101916;
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 4px 12px -4px rgba(0, 0, 0, 0.35);
-  --shadow-card-hover: 0 6px 18px -6px rgba(0, 0, 0, 0.5);
-  --shadow-elevated: 0 18px 40px -10px rgba(0, 0, 0, 0.6);
+  --header-bg: rgba(16, 25, 22, 0.88);
+  --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 22px -12px rgba(0, 0, 0, 0.45);
+  --shadow-card-hover: inset 0 1px 0 rgba(107, 198, 162, 0.12), 0 14px 30px -12px rgba(0, 0, 0, 0.6);
+  --shadow-elevated: 0 24px 48px -14px rgba(0, 0, 0, 0.65);
+  --shadow-btn: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 16px -6px rgba(107, 198, 162, 0.25);
 }
 
 html,
@@ -158,6 +160,104 @@ body {
   max-width: 100vw;
   -webkit-overflow-scrolling: touch;
   -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background-color: #d7efe3;
+  color: #153e35;
+}
+
+html.dark ::selection {
+  background-color: rgba(107, 198, 162, 0.28);
+  color: #eef6f2;
+}
+
+/* Soft frosted glass header */
+header.bg-surface {
+  backdrop-filter: saturate(1.5) blur(14px);
+  -webkit-backdrop-filter: saturate(1.5) blur(14px);
+}
+
+/* Sunlit pale-mint botanical hero backdrop */
+.hero-canvas {
+  background-color: var(--bg-band);
+  background-image:
+    radial-gradient(ellipse 65% 70% at 12% 18%, rgba(255, 255, 255, 0.72) 0%, transparent 62%),
+    radial-gradient(ellipse 55% 60% at 88% 82%, rgba(203, 232, 155, 0.22) 0%, transparent 65%),
+    linear-gradient(180deg, #eff6ec 0%, #e7f2e3 100%);
+}
+
+html.dark .hero-canvas {
+  background-color: #111f1a;
+  background-image:
+    radial-gradient(ellipse 60% 65% at 15% 18%, rgba(107, 198, 162, 0.11) 0%, transparent 62%),
+    radial-gradient(ellipse 55% 60% at 85% 85%, rgba(203, 232, 155, 0.06) 0%, transparent 65%),
+    linear-gradient(180deg, #111f1a 0%, #0e1915 100%);
+}
+
+/* Rich layered deep-forest editorial section */
+.forest-canvas {
+  position: relative;
+  background-color: #153e35;
+  background-image:
+    radial-gradient(ellipse 55% 75% at 88% 12%, rgba(203, 232, 155, 0.14) 0%, transparent 58%),
+    radial-gradient(ellipse 45% 55% at 12% 92%, rgba(41, 98, 81, 0.45) 0%, transparent 60%),
+    linear-gradient(145deg, #11332b 0%, #153e35 55%, #1a4b3f 100%);
+}
+
+html.dark .forest-canvas {
+  background-color: #0e1f19;
+  background-image:
+    radial-gradient(ellipse 55% 75% at 88% 12%, rgba(107, 198, 162, 0.1) 0%, transparent 58%),
+    linear-gradient(145deg, #0b1814 0%, #0f231c 58%, #132c24 100%);
+}
+
+/* Subtle ambient auth backdrop */
+.auth-canvas {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(ellipse 50% 45% at 10% 10%, rgba(234, 243, 231, 0.9) 0%, transparent 65%),
+    radial-gradient(ellipse 45% 45% at 92% 90%, rgba(203, 232, 155, 0.22) 0%, transparent 65%);
+}
+
+html.dark .auth-canvas {
+  background-image:
+    radial-gradient(ellipse 50% 45% at 10% 10%, rgba(107, 198, 162, 0.08) 0%, transparent 65%),
+    radial-gradient(ellipse 45% 45% at 92% 90%, rgba(41, 98, 81, 0.14) 0%, transparent 65%);
+}
+
+/* Whisper-soft sunlit portal workspace canvas */
+.portal-canvas {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(ellipse 45% 35% at 98% 0%, rgba(234, 243, 231, 0.72) 0%, transparent 65%),
+    radial-gradient(ellipse 40% 30% at 0% 100%, rgba(234, 243, 231, 0.45) 0%, transparent 70%);
+}
+
+html.dark .portal-canvas {
+  background-image:
+    radial-gradient(ellipse 45% 35% at 98% 0%, rgba(107, 198, 162, 0.06) 0%, transparent 65%),
+    radial-gradient(ellipse 40% 30% at 0% 100%, rgba(41, 98, 81, 0.08) 0%, transparent 70%);
+}
+
+/* Architectural deep-forest sidebar gradient */
+.sidebar-canvas {
+  background-color: var(--sidebar-bg);
+  background-image: linear-gradient(180deg, #17453a 0%, #153e35 45%, #10312a 100%);
+}
+
+html.dark .sidebar-canvas {
+  background-image: linear-gradient(180deg, #121d19 0%, #101916 55%, #0c1411 100%);
+}
+
+/* Gentle organic pulse halo for live status indicators */
+@keyframes liveHalo {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(42, 138, 98, 0.42); }
+  65% { box-shadow: 0 0 0 6px rgba(42, 138, 98, 0); }
+}
+
+.live-dot {
+  animation: liveHalo 2.6s ease-out infinite;
 }
 
 body,
@@ -197,15 +297,15 @@ nav.bg-surface {
 .clinical-card-interactive {
   background-color: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 1rem;
+  border-radius: 1.125rem;
   box-shadow: var(--shadow-card);
-  transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+  transition: border-color 180ms ease, background-color 180ms ease, transform 200ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .clinical-card-interactive:hover {
-  border-color: var(--accent-hover);
+  border-color: color-mix(in srgb, var(--accent-hover) 58%, var(--border));
   box-shadow: var(--shadow-card-hover);
-  transform: translateY(-2px);
+  transform: translateY(-3px);
 }
 
 .clinical-panel-subtle {
@@ -406,10 +506,11 @@ summary:focus-visible {
 /* Shared Design System Button Variants (pill-shaped primary/secondary per reference) */
 @layer components {
   .btn-primary {
-    @apply inline-flex min-h-[40px] items-center justify-center gap-2 rounded-full bg-accent px-5 py-2 text-sm font-semibold text-accent-fg transition-colors duration-150 hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-55;
+    box-shadow: var(--shadow-btn);
+    @apply inline-flex min-h-[40px] items-center justify-center gap-2 rounded-full bg-accent px-5 py-2 text-sm font-semibold text-accent-fg transition-all duration-150 hover:-translate-y-px hover:bg-accent-hover active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:translate-y-0;
   }
   .btn-secondary {
-    @apply inline-flex min-h-[40px] items-center justify-center gap-2 rounded-full border border-line-strong bg-surface px-4 py-2 text-sm font-semibold text-ink transition-colors duration-150 hover:border-accent-hover hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-55;
+    @apply inline-flex min-h-[40px] items-center justify-center gap-2 rounded-full border border-line-strong bg-surface px-4 py-2 text-sm font-semibold text-ink transition-all duration-150 hover:border-accent-hover hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-55;
   }
   .btn-ghost {
     @apply inline-flex min-h-[36px] items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-ink-muted transition-colors duration-150 hover:bg-subtle hover:text-ink disabled:cursor-not-allowed disabled:opacity-55;
@@ -465,9 +566,12 @@ table tbody td:last-child {
   100% { transform: scale(1.38); opacity: 0; }
 }
 
-.animate-fade-up { animation: fadeUp 0.24s cubic-bezier(0.16, 1, 0.3, 1); }
-.animate-fade-in { animation: fadeIn 0.2s ease-out; }
-.animate-scale-in { animation: scaleIn 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
+.animate-fade-up { animation: fadeUp 0.34s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.animate-fade-in { animation: fadeIn 0.22s ease-out both; }
+.animate-scale-in { animation: scaleIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.stagger-1 { animation-delay: 50ms; }
+.stagger-2 { animation-delay: 110ms; }
+.stagger-3 { animation-delay: 170ms; }
 .animate-route-dash { stroke-dasharray: 8 5; animation: routeDash 1.4s linear infinite; }
 .animate-pulse-ring {
   transform-box: fill-box;

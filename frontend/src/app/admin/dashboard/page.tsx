@@ -208,7 +208,7 @@ export default function AdminDashboardPage() {
   }
 
   return (
-    <div className="flex min-h-screen bg-canvas text-ink">
+    <div className="portal-canvas flex min-h-screen text-ink">
       {sidebarOpen && (
         <div
           onClick={() => setSidebarOpen(false)}
@@ -218,7 +218,7 @@ export default function AdminDashboardPage() {
 
       {/* Anchored Deep Petrol Admin Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-sidebar-border bg-sidebar-bg p-4 text-sidebar-fg transition-transform lg:static lg:translate-x-0 ${
+        className={`sidebar-canvas fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-sidebar-border p-4 text-sidebar-fg transition-transform lg:static lg:translate-x-0 ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -236,9 +236,9 @@ export default function AdminDashboardPage() {
             type="button"
             onClick={() => setSidebarOpen(false)}
             aria-label="Close menu"
-            className="btn-ghost h-9 w-9 p-0 text-sidebar-muted hover:bg-sidebar-hover hover:text-white lg:hidden"
+            className="btn-ghost p-1.5 text-sidebar-muted hover:bg-sidebar-hover hover:text-white lg:hidden"
           >
-            <X className="h-5 w-5" />
+            <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
 
@@ -268,14 +268,16 @@ export default function AdminDashboardPage() {
           })}
         </nav>
 
-        <button
-          type="button"
-          onClick={handleLogout}
-          className="btn-ghost mt-4 w-full justify-start gap-3 border border-sidebar-border px-3 py-2.5 text-sidebar-muted hover:bg-sidebar-hover hover:text-white"
-        >
-          <LogOut className="h-4 w-4" />
-          {t.nav.signOut}
-        </button>
+        <div className="mt-4 border-t border-sidebar-border pt-3">
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="btn-ghost w-full justify-start gap-3 px-3 py-2.5 text-sidebar-muted hover:bg-sidebar-hover hover:text-white"
+          >
+            <LogOut className="h-4 w-4" aria-hidden="true" />
+            {t.nav.signOut}
+          </button>
+        </div>
       </aside>
 
       {/* Main Content */}
@@ -286,9 +288,9 @@ export default function AdminDashboardPage() {
               type="button"
               onClick={() => setSidebarOpen(true)}
               aria-label="Open menu"
-              className="btn-ghost h-9 w-9 p-0 lg:hidden"
+              className="btn-secondary btn-icon lg:hidden"
             >
-              <Menu className="h-5 w-5" />
+              <Menu className="h-5 w-5" aria-hidden="true" />
             </button>
             <div className="min-w-0">
               <p className="truncate text-sm font-bold text-ink sm:text-base">

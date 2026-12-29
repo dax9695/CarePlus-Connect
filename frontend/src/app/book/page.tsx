@@ -307,7 +307,7 @@ function BookAppointmentContent() {
   const activeDoctor = doctors.find((d) => String(d.id) === doctorId);
 
   return (
-    <div className="min-h-screen bg-canvas text-ink">
+    <div className="auth-canvas min-h-screen text-ink">
       <header className="sticky top-0 z-30 border-b border-line bg-surface">
         <div className="bg-[#153E35] text-white dark:bg-[#0B1411]">
           <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-1.5 text-[11px] font-medium sm:px-6 sm:text-xs">

@@ -218,7 +218,7 @@ export default function PatientDashboardPage() {
   }
 
   return (
-    <div className="flex min-h-screen bg-canvas text-ink">
+    <div className="portal-canvas flex min-h-screen text-ink">
       {sidebarOpen && (
         <div
           onClick={() => setSidebarOpen(false)}
@@ -228,7 +228,7 @@ export default function PatientDashboardPage() {
 
       {/* Anchored Deep Petrol Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-sidebar-border bg-sidebar-bg p-4 text-sidebar-fg transition-transform lg:static lg:translate-x-0 ${
+        className={`sidebar-canvas fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-sidebar-border p-4 text-sidebar-fg transition-transform lg:static lg:translate-x-0 ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
