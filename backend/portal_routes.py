@@ -321,7 +321,10 @@ class AdminUpdateUserIn(BaseModel):
 
 # ============================================================
 _RATE_LIMIT_BUCKETS: dict[str, deque[float]] = defaultdict(deque)
+_FAILED_LOGIN_BUCKETS: dict[str, deque[float]] = defaultdict(deque)
 _RATE_LIMIT_LOCK = threading.Lock()
+_ACCOUNT_LOCK_MAX_FAILS = 5
+_ACCOUNT_LOCK_WINDOW_SECONDS = 900  # 15 minutes
 
 
 def _client_ip(request: Request) -> str:
@@ -331,10 +334,18 @@ def _client_ip(request: Request) -> str:
     return request.client.host if request.client else "unknown"
 
 
+def _prune_bucket_map(buckets: dict[str, deque[float]], cutoff: float) -> None:
+    if len(buckets) > 5000:
+        stale_keys = [k for k, q in buckets.items() if not q or q[-1] < cutoff]
+        for k in stale_keys:
+            buckets.pop(k, None)
+
+
 def _enforce_rate_limit(key: str, max_requests: int, window_seconds: int) -> None:
     now = time.monotonic()
     cutoff = now - window_seconds
     with _RATE_LIMIT_LOCK:
+        _prune_bucket_map(_RATE_LIMIT_BUCKETS, cutoff)
         bucket = _RATE_LIMIT_BUCKETS[key]
         while bucket and bucket[0] < cutoff:
             bucket.popleft()
@@ -344,6 +355,39 @@ def _enforce_rate_limit(key: str, max_requests: int, window_seconds: int) -> Non
                 detail="Too many attempts. Please wait a few minutes and try again.",
             )
         bucket.append(now)
+
+
+def _check_account_lockout(email: str) -> None:
+    now = time.monotonic()
+    cutoff = now - _ACCOUNT_LOCK_WINDOW_SECONDS
+    with _RATE_LIMIT_LOCK:
+        _prune_bucket_map(_FAILED_LOGIN_BUCKETS, cutoff)
+        bucket = _FAILED_LOGIN_BUCKETS.get(email)
+        if not bucket:
+            return
+        while bucket and bucket[0] < cutoff:
+            bucket.popleft()
+        if len(bucket) >= _ACCOUNT_LOCK_MAX_FAILS:
+            raise HTTPException(
+                status_code=429,
+                detail="Account temporarily locked for 15 minutes after multiple failed sign-in attempts.",
+            )
+
+
+def _record_failed_login(email: str) -> None:
+    now = time.monotonic()
+    cutoff = now - _ACCOUNT_LOCK_WINDOW_SECONDS
+    with _RATE_LIMIT_LOCK:
+        _prune_bucket_map(_FAILED_LOGIN_BUCKETS, cutoff)
+        bucket = _FAILED_LOGIN_BUCKETS[email]
+        while bucket and bucket[0] < cutoff:
+            bucket.popleft()
+        bucket.append(now)
+
+
+def _clear_failed_logins(email: str) -> None:
+    with _RATE_LIMIT_LOCK:
+        _FAILED_LOGIN_BUCKETS.pop(email, None)
 
 
 # 1. AUTH ROUTES (/api/auth/*)
@@ -405,18 +449,21 @@ def login(payload: LoginIn, request: Request, response: Response, db: Session = 
     ip = _client_ip(request)
     _enforce_rate_limit(f"login_ip:{ip}", max_requests=30, window_seconds=300)
     _enforce_rate_limit(f"login:{ip}:{email}", max_requests=10, window_seconds=300)
+    _check_account_lockout(email)
     user = db.query(User).filter(func.lower(User.email) == email).first()
     if not user or not verify_password(payload.password, user.password_hash):
+        _record_failed_login(email)
         write_audit_log(
             db,
             None,
             "LOGIN_FAILED",
             "user",
             email,
-            f"Invalid email or password (ip={_client_ip(request)})",
+            f"Invalid email or password (ip={ip})",
         )
         raise HTTPException(status_code=401, detail="Invalid email or password.")
 
+    _clear_failed_logins(email)
     if user.status != "active":
         raise HTTPException(status_code=403, detail="This account is inactive. Contact hospital admin.")
 
@@ -454,7 +501,9 @@ def logout(request: Request, response: Response, db: Session = Depends(get_db)):
 def forgot_password(payload: ForgotPasswordIn, request: Request, db: Session = Depends(get_db)):
     """Generate a CSPRNG 6-digit password reset code (hashed in DB) and email it via SMTP."""
     email = payload.email.strip().lower()
-    _enforce_rate_limit(f"forgot:{_client_ip(request)}:{email}", max_requests=5, window_seconds=600)
+    ip = _client_ip(request)
+    _enforce_rate_limit(f"forgot_ip:{ip}", max_requests=15, window_seconds=600)
+    _enforce_rate_limit(f"forgot:{ip}:{email}", max_requests=5, window_seconds=600)
     user = db.query(User).filter(func.lower(User.email) == email).first()
     if not user:
         return {

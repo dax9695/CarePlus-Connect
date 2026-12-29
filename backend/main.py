@@ -123,6 +123,13 @@ def _public_rate_limit(key: str, max_requests: int, window_seconds: int) -> None
     now = time.monotonic()
     cutoff = now - window_seconds
     with _PUBLIC_RATE_LOCK:
+        # Prevent unbounded memory growth from spoofed IPs or high-cardinality keys
+        if len(_PUBLIC_RATE_BUCKETS) > 5000:
+            stale_keys = [
+                k for k, q in _PUBLIC_RATE_BUCKETS.items() if not q or q[-1] < cutoff
+            ]
+            for k in stale_keys:
+                _PUBLIC_RATE_BUCKETS.pop(k, None)
         bucket = _PUBLIC_RATE_BUCKETS[key]
         while bucket and bucket[0] < cutoff:
             bucket.popleft()
@@ -223,16 +230,14 @@ def on_startup():
 @app.get("/")
 def root_status():
     """Friendly root endpoint so base backend URL returns 200 OK instead of 404."""
-    return {
+    payload: Dict[str, Any] = {
         "service": "CarePlus Connect API",
         "status": "ok",
         "health": "/api/health",
-        "docs": "/docs",
-        "message": (
-            "Backend API is live! Connect your Next.js frontend using "
-            "NEXT_PUBLIC_API_URL=https://zyduscare-flow.onrender.com"
-        ),
     }
+    if not IS_PRODUCTION:
+        payload["docs"] = "/docs"
+    return payload
 
 
 # --- Helper Serialization ---
@@ -483,11 +488,22 @@ def subscribe_patient_alert(
 
 
 @app.get("/api/alerts/{token_number}", response_model=Optional[PatientAlertOut])
-def get_patient_alert(token_number: str, db: Session = Depends(get_db)):
+def get_patient_alert(
+    token_number: str,
+    request: Request,
+    db: Session = Depends(get_db),
+):
+    ip = request.headers.get("x-forwarded-for", "").split(",")[0].strip() or (
+        request.client.host if request.client else "unknown"
+    )
+    _public_rate_limit(f"alert_get:{ip}", max_requests=30, window_seconds=300)
+    clean_tok = token_number.strip().upper()
+    if not re.fullmatch(r"[A-Z0-9-]{2,24}", clean_tok):
+        raise HTTPException(status_code=400, detail="Invalid token number format.")
     tok = (
         db.query(OpdToken)
         .options(joinedload(OpdToken.doctor))
-        .filter(OpdToken.token_number.ilike(token_number.strip()))
+        .filter(OpdToken.token_number.ilike(clean_tok))
         .first()
     )
     if not tok:
@@ -848,23 +864,42 @@ def _build_queue_status(db: Session, tok: OpdToken) -> QueueStatusOut:
 
 
 @app.get("/api/queue/status/{token_number}", response_model=QueueStatusOut)
-def get_queue_status_by_token(token_number: str, db: Session = Depends(get_db)):
+def get_queue_status_by_token(
+    token_number: str,
+    request: Request,
+    db: Session = Depends(get_db),
+):
+    ip = request.headers.get("x-forwarded-for", "").split(",")[0].strip() or (
+        request.client.host if request.client else "unknown"
+    )
+    _public_rate_limit(f"queue_lookup:{ip}", max_requests=30, window_seconds=60)
+    clean_tok = token_number.strip().upper()
+    if not re.fullmatch(r"[A-Z0-9-]{2,24}", clean_tok):
+        raise HTTPException(status_code=400, detail="Invalid token number format.")
     tok = (
         db.query(OpdToken)
         .options(joinedload(OpdToken.doctor))
-        .filter(OpdToken.token_number.ilike(token_number.strip()))
+        .filter(OpdToken.token_number.ilike(clean_tok))
         .first()
     )
     if not tok:
         raise HTTPException(
             status_code=404,
-            detail=f"Token '{token_number}' not found. Try ZYD-402 or generate a new token in Admin View.",
+            detail=f"Token '{clean_tok}' not found. Please check your token number.",
         )
     return _build_queue_status(db, tok)
 
 
 @app.get("/api/queue/doctor/{doctor_id}", response_model=QueueStatusOut)
-def get_queue_status_by_doctor(doctor_id: int, db: Session = Depends(get_db)):
+def get_queue_status_by_doctor(
+    doctor_id: int,
+    request: Request,
+    db: Session = Depends(get_db),
+):
+    ip = request.headers.get("x-forwarded-for", "").split(",")[0].strip() or (
+        request.client.host if request.client else "unknown"
+    )
+    _public_rate_limit(f"queue_doc:{ip}", max_requests=40, window_seconds=60)
     doc = db.query(Doctor).filter(Doctor.id == doctor_id).first()
     if not doc:
         raise HTTPException(status_code=404, detail="Doctor not found")
