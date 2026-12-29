@@ -111,13 +111,41 @@ def ensure_portal_seed_data(db: Session) -> dict:
         if changed:
             db.flush()
 
+    # 1b. Idempotent rename of legacy @zydus.local demo accounts & labels -> CarePlus
+    legacy_users = db.query(User).filter(User.email.like("%@zydus.local")).all()
+    for lu in legacy_users:
+        new_email = lu.email.replace("@zydus.local", "@careplus.local")
+        exists = db.query(User).filter(User.email == new_email).first()
+        if not exists:
+            lu.email = new_email
+            if lu.role == "admin":
+                lu.password_hash = hash_password("Admin@CarePlus2026")
+            elif lu.role == "doctor":
+                lu.password_hash = hash_password("Doctor@CarePlus2026")
+            else:
+                lu.password_hash = hash_password("Patient@CarePlus2026")
+    if legacy_users:
+        db.flush()
+
+    for d_row in db.query(Department).all():
+        if d_row.description and "Zydus" in d_row.description:
+            d_row.description = (
+                d_row.description.replace("Zydus Cancer Hospital Wing", "CarePlus Oncology Wing")
+                .replace("Zydus Hospitals", "CarePlus Hospital")
+                .replace("Zydus", "CarePlus")
+            )
+    for doc_row in db.query(Doctor).all():
+        if doc_row.qualification and "Zydus" in doc_row.qualification:
+            doc_row.qualification = doc_row.qualification.replace("Zydus", "CarePlus")
+    db.flush()
+
     # 2. Seed Admin User (idempotent)
     admin = db.query(User).filter(User.email == "admin@careplus.local").first()
     if not admin:
         admin = User(
             name="Hospital Administrator",
             email="admin@careplus.local",
-            phone="+91 79 6619 0201",
+            phone="+91 79 0000 1000",
             password_hash=hash_password("Admin@CarePlus2026"),
             role="admin",
             status="active",
