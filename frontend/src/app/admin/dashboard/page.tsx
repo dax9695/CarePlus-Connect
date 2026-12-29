@@ -225,8 +225,10 @@ export default function AdminDashboardPage() {
             </div>
           </div>
           <button
+            type="button"
             onClick={() => setSidebarOpen(false)}
-            className="rounded-lg p-1 text-sidebar-muted hover:bg-sidebar-hover lg:hidden"
+            aria-label="Close menu"
+            className="btn-ghost h-9 w-9 p-0 text-sidebar-muted hover:bg-sidebar-hover hover:text-white lg:hidden"
           >
             <X className="h-5 w-5" />
           </button>
@@ -239,13 +241,15 @@ export default function AdminDashboardPage() {
             return (
               <button
                 key={item.id}
+                type="button"
+                aria-current={active ? "page" : undefined}
                 onClick={() => {
                   setSection(item.id);
                   setSidebarOpen(false);
                 }}
-                className={`btn-press flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors duration-150 ${
+                className={`btn-ghost w-full justify-start gap-3 px-3 py-2.5 ${
                   active
-                    ? "bg-sidebar-active font-semibold text-sidebar-active-fg shadow-sm"
+                    ? "bg-sidebar-active font-semibold text-sidebar-active-fg shadow-sm hover:bg-sidebar-active hover:text-sidebar-active-fg"
                     : "text-sidebar-muted hover:bg-sidebar-hover hover:text-white"
                 }`}
               >
@@ -257,8 +261,9 @@ export default function AdminDashboardPage() {
         </nav>
 
         <button
+          type="button"
           onClick={handleLogout}
-          className="btn-press mt-4 flex items-center gap-3 rounded-lg border border-sidebar-border bg-white/5 px-3 py-2.5 text-sm font-medium text-sidebar-muted transition-colors duration-150 hover:bg-white/10 hover:text-white"
+          className="btn-ghost mt-4 w-full justify-start gap-3 border border-sidebar-border px-3 py-2.5 text-sidebar-muted hover:bg-sidebar-hover hover:text-white"
         >
           <LogOut className="h-4 w-4" />
           {t.nav.signOut}
@@ -270,17 +275,18 @@ export default function AdminDashboardPage() {
         <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-line bg-surface px-4 py-3 shadow-[0_1px_2px_rgba(15,42,54,0.05)] sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <button
+              type="button"
               onClick={() => setSidebarOpen(true)}
               aria-label="Open menu"
-              className="rounded-lg p-1.5 text-ink-muted hover:bg-subtle lg:hidden"
+              className="btn-ghost h-9 w-9 p-0 lg:hidden"
             >
               <Menu className="h-5 w-5" />
             </button>
             <div className="min-w-0">
-              <h2 className="truncate text-sm font-bold text-ink sm:text-base">
-                {t.admin.nav[section]}
-              </h2>
-              <p className="truncate text-[11px] text-ink-muted">
+              <p className="truncate text-sm font-bold text-ink sm:text-base">
+                {t.nav.adminPortal}
+              </p>
+              <p className="truncate text-xs text-ink-muted">
                 {user?.name} · {overview?.db_engine || "Checking DB..."}
               </p>
             </div>
@@ -302,6 +308,11 @@ export default function AdminDashboardPage() {
         </header>
 
         <main className="mx-auto w-full max-w-6xl flex-1 space-y-5 p-4 pb-24 sm:space-y-6 sm:p-6 lg:pb-8">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h1 className="text-xl font-bold tracking-tight text-ink sm:text-2xl">
+              {t.admin.nav[section]}
+            </h1>
+          </div>
           {toast && (
             <div
               className={`animate-fade-in rounded-lg px-4 py-3 text-sm font-medium ${
@@ -368,7 +379,7 @@ export default function AdminDashboardPage() {
                 />
                 <button
                   type="submit"
-                  className="btn-press rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-accent-fg transition-colors hover:bg-accent-hover"
+                  className="btn-primary px-4 py-2 text-xs"
                 >
                   + Register Patient
                 </button>
@@ -470,7 +481,7 @@ export default function AdminDashboardPage() {
                 />
                 <button
                   type="submit"
-                  className="btn-press rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-accent-fg transition-colors hover:bg-accent-hover"
+                  className="btn-primary px-4 py-2 text-xs"
                 >
                   + Add Doctor
                 </button>
@@ -489,7 +500,7 @@ export default function AdminDashboardPage() {
                           {d.status}
                         </span>
                       </div>
-                      <p className="font-clinical-mono mt-2 text-[11px] font-semibold text-accent">
+                      <p className="font-clinical-mono mt-2 text-xs font-semibold text-accent">
                         {d.doctor_code}
                       </p>
                       <p className="mt-0.5 break-all text-xs text-ink-muted">{d.email}</p>
@@ -559,7 +570,7 @@ export default function AdminDashboardPage() {
                 />
                 <button
                   type="submit"
-                  className="btn-press rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-accent-fg transition-colors hover:bg-accent-hover"
+                  className="btn-primary px-4 py-2 text-xs"
                 >
                   + Add Department
                 </button>
@@ -612,7 +623,7 @@ export default function AdminDashboardPage() {
                       </span>
                     </p>
                     <p className="mt-0.5 text-xs text-ink-muted">{a.doctor_name}</p>
-                    <p className="font-clinical-mono mt-1 text-[11px] text-ink-muted">
+                    <p className="font-clinical-mono mt-1 text-xs text-ink-muted">
                       {a.date} · {a.time}
                     </p>
                   </div>
@@ -693,8 +704,13 @@ export default function AdminDashboardPage() {
                         {u.role}
                       </span>
                       <button
+                        type="button"
                         onClick={() => toggleUserStatus(u)}
-                        className="btn-press rounded-lg border border-line-strong bg-surface px-3 py-1.5 text-xs font-semibold text-ink"
+                        className={
+                          u.status === "active"
+                            ? "btn-danger"
+                            : "btn-secondary px-3 py-1.5 text-xs"
+                        }
                       >
                         {u.status === "active" ? "Deactivate" : "Activate"}
                       </button>
@@ -736,8 +752,13 @@ export default function AdminDashboardPage() {
                       </td>
                       <td className="py-3.5 text-right">
                         <button
+                          type="button"
                           onClick={() => toggleUserStatus(u)}
-                          className="btn-press rounded-lg border border-line-strong bg-surface px-3 py-1 text-[11px] font-semibold text-ink transition-colors hover:bg-subtle"
+                          className={
+                            u.status === "active"
+                              ? "btn-danger"
+                              : "btn-secondary px-3 py-1.5 text-xs"
+                          }
                         >
                           {u.status === "active" ? "Deactivate" : "Activate"}
                         </button>
@@ -840,9 +861,12 @@ export default function AdminDashboardPage() {
               <button
                 key={item.id}
                 type="button"
+                aria-current={active ? "page" : undefined}
                 onClick={() => setSection(item.id)}
-                className={`flex flex-col items-center justify-center gap-0.5 rounded-lg py-2 text-[10px] font-semibold transition-colors ${
-                  active ? "bg-accent-soft text-accent-soft-fg" : "text-ink-muted"
+                className={`btn-ghost flex-col gap-0.5 px-1 py-2 text-[10px] font-semibold ${
+                  active
+                    ? "bg-accent-soft text-accent-soft-fg hover:bg-accent-soft hover:text-accent-soft-fg"
+                    : "text-ink-muted"
                 }`}
               >
                 <Icon className="h-4 w-4" />

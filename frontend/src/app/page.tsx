@@ -560,11 +560,9 @@ export default function HomePage() {
                 const Icon = svc.icon;
                 const loc = t.services[svc.key];
                 return (
-                  <button
-                    type="button"
+                  <article
                     key={svc.title}
-                    onClick={() => setActiveService(svc)}
-                    className="clinical-card-interactive group flex flex-col overflow-hidden text-left"
+                    className="clinical-card flex flex-col overflow-hidden text-left"
                   >
                     <div className="relative h-44 w-full overflow-hidden border-b border-line bg-subtle">
                       <img
@@ -572,7 +570,7 @@ export default function HomePage() {
                         alt={loc.title}
                         loading="lazy"
                         decoding="async"
-                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                        className="h-full w-full object-cover"
                       />
                       <span className="absolute left-3 top-3 rounded-full border border-line bg-surface/95 px-2.5 py-0.5 text-[11px] font-bold text-accent shadow-sm">
                         {loc.tag}
@@ -590,12 +588,18 @@ export default function HomePage() {
                           {loc.desc}
                         </p>
                       </div>
-                      <span className="mt-5 inline-flex items-center gap-1.5 border-t border-line pt-4 text-xs font-bold text-accent">
-                        {t.home.howItWorks}
-                        <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
-                      </span>
+                      <div className="mt-5 border-t border-line pt-4">
+                        <button
+                          type="button"
+                          onClick={() => setActiveService(svc)}
+                          className="btn-press group inline-flex items-center gap-1.5 text-xs font-bold text-accent transition-colors duration-150 hover:text-accent-hover"
+                        >
+                          {t.home.howItWorks}
+                          <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
+                        </button>
+                      </div>
                     </div>
-                  </button>
+                  </article>
                 );
               })}
             </div>
@@ -668,7 +672,7 @@ export default function HomePage() {
               </a>
               <Link
                 href="/book"
-                className="btn-press inline-flex w-full items-center justify-center gap-2 rounded-lg border border-line-strong bg-surface px-5 py-3 text-sm font-semibold text-ink transition-colors duration-150 hover:bg-subtle sm:w-auto sm:py-2.5"
+                className="btn-press inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[#922323] bg-surface px-5 py-3 text-sm font-semibold text-ink transition-colors duration-150 hover:bg-[#922323]/10 hover:text-[#771B1B] dark:border-[#B83B3B] dark:hover:bg-[#B83B3B]/20 dark:hover:text-white sm:w-auto sm:py-2.5"
               >
                 {t.home.bookOpdVisit}
               </Link>

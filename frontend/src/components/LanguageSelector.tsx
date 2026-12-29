@@ -15,7 +15,7 @@ export function LanguageSelector({ compact = false }: { compact?: boolean }) {
     <div
       role="group"
       aria-label="Language selector"
-      className="inline-flex shrink-0 items-center rounded-lg border border-line-strong bg-subtle p-0.5"
+      className="inline-flex h-9 shrink-0 items-center rounded-lg border border-line-strong bg-subtle p-0.5"
     >
       {OPTIONS.map((opt) => {
         const active = lang === opt.code;
@@ -25,7 +25,7 @@ export function LanguageSelector({ compact = false }: { compact?: boolean }) {
             type="button"
             onClick={() => setLang(opt.code)}
             aria-pressed={active}
-            className={`btn-press rounded-md px-2 py-1 text-[11px] font-semibold leading-none transition-colors duration-150 sm:px-2.5 sm:py-1.5 ${
+            className={`btn-press inline-flex h-full min-w-[34px] items-center justify-center rounded-md px-2.5 text-xs font-semibold leading-none transition-colors duration-150 ${
               active
                 ? "bg-accent text-accent-fg shadow-sm"
                 : "text-ink-muted hover:bg-surface-hover hover:text-ink"

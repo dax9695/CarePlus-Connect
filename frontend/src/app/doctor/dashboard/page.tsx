@@ -237,15 +237,16 @@ export default function DoctorDashboardPage() {
           <div className="flex items-center gap-2.5">
             <CarePlusLogo size="md" variant="mint" />
             <div>
-              <p className="text-sm font-bold text-white">CarePlus Connect</p>
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-sidebar-muted">
+              <p className="text-sm font-bold text-sidebar-fg">CarePlus Connect</p>
+              <p className="text-xs font-medium text-sidebar-muted">
                 {t.nav.clinicalCockpit}
               </p>
             </div>
           </div>
           <button
             onClick={() => setSidebarOpen(false)}
-            className="rounded-lg p-1 text-sidebar-muted hover:bg-sidebar-hover lg:hidden"
+            aria-label="Close menu"
+            className="btn-ghost p-1.5 text-sidebar-muted hover:bg-sidebar-hover hover:text-sidebar-fg lg:hidden"
           >
             <X className="h-5 w-5" />
           </button>
@@ -270,18 +271,19 @@ export default function DoctorDashboardPage() {
                   setSection(item.id);
                   setSidebarOpen(false);
                 }}
-                className={`btn-press flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors duration-150 ${
+                aria-current={active ? "page" : undefined}
+                className={`btn-ghost w-full justify-start px-3 py-2.5 ${
                   active
-                    ? "bg-sidebar-active font-semibold text-sidebar-active-fg shadow-sm"
-                    : "text-sidebar-muted hover:bg-sidebar-hover hover:text-white"
+                    ? "bg-sidebar-active font-semibold text-sidebar-active-fg shadow-sm hover:bg-sidebar-active hover:text-sidebar-active-fg"
+                    : "text-sidebar-muted hover:bg-sidebar-hover hover:text-sidebar-fg"
                 }`}
               >
                 <Icon className="h-4 w-4 shrink-0" strokeWidth={1.85} />
                 <span className="truncate">{t.doctor.nav[item.id]}</span>
                 {typeof badgeCount === "number" && badgeCount > 0 && (
                   <span
-                    className={`font-clinical-mono ml-auto rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                      active ? "bg-white/20 text-white" : "bg-white/10 text-sidebar-fg"
+                    className={`font-clinical-mono ml-auto rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                      active ? "bg-white/20 text-sidebar-active-fg" : "bg-white/10 text-sidebar-muted"
                     }`}
                   >
                     {badgeCount}
@@ -294,24 +296,24 @@ export default function DoctorDashboardPage() {
 
         <div className="mt-4 rounded-xl border border-sidebar-border bg-white/5 p-3">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#68D3B8] font-clinical-mono text-xs font-bold text-[#0B2B2D]">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent font-clinical-mono text-xs font-bold text-accent-fg">
               {(dash?.doctor?.name || user?.name || "DR")
                 .replace("Dr. ", "")
                 .slice(0, 2)
                 .toUpperCase()}
             </div>
             <div className="min-w-0">
-              <p className="truncate text-xs font-semibold text-white">
+              <p className="truncate text-xs font-semibold text-sidebar-fg">
                 {dash?.doctor?.name || user?.name}
               </p>
-              <p className="truncate text-[10px] text-sidebar-muted">
+              <p className="truncate text-xs text-sidebar-muted">
                 {dash?.doctor?.room_number || "OPD Block A"}
               </p>
             </div>
           </div>
           <button
             onClick={handleLogout}
-            className="btn-press mt-3 flex w-full items-center justify-center gap-2 rounded-lg border border-sidebar-border bg-white/5 py-2 text-xs font-semibold text-sidebar-muted transition-colors duration-150 hover:bg-white/10 hover:text-white"
+            className="btn-ghost mt-3 w-full border border-sidebar-border bg-white/5 py-2 text-xs font-semibold text-sidebar-muted hover:bg-white/10 hover:text-sidebar-fg"
           >
             <LogOut className="h-3.5 w-3.5" />
             {t.nav.signOut}
@@ -326,21 +328,21 @@ export default function DoctorDashboardPage() {
             <button
               onClick={() => setSidebarOpen(true)}
               aria-label="Open menu"
-              className="shrink-0 rounded-lg p-1.5 text-ink-muted hover:bg-subtle lg:hidden"
+              className="btn-secondary h-9 w-9 shrink-0 p-0 lg:hidden"
             >
               <Menu className="h-5 w-5" />
             </button>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h2 className="truncate text-sm font-bold text-ink sm:text-base">
+                <p className="truncate text-sm font-bold text-ink sm:text-base">
                   {dash?.doctor?.name || user?.name}
-                </h2>
-                <span className="pill-ok hidden shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-semibold sm:inline-flex">
+                </p>
+                <span className="pill-ok hidden shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold sm:inline-flex">
                   <span className="h-1.5 w-1.5 rounded-full bg-current" />
                   {t.doctor.onDuty}
                 </span>
               </div>
-              <p className="truncate text-[11px] text-ink-muted">
+              <p className="truncate text-xs text-ink-muted">
                 {dash?.doctor?.department} · {dash?.doctor?.room_number} ·{" "}
                 <span className="font-clinical-mono">
                   {new Date().toLocaleDateString("en-IN", {
@@ -368,7 +370,7 @@ export default function DoctorDashboardPage() {
                   "Called next patient."
                 )
               }
-              className="btn-press inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-accent-fg transition-colors duration-150 hover:bg-accent-hover sm:flex-none"
+              className="btn-primary h-9 flex-1 px-4 py-0 text-xs sm:flex-none"
             >
               <PhoneCall className="h-3.5 w-3.5" />
               {t.doctor.callNext}
@@ -414,7 +416,7 @@ export default function DoctorDashboardPage() {
                           {k.val}
                         </p>
                       </div>
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-status-info-line bg-status-info text-status-info-fg">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-accent-soft text-accent">
                         <Icon className="h-4 w-4" strokeWidth={1.9} />
                       </div>
                     </div>
@@ -435,12 +437,12 @@ export default function DoctorDashboardPage() {
               >
                 <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h3 className="flex items-center gap-2 text-base font-bold text-ink">
+                    <h1 className="flex items-center gap-2 text-base font-bold text-ink sm:text-lg">
                       <Activity className="h-4 w-4 text-accent" />
                       {section === "dashboard"
                         ? t.doctor.queueTitle
                         : t.doctor.nav[section]}
-                    </h3>
+                    </h1>
                     <p className="mt-0.5 text-xs text-ink-muted">
                       {t.doctor.queueSub}
                     </p>
@@ -462,7 +464,7 @@ export default function DoctorDashboardPage() {
                       </select>
                     )}
                     <div className="relative w-full sm:w-auto">
-                      <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-subtle" />
+                      <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-muted" />
                       <input
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
@@ -500,12 +502,13 @@ export default function DoctorDashboardPage() {
 
                       <div className="mt-2.5">
                         <button
+                          type="button"
                           onClick={() => openPatientDetail(row.patient_db_id)}
-                          className="text-left text-sm font-semibold text-ink hover:text-accent"
+                          className="btn-ghost px-0 py-0 text-left text-sm font-semibold text-ink hover:bg-transparent hover:text-accent"
                         >
                           {row.patient_name}
                         </button>
-                        <p className="font-clinical-mono mt-0.5 text-[11px] text-ink-muted">
+                        <p className="font-clinical-mono mt-0.5 text-xs text-ink-muted">
                           {row.patient_code} · {row.age ?? "—"}y · {row.gender} · Wait{" "}
                           {row.waiting_duration_mins}m
                         </p>
@@ -514,47 +517,51 @@ export default function DoctorDashboardPage() {
                       <div className="mt-3 flex flex-wrap gap-2">
                         {row.status === "Waiting" && (
                           <button
+                            type="button"
                             onClick={() =>
                               runQueueAction(
                                 () => portalApi.startConsult(row.appointment_id),
                                 "Consultation started."
                               )
                             }
-                            className="btn-press flex-1 rounded-lg bg-accent px-3 py-2 text-xs font-semibold text-accent-fg"
+                            className="btn-primary flex-1 px-3 py-2 text-xs"
                           >
                             Start
                           </button>
                         )}
                         {row.status === "Consulting" && (
                           <button
+                            type="button"
                             onClick={() => setConsultAppt(row)}
-                            className="btn-press flex-1 rounded-lg bg-accent px-3 py-2 text-xs font-semibold text-accent-fg"
+                            className="btn-primary flex-1 px-3 py-2 text-xs"
                           >
                             Consult &amp; Rx
                           </button>
                         )}
                         {row.status === "Consulting" && (
                           <button
+                            type="button"
                             onClick={() =>
                               runQueueAction(
                                 () => portalApi.completeConsult(row.appointment_id),
                                 "Marked completed."
                               )
                             }
-                            className="btn-press pill-ok rounded-lg px-3 py-2 text-xs font-semibold"
+                            className="btn-secondary px-3 py-2 text-xs"
                           >
                             Done
                           </button>
                         )}
                         {row.status === "Waiting" && (
                           <button
+                            type="button"
                             onClick={() =>
                               runQueueAction(
                                 () => portalApi.skipPatient(row.appointment_id),
                                 "Moved to end of queue."
                               )
                             }
-                            className="btn-press pill-warn rounded-lg px-3 py-2 text-xs font-semibold"
+                            className="btn-secondary px-3 py-2 text-xs"
                           >
                             Skip
                           </button>
@@ -596,12 +603,13 @@ export default function DoctorDashboardPage() {
                           </td>
                           <td className="py-3.5 pr-4">
                             <button
+                              type="button"
                               onClick={() => openPatientDetail(row.patient_db_id)}
-                              className="text-left text-sm font-semibold text-ink transition-colors hover:text-accent"
+                              className="btn-ghost px-0 py-0 text-left text-sm font-semibold text-ink hover:bg-transparent hover:text-accent"
                             >
                               {row.patient_name}
                             </button>
-                            <p className="font-clinical-mono text-[11px] text-ink-muted">
+                            <p className="font-clinical-mono text-xs text-ink-muted">
                               {row.patient_code}
                               {row.reason ? ` · ${row.reason}` : ""}
                             </p>
@@ -612,7 +620,7 @@ export default function DoctorDashboardPage() {
                           <td className="font-clinical-mono py-3.5 pr-4 font-medium text-ink">
                             {row.appointment_time}
                           </td>
-                          <td className="font-clinical-mono py-3.5 pr-4 font-semibold text-status-warn-fg">
+                          <td className="font-clinical-mono py-3.5 pr-4 font-semibold text-ink">
                             {row.waiting_duration_mins}m
                           </td>
                           <td className="py-3.5 pr-4">
@@ -628,6 +636,7 @@ export default function DoctorDashboardPage() {
                             <div className="inline-flex items-center gap-1.5">
                               {row.status === "Waiting" && (
                                 <button
+                                  type="button"
                                   onClick={() =>
                                     runQueueAction(
                                       () => portalApi.startConsult(row.appointment_id),
@@ -635,21 +644,24 @@ export default function DoctorDashboardPage() {
                                     )
                                   }
                                   title="Start Consultation"
-                                  className="btn-press rounded-lg border border-line bg-surface p-1.5 text-accent transition-colors hover:bg-accent-soft"
+                                  aria-label="Start Consultation"
+                                  className="btn-secondary h-8 w-8 p-0 text-accent"
                                 >
                                   <Play className="h-3.5 w-3.5" />
                                 </button>
                               )}
                               {row.status === "Consulting" && (
                                 <button
+                                  type="button"
                                   onClick={() => setConsultAppt(row)}
-                                  className="btn-press rounded-lg bg-accent px-3 py-1.5 text-[11px] font-semibold text-accent-fg transition-colors hover:bg-accent-hover"
+                                  className="btn-primary h-8 px-3 py-0 text-xs"
                                 >
                                   Consult &amp; Rx
                                 </button>
                               )}
                               {row.status === "Consulting" && (
                                 <button
+                                  type="button"
                                   onClick={() =>
                                     runQueueAction(
                                       () => portalApi.completeConsult(row.appointment_id),
@@ -657,13 +669,15 @@ export default function DoctorDashboardPage() {
                                     )
                                   }
                                   title="Complete"
-                                  className="btn-press pill-ok rounded-lg p-1.5"
+                                  aria-label="Complete"
+                                  className="btn-secondary h-8 w-8 p-0 text-accent"
                                 >
                                   <CheckCircle2 className="h-3.5 w-3.5" />
                                 </button>
                               )}
                               {row.status === "Waiting" && (
                                 <button
+                                  type="button"
                                   onClick={() =>
                                     runQueueAction(
                                       () => portalApi.skipPatient(row.appointment_id),
@@ -671,7 +685,8 @@ export default function DoctorDashboardPage() {
                                     )
                                   }
                                   title="Skip Patient"
-                                  className="btn-press pill-warn rounded-lg p-1.5"
+                                  aria-label="Skip Patient"
+                                  className="btn-secondary h-8 w-8 p-0"
                                 >
                                   <SkipForward className="h-3.5 w-3.5" />
                                 </button>
@@ -679,6 +694,7 @@ export default function DoctorDashboardPage() {
                               {row.status !== "Completed" &&
                                 row.status !== "Cancelled" && (
                                   <button
+                                    type="button"
                                     onClick={() =>
                                       runQueueAction(
                                         () =>
@@ -689,7 +705,8 @@ export default function DoctorDashboardPage() {
                                       )
                                     }
                                     title="Cancel"
-                                    className="btn-press pill-err rounded-lg p-1.5"
+                                    aria-label="Cancel"
+                                    className="btn-danger h-8 w-8 p-0"
                                   >
                                     <XCircle className="h-3.5 w-3.5" />
                                   </button>
@@ -728,7 +745,7 @@ export default function DoctorDashboardPage() {
                     {spotlightPatient ? (
                       <div className="mt-5 space-y-4">
                         <div className="flex items-center gap-3.5">
-                          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent-soft-fg">
+                          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
                             <UserRound className="h-6 w-6" />
                           </div>
                           <div className="min-w-0">
@@ -736,9 +753,9 @@ export default function DoctorDashboardPage() {
                               {spotlightPatient.token_label} ·{" "}
                               {spotlightPatient.patient_code}
                             </p>
-                            <h4 className="truncate text-lg font-bold text-ink">
+                            <h2 className="truncate text-lg font-bold text-ink">
                               {spotlightPatient.patient_name}
-                            </h4>
+                            </h2>
                             <p className="font-clinical-mono text-xs text-ink-muted">
                               {spotlightPatient.age ?? "—"} yrs ·{" "}
                               {spotlightPatient.gender}
@@ -757,16 +774,18 @@ export default function DoctorDashboardPage() {
 
                         <div className="grid gap-2.5 pt-1">
                           <button
+                            type="button"
                             onClick={() =>
                               openPatientDetail(spotlightPatient.patient_db_id)
                             }
-                            className="btn-press w-full rounded-lg border border-line-strong bg-surface py-2.5 text-xs font-semibold text-ink transition-colors hover:bg-subtle"
+                            className="btn-secondary w-full"
                           >
                             {t.doctor.openChart}
                           </button>
 
                           {spotlightPatient.status === "Waiting" ? (
                             <button
+                              type="button"
                               onClick={() =>
                                 runQueueAction(
                                   () =>
@@ -776,14 +795,15 @@ export default function DoctorDashboardPage() {
                                   "Consultation started."
                                 )
                               }
-                              className="btn-press w-full rounded-lg bg-accent py-2.5 text-sm font-semibold text-accent-fg transition-colors hover:bg-accent-hover"
+                              className="btn-primary w-full"
                             >
                               {t.doctor.startConsult}
                             </button>
                           ) : (
                             <button
+                              type="button"
                               onClick={() => setConsultAppt(spotlightPatient)}
-                              className="btn-press w-full rounded-lg bg-accent py-2.5 text-sm font-semibold text-accent-fg transition-colors hover:bg-accent-hover"
+                              className="btn-primary w-full"
                             >
                               {t.doctor.writeRx}
                             </button>
@@ -812,7 +832,9 @@ export default function DoctorDashboardPage() {
           )}
 
           {section === "patients" && (
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <>
+              <h1 className="sr-only">{t.doctor.nav.patients}</h1>
+              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {patients.map((p) => (
                 <button
                   key={p.id}
@@ -820,7 +842,7 @@ export default function DoctorDashboardPage() {
                   className="clinical-card-interactive p-6 text-left"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent-soft font-clinical-mono text-xs font-semibold text-accent-soft-fg">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent-soft font-clinical-mono text-xs font-semibold text-accent">
                       {p.name.slice(0, 2).toUpperCase()}
                     </div>
                     <div className="min-w-0">
@@ -837,14 +859,15 @@ export default function DoctorDashboardPage() {
                   </div>
                 </button>
               ))}
-            </div>
+              </div>
+            </>
           )}
 
           {section === "history" && (
             <div className="clinical-card animate-fade-up space-y-3 p-6">
-              <h3 className="text-base font-bold text-ink">
+              <h1 className="text-base font-bold text-ink sm:text-lg">
                 Saved Consultation History
-              </h3>
+              </h1>
               <div className="divide-y divide-line">
                 {consultations.map((c) => (
                   <div key={c.id} className="py-3.5">
@@ -873,9 +896,9 @@ export default function DoctorDashboardPage() {
 
           {section === "prescriptions" && (
             <div className="clinical-card animate-fade-up p-6">
-              <h3 className="mb-3 text-base font-bold text-ink">
+              <h1 className="mb-3 text-base font-bold text-ink sm:text-lg">
                 Issued Prescriptions
-              </h3>
+              </h1>
               <div className="divide-y divide-line">
                 {prescriptions.map((pr) => (
                   <div
@@ -1128,8 +1151,9 @@ export default function DoctorDashboardPage() {
                 key={item.id}
                 type="button"
                 onClick={() => setSection(item.id)}
-                className={`flex flex-col items-center justify-center gap-0.5 rounded-lg py-2 text-[10px] font-semibold transition-colors ${
-                  active ? "bg-accent-soft text-accent-soft-fg" : "text-ink-muted"
+                aria-current={active ? "page" : undefined}
+                className={`btn-ghost flex-col gap-0.5 px-1 py-2 text-[10px] font-semibold ${
+                  active ? "bg-accent-soft text-accent hover:bg-accent-soft hover:text-accent" : ""
                 }`}
               >
                 <Icon className="h-4 w-4" />

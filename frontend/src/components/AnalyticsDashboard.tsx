@@ -170,10 +170,10 @@ export function AnalyticsDashboard({
       {/* Recharts Bar Chart (Theme-Aware) */}
       <div className="clinical-card p-4 sm:p-6">
         <div className="mb-4 flex items-center justify-between gap-2">
-          <h3 className="text-sm font-bold text-ink">
+          <h2 className="text-base font-bold text-ink">
             Average Wait by Department
-          </h3>
-          <span className="font-clinical-mono text-[11px] text-ink-muted">
+          </h2>
+          <span className="font-clinical-mono text-xs text-ink-muted">
             minutes
           </span>
         </div>
@@ -227,9 +227,9 @@ export function AnalyticsDashboard({
       {/* Doctor Schedule Delay Controls */}
       <div className="clinical-card p-6">
         <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-bold text-ink">
+          <h2 className="text-base font-bold text-ink">
             Staff Controls — Doctor Delays
-          </h3>
+          </h2>
           <span className="pill-warn rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide">
             Admin Only
           </span>
@@ -270,19 +270,22 @@ export function AnalyticsDashboard({
               </div>
               <div className="flex shrink-0 items-center gap-1.5">
                 <button
+                  type="button"
                   disabled={busyDoctorId === doc.id}
                   onClick={() => triggerDoctorDelay(doc)}
-                  className="btn-press pill-warn inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 font-clinical-mono text-xs font-semibold disabled:opacity-60"
+                  className="btn-danger font-clinical-mono px-2.5 py-1.5 disabled:opacity-60"
                 >
                   <AlertTriangle className="h-3.5 w-3.5" />
                   +15m
                 </button>
                 {doc.delay_mins > 0 && (
                   <button
+                    type="button"
                     disabled={busyDoctorId === doc.id}
                     onClick={() => resetDoctorDelay(doc)}
+                    aria-label={`Reset delay for ${doc.name}`}
                     title="Reset to On Time"
-                    className="btn-press rounded-lg border border-line bg-surface p-1.5 text-ink-muted hover:text-ink"
+                    className="btn-secondary h-8 w-8 p-0"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
                   </button>
@@ -295,9 +298,9 @@ export function AnalyticsDashboard({
 
       {/* Diagnostic Station Queue Controls */}
       <div className="clinical-card p-6">
-        <h3 className="mb-1 text-sm font-bold text-ink">
+        <h2 className="mb-1 text-base font-bold text-ink">
           Diagnostic Station Queues
-        </h3>
+        </h2>
         <p className="mb-4 text-xs text-ink-muted">
           Adjust live queues to test dynamic patient checkup routing.
         </p>
@@ -315,9 +318,11 @@ export function AnalyticsDashboard({
               </div>
               <div className="flex items-center gap-2">
                 <button
+                  type="button"
+                  aria-label={`Decrease queue for ${st.station_name}`}
                   disabled={updatingStationId === st.id || st.current_queue_count <= 0}
                   onClick={() => adjustQueue(st.id, st.current_queue_count, -1)}
-                  className="btn-press flex h-8 w-8 items-center justify-center rounded-lg border border-line-strong bg-surface text-sm font-semibold text-ink hover:bg-surface-hover disabled:opacity-40"
+                  className="btn-secondary h-8 w-8 p-0"
                 >
                   −
                 </button>
@@ -325,9 +330,11 @@ export function AnalyticsDashboard({
                   {st.current_queue_count}
                 </span>
                 <button
+                  type="button"
+                  aria-label={`Increase queue for ${st.station_name}`}
                   disabled={updatingStationId === st.id}
                   onClick={() => adjustQueue(st.id, st.current_queue_count, 1)}
-                  className="btn-press flex h-8 w-8 items-center justify-center rounded-lg border border-line-strong bg-surface text-sm font-semibold text-ink hover:bg-surface-hover disabled:opacity-40"
+                  className="btn-secondary h-8 w-8 p-0"
                 >
                   +
                 </button>
@@ -340,10 +347,12 @@ export function AnalyticsDashboard({
       {/* Expandable Peak Hour Heatmap */}
       <div className="clinical-card p-6">
         <button
+          type="button"
+          aria-expanded={showHeatmap}
           onClick={() => setShowHeatmap((v) => !v)}
-          className="flex w-full items-center justify-between text-left"
+          className="btn-ghost w-full justify-between px-0 py-0 text-left font-bold text-ink hover:bg-transparent"
         >
-          <span className="flex items-center gap-2 text-sm font-bold text-ink">
+          <span className="flex items-center gap-2 text-base font-bold text-ink">
             <Flame className="h-4 w-4 text-status-warn-fg" />
             Peak Hour Heatmap (9 AM – 6 PM)
           </span>

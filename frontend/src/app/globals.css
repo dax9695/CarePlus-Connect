@@ -375,6 +375,21 @@ a:focus-visible {
   transform: scale(0.985);
 }
 
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-accent-fg transition-colors duration-150 hover:bg-accent-hover disabled:opacity-50;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-line-strong bg-surface px-3.5 py-2 text-sm font-semibold text-ink transition-colors duration-150 hover:bg-subtle disabled:opacity-50;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-ink-muted transition-colors duration-150 hover:bg-subtle hover:text-ink;
+  }
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg border border-status-err-line bg-status-err px-3 py-1.5 text-xs font-semibold text-status-err-fg transition-opacity duration-150 hover:opacity-90;
+  }
+}
+
 /* Clean table styling */
 table thead tr {
   background-color: var(--surface-subtle);
